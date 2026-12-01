@@ -34,4 +34,3 @@ table Dim_Reservation_Status
 				    TargetTable = Source{[Schema="dw",Item="Dim_Reservation_Status"]}[Data]
 				in
 				    TargetTable
-

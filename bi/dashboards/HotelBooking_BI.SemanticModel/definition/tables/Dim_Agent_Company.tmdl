@@ -50,4 +50,3 @@ table Dim_Agent_Company
 				    TargetTable = Source{[Schema="dw",Item="Dim_Agent_Company"]}[Data]
 				in
 				    TargetTable
-

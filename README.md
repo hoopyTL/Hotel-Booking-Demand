@@ -1,6 +1,6 @@
 # Hotel Booking Demand — Business Intelligence, OLAP, Data Mining & AI Project
 
-An end-to-end Business Intelligence platform built on the [Hotel Booking Demand dataset](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) (119,390 hotel bookings across Resort Hotel and City Hotel, July 2015 – August 2017). The project integrates **SQL Server** (Staging, 3NF NDS, Star/Galaxy DDS, Metadata Audit, Mining), **Pure SSIS Data Flow** (6 packages + Windows Task Scheduler automation), **SSAS Multidimensional OLAP** (MOLAP Cube + 14 MDX + 8 SQL OLAP), **Power BI Desktop** (`.pbip` + `.pbix`, 3 pages, 27 DAX measures), **Data Mining** (Classification, Clustering, FP-Growth Association Rules), **dbt** reporting models, and **Streamlit + Gemini** KPI explanations.
+An end-to-end Business Intelligence platform built on the [Hotel Booking Demand dataset](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) (119,390 hotel bookings across Resort Hotel and City Hotel, July 2015 – August 2017). The project integrates **SQL Server** (Staging, 3NF NDS, Star/Galaxy DDS, Metadata Audit, Mining), **Pure SSIS Data Flow** (6 packages + Windows Task Scheduler automation), **SSAS Multidimensional OLAP** (MOLAP Cube + 14 MDX + 8 SQL OLAP), **Power BI Desktop** (`.pbip` + `.pbix`, 4 pure-business pages aligned to `Q1`–`Q6`, 40 DAX measures), **Data Mining** (Classification, Clustering, FP-Growth Association Rules), **dbt** reporting models, and **Streamlit + Gemini** KPI explanations.
 
 ## Architecture
 
@@ -17,7 +17,7 @@ SQL Server (HotelBooking_DW):
       ──► [dw]  DDS Star / Galaxy Schema (9 Dimensions + 2 Facts)
       ──► [meta] Batch Audit, Data Quality Log & Watermark
    │
-   ├──► Power BI Desktop (.pbip / .pbix — 27 DAX, 6 Hierarchies, 3 Pages)
+   ├──► Power BI Desktop (.pbip / .pbix — 17 Tables, 40 DAX, 6 Hierarchies, 4 Pages)
    ├──► SSAS Multidimensional MOLAP Cube (HotelBooking_OLAP — 14 MDX + 8 SQL OLAP)
    ├──► Python Data Mining (Random Forest, K-Means, FP-Growth ──► [mining].*)
    └──► dbt BI Models + Streamlit & Gemini KPI App (ai/app.py)
@@ -31,7 +31,7 @@ SQL Server (HotelBooking_DW):
 | `ssis/scripts/` | Automated incremental runner (`run_scheduled_ssis.ps1`) and Windows Task Scheduler manager (`manage_ssis_schedule.ps1`) with automatic SSAS `ProcessFull` |
 | `sql/` | SQL Server DDL (`meta`, `stg`, `nds`, `dw`), helper stored procedures, and 8 SQL Extension for OLAP queries (`sql/olap/`) |
 | `ssas/` | SSAS Multidimensional MOLAP Cube deployment (`deploy_ssas_cube.ps1`), XMLA definition (`HotelBooking_OLAP.xmla`), 14 MDX queries, and execution results |
-| `bi/` | Completed Power BI Project (`HotelBooking_BI.pbip`) & packaged report (`HotelBooking_BI.pbix`), 3 Vietnamese dashboard pages, DAX measures, dashboard spec, and theme |
+| `bi/` | Completed Power BI Project (`HotelBooking_BI.pbip`) & packaged report (`HotelBooking_BI.pbix`), 4 pure-business Vietnamese dashboard pages (`Q1`–`Q6`), 40 DAX measures, dashboard spec, and theme |
 | `mining/` | CRISP-DM Python Data Mining (`run_data_mining.py`: Classification, K-Means Clustering, FP-Growth Rules), 4 visual outputs (`mining/outputs/`), and 5 `[mining].*` SQL tables |
 | `dbt/` | Optional dbt SQL Server profile, BI schema models, documentation, and automated tests |
 | `ai/` | Streamlit application (`ai/app.py`) for KPI exploration and Gemini-generated explanations |
@@ -142,11 +142,12 @@ See [mining/README.md](mining/README.md) for detailed metrics and visualizations
 
 ### 4. Power BI Desktop
 
-Open `bi/dashboards/HotelBooking_BI.pbip` (or `bi/dashboards/HotelBooking_BI.pbix`) in Power BI Desktop. The model connects directly to `HotelBooking_DW` (`dw` & `meta` schemas) with 27 DAX measures, 6 hierarchies, and 3 interactive Vietnamese dashboard pages:
+Open `bi/dashboards/HotelBooking_BI.pbip` (or `bi/dashboards/HotelBooking_BI.pbix`) in Power BI Desktop. The model connects directly to `HotelBooking_DW` (`dw` & `mining` schemas — 17 tables, 17 relationships, 6 hierarchies, 40 DAX measures) with 4 interactive pure-business Vietnamese dashboard pages aligned 1-to-1 to the 6 Business Questions (`Q1`–`Q6`):
 
-1. `1. Tổng quan (Mô tả)`
-2. `2. Chi tiết (Chẩn đoán)`
-3. `3. Công suất ngày & Giám sát ETL`
+1. `1. Tổng quan & Chi nhánh` (`Q1`, `Q2`)
+2. `2. Thị trường & Kênh bán` (`Q3`)
+3. `3. Chẩn đoán Hủy & Lưu trú ngày` (`Q4`, `Q5`)
+4. `4. Nhóm hành vi & Nguy cơ hủy` (`Q6`)
 
 See [bi/README.md](bi/README.md) and [bi/dax_measures.md](bi/dax_measures.md).
 

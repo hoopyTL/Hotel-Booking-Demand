@@ -1,0 +1,91 @@
+table Mining_Cancellation_Predictions
+	lineageTag: c12d0c76-c77e-5167-8add-320535556faa
+
+	column booking_sk
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 865c46f1-4ed9-53e5-a591-87a5d57c8960
+		summarizeBy: none
+		sourceColumn: booking_sk
+
+		annotation SummarizationSetBy = Automatic
+
+	column hotel_name
+		dataType: string
+		lineageTag: 387daed1-ab0e-5e2b-8dfe-a235f945baa3
+		summarizeBy: none
+		sourceColumn: hotel_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column market_segment_name
+		dataType: string
+		lineageTag: ba2cc7ab-ba1b-58c4-9deb-61f9062bf935
+		summarizeBy: none
+		sourceColumn: market_segment_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column deposit_type
+		dataType: string
+		lineageTag: 9e1b3f7b-b248-5e46-88ab-806b4e3b39f0
+		summarizeBy: none
+		sourceColumn: deposit_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_canceled
+		dataType: boolean
+		lineageTag: f59f517a-ad56-5fc0-8e6b-e66fd1df71ee
+		summarizeBy: none
+		sourceColumn: actual_canceled
+
+		annotation SummarizationSetBy = Automatic
+
+	column predicted_canceled
+		dataType: boolean
+		lineageTag: 40c1b745-bc38-58df-86f2-8d8dc9bef8a5
+		summarizeBy: none
+		sourceColumn: predicted_canceled
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancel_probability
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 6f65c481-12f4-55bf-bf61-3340e70f1dfe
+		summarizeBy: average
+		sourceColumn: cancel_probability
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_tier
+		dataType: string
+		lineageTag: 6e540101-a165-586b-a638-c95d4deedd97
+		summarizeBy: none
+		sourceColumn: risk_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Mức nguy cơ (VN)' =
+			SWITCH(
+			    'Mining_Cancellation_Predictions'[risk_tier],
+			    "Low Risk", "1. Nguy cơ thấp (<30%)",
+			    "Medium Risk", "2. Nguy cơ trung bình (30–65%)",
+			    "3. Nguy cơ cao (>65%)"
+			)
+		dataType: string
+		lineageTag: 55eff55b-fbd6-5313-9aa8-a41246f87001
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Mining_Cancellation_Predictions = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    TargetTable = Source{[Schema="mining",Item="booking_cancellation_predictions"]}[Data]
+				in
+				    TargetTable

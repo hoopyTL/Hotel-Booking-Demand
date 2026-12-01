@@ -1,0 +1,118 @@
+table Mining_Customer_Clusters
+	lineageTag: 80426968-0ea2-5754-89ab-7166d6d341c1
+
+	column cluster_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 8eeaebdd-bc3a-5ffb-a543-82be238fd703
+		summarizeBy: none
+		sourceColumn: cluster_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column cluster_label
+		dataType: string
+		lineageTag: 444a52b3-5b34-5eb4-8f60-961cddea92f9
+		summarizeBy: none
+		sourceColumn: cluster_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column booking_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 500127eb-d89e-5c44-9092-3261291984dd
+		summarizeBy: sum
+		sourceColumn: booking_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_lead_time
+		dataType: double
+		formatString: #,0.0
+		lineageTag: f97f6bdf-43ec-541b-91e9-a606d29978e3
+		summarizeBy: none
+		sourceColumn: avg_lead_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_total_nights
+		dataType: double
+		formatString: 0.00
+		lineageTag: 0ea6cdb2-c39d-5479-82da-053ef477087c
+		summarizeBy: none
+		sourceColumn: avg_total_nights
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_adr
+		dataType: double
+		formatString: €#,0.00
+		lineageTag: 2732fb87-60f0-5345-801a-1f0dc35b79b0
+		summarizeBy: none
+		sourceColumn: avg_adr
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_total_guests
+		dataType: double
+		formatString: 0.00
+		lineageTag: 6d0b48b0-4e5f-5823-9c71-201930606852
+		summarizeBy: none
+		sourceColumn: avg_total_guests
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_special_requests
+		dataType: double
+		formatString: 0.00
+		lineageTag: 92f0cf65-cfcd-531d-a232-6d82e3b54180
+		summarizeBy: none
+		sourceColumn: avg_special_requests
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_prev_cancels
+		dataType: double
+		formatString: 0.00
+		lineageTag: 01603264-1e08-5a94-b957-e46daab87079
+		summarizeBy: none
+		sourceColumn: avg_prev_cancels
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancel_rate_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 97301f86-151c-579d-a0a8-43000ffbd6d8
+		summarizeBy: none
+		sourceColumn: cancel_rate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_actual_revenue
+		dataType: double
+		formatString: €#,0
+		lineageTag: d38fbb5d-9a5b-5633-b40f-c197a46b49c1
+		summarizeBy: sum
+		sourceColumn: total_actual_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_lost_revenue
+		dataType: double
+		formatString: €#,0
+		lineageTag: 958a2053-0a5e-58f9-9c3a-d9683d2b3a44
+		summarizeBy: sum
+		sourceColumn: total_lost_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Mining_Customer_Clusters = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    TargetTable = Source{[Schema="mining",Item="customer_clusters_summary"]}[Data]
+				in
+				    TargetTable

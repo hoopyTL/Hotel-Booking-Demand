@@ -7,4 +7,3 @@ expression DatabaseName = "HotelBooking_DW" meta [IsParameterQuery=true, Type="T
 	lineageTag: 83934dac-7add-58de-ac49-b6692536ee54
 
 	annotation PBI_ResultType = Text
-

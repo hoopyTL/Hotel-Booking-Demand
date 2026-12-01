@@ -26,4 +26,3 @@ table Dim_Room_Type
 				    TargetTable = Source{[Schema="dw",Item="Dim_Room_Type"]}[Data]
 				in
 				    TargetTable
-

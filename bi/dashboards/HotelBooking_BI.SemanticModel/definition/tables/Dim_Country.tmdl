@@ -12,8 +12,8 @@ table Dim_Country
 
 	column country_iso3
 		dataType: string
-		lineageTag: 73590b19-1e32-59ec-a7a1-989b0f8d55c8
 		dataCategory: Country
+		lineageTag: 73590b19-1e32-59ec-a7a1-989b0f8d55c8
 		summarizeBy: none
 		sourceColumn: country_iso3
 
@@ -54,4 +54,3 @@ table Dim_Country
 				    TargetTable = Source{[Schema="dw",Item="Dim_Country"]}[Data]
 				in
 				    TargetTable
-

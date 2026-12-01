@@ -1,0 +1,92 @@
+table Mining_Model_Metrics
+	lineageTag: c3180ba8-f043-5d93-b7c8-1d7bc8a98871
+
+	column model_name
+		dataType: string
+		lineageTag: b3426fdd-f6a5-5b9d-9ca0-43e30c94dd05
+		summarizeBy: none
+		sourceColumn: model_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column accuracy
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 023b11cf-4b46-5465-a021-d8b8fc0f3d6b
+		summarizeBy: none
+		sourceColumn: accuracy
+
+		annotation SummarizationSetBy = Automatic
+
+	column precision
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 9a6835c0-8631-5d14-88e1-90a17928ab25
+		summarizeBy: none
+		sourceColumn: precision
+
+		annotation SummarizationSetBy = Automatic
+
+	column recall
+		dataType: double
+		formatString: 0.00%
+		lineageTag: b919164a-3634-5a04-aadf-34d2eb533125
+		summarizeBy: none
+		sourceColumn: recall
+
+		annotation SummarizationSetBy = Automatic
+
+	column f1_score
+		dataType: double
+		formatString: 0.00%
+		lineageTag: d0e2e2f0-c4d0-52d0-af51-f08a703c1799
+		summarizeBy: none
+		sourceColumn: f1_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column roc_auc
+		dataType: double
+		formatString: 0.0000
+		lineageTag: ce917481-3f32-5a8d-8e4c-71f115ea4fc1
+		summarizeBy: none
+		sourceColumn: roc_auc
+
+		annotation SummarizationSetBy = Automatic
+
+	column train_rows
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6c37e58c-1d5e-5d2f-815d-4b9075afca93
+		summarizeBy: none
+		sourceColumn: train_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column test_rows
+		dataType: int64
+		formatString: #,0
+		lineageTag: b94dd698-efbd-50f4-a50a-d35b71853074
+		summarizeBy: none
+		sourceColumn: test_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column evaluated_at
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 5f2eea46-0ad2-573e-bc51-990995276bc8
+		summarizeBy: none
+		sourceColumn: evaluated_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Mining_Model_Metrics = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    TargetTable = Source{[Schema="mining",Item="model_evaluation_metrics"]}[Data]
+				in
+				    TargetTable

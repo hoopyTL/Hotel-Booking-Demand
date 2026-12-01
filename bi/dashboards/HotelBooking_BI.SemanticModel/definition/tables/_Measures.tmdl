@@ -192,6 +192,87 @@ table _Measures
 		displayFolder: 05. Chẩn đoán & Role-Playing
 		lineageTag: 1e3134f4-a731-543f-8aad-8968c1c99823
 
+	measure 'Top 10 Country Actual Revenue' =
+			VAR _Rank = RANKX(ALLSELECTED('Dim_Country'[country_name]), [Total Actual Revenue], , DESC, Dense)
+			RETURN IF(_Rank <= 10, [Total Actual Revenue], BLANK())
+		formatString: €#,0
+		displayFolder: 02. Doanh thu & Giá phòng
+		lineageTag: b5e10bf9-70ec-5568-a9a3-c872c283f7cf
+
+	measure 'Top 10 Country Lost Revenue' =
+			VAR _Rank = RANKX(ALLSELECTED('Dim_Country'[country_name]), [Total Actual Revenue], , DESC, Dense)
+			RETURN IF(_Rank <= 10, [Total Lost Revenue], BLANK())
+		formatString: €#,0
+		displayFolder: 02. Doanh thu & Giá phòng
+		lineageTag: 4a563dd1-8166-5c36-a888-3f538284aca7
+
+	measure 'Weekend Room Nights' =
+			CALCULATE(
+			    [Daily Room Nights Occupied],
+			    'Fact_Daily_Stay_Snapshot'[is_weekend_night] = TRUE()
+			)
+		formatString: #,0
+		displayFolder: 04. Lưu trú thực tế theo ngày
+		lineageTag: 6480ba99-2d27-5cb4-a776-c6a44da69921
+
+	measure 'Weekday Room Nights' =
+			CALCULATE(
+			    [Daily Room Nights Occupied],
+			    'Fact_Daily_Stay_Snapshot'[is_weekend_night] = FALSE()
+			)
+		formatString: #,0
+		displayFolder: 04. Lưu trú thực tế theo ngày
+		lineageTag: 89aa7bd3-aaeb-5fcd-9dad-5ef9b49f0c3f
+
+	measure 'Mining Cluster Count' = COUNTROWS('Mining_Customer_Clusters')
+		formatString: 0
+		displayFolder: 06. Khai phá & Nguy cơ hủy
+		lineageTag: 56772461-b824-5576-8a6d-1b9256d1ce4c
+
+	measure 'Mining Best Accuracy' = MAX('Mining_Model_Metrics'[accuracy])
+		formatString: 0.00%
+		displayFolder: 06. Khai phá & Nguy cơ hủy
+		lineageTag: e44168f7-ca07-5765-b345-6006bd44fe28
+
+	measure 'Mining Best ROC-AUC' = MAX('Mining_Model_Metrics'[roc_auc])
+		formatString: 0.0000
+		displayFolder: 06. Khai phá & Nguy cơ hủy
+		lineageTag: 1b616c94-7953-56c7-a5be-202d4ab7a47a
+
+	measure 'Mining High Risk Bookings' =
+			CALCULATE(
+			    COUNTROWS('Mining_Cancellation_Predictions'),
+			    'Mining_Cancellation_Predictions'[risk_tier] = "High Risk"
+			)
+		formatString: #,0
+		displayFolder: 06. Khai phá & Nguy cơ hủy
+		lineageTag: 48b59686-b1e1-5bc4-be29-0e808b58cd0f
+
+	measure 'Mining Predicted Bookings' = COUNTROWS('Mining_Cancellation_Predictions')
+		formatString: #,0
+		displayFolder: 06. Khai phá & Nguy cơ hủy
+		lineageTag: ae2fdba7-067f-5939-abab-5b0435abf681
+
+	measure 'Cluster Bookings' = SUM('Mining_Customer_Clusters'[booking_count])
+		formatString: #,0
+		displayFolder: 06. Khai phá & Nguy cơ hủy
+		lineageTag: ca82269b-9201-52ea-8161-15b6b99b4065
+
+	measure 'Cluster Cancel Rate' = AVERAGE('Mining_Customer_Clusters'[cancel_rate_pct]) / 100
+		formatString: 0.0%
+		displayFolder: 06. Khai phá & Nguy cơ hủy
+		lineageTag: 37698c62-856f-51d0-b8cd-f2bc182faedc
+
+	measure 'Cluster Actual Revenue' = SUM('Mining_Customer_Clusters'[total_actual_revenue])
+		formatString: €#,0
+		displayFolder: 06. Khai phá & Nguy cơ hủy
+		lineageTag: 42e7d099-c02b-5e49-92ab-8359e0c5c7de
+
+	measure 'Feature Importance Score' = SUM('Mining_Feature_Importance'[importance])
+		formatString: 0.0%
+		displayFolder: 06. Khai phá & Nguy cơ hủy
+		lineageTag: 0450e71e-bf3a-5921-a5e9-6e91a48329d8
+
 	column Placeholder
 		dataType: string
 		isHidden
@@ -208,4 +289,3 @@ table _Measures
 				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t])
 				in
 				    Source
-

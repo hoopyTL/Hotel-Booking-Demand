@@ -68,23 +68,3 @@ relationship 1b3295cb-8340-5857-ba33-84cc16a803d7
 relationship b27a738e-ef36-52b7-aec3-1a673b81dc4f
 	fromColumn: Fact_Daily_Stay_Snapshot.booking_profile_key
 	toColumn: Dim_Booking_Profile.booking_profile_key
-
-relationship e69ac442-f02e-5a1b-9317-c6d4a458fbc7
-	fromColumn: Data_Quality_Log.batch_id
-	toColumn: ETL_Batch_Log.batch_id
-
-relationship d1bb770e-3da6-4fd3-9f86-b2b01d39673d
-	joinOnDateBehavior: datePartOnly
-	fromColumn: ETL_Batch_Log.start_time
-	toColumn: LocalDateTable_e9314fe2-52c9-4a94-9f7f-a82bfcf371c2.Date
-
-relationship 5f0b77f3-4e3f-4427-94ac-7bbd12ba0851
-	joinOnDateBehavior: datePartOnly
-	fromColumn: ETL_Batch_Log.end_time
-	toColumn: LocalDateTable_ae2d4e63-dcfd-428b-990a-2ee159ef6cd6.Date
-
-relationship 767c82a3-9f2b-4ec3-a603-888fbebe1eb6
-	joinOnDateBehavior: datePartOnly
-	fromColumn: Data_Quality_Log.checked_at
-	toColumn: LocalDateTable_f384a14c-09e8-4f8a-82ca-145fe45a75b1.Date
-

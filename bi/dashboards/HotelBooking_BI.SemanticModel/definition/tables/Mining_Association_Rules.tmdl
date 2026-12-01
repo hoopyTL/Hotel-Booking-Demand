@@ -1,0 +1,64 @@
+table Mining_Association_Rules
+	lineageTag: da2edee3-7967-502a-980a-e31b9dc3f34b
+
+	column rule_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 66945641-98bd-51f6-b3fb-2d3a31dd1bbe
+		summarizeBy: none
+		sourceColumn: rule_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column antecedent
+		dataType: string
+		lineageTag: 13480354-4809-5ebd-9532-48dbc5b8853d
+		summarizeBy: none
+		sourceColumn: antecedent
+
+		annotation SummarizationSetBy = Automatic
+
+	column consequent
+		dataType: string
+		lineageTag: 70128462-bf11-55bc-b1d9-0ddccd7619fc
+		summarizeBy: none
+		sourceColumn: consequent
+
+		annotation SummarizationSetBy = Automatic
+
+	column support
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 14ea7963-2fa6-572b-bf8e-839f74b70e51
+		summarizeBy: none
+		sourceColumn: support
+
+		annotation SummarizationSetBy = Automatic
+
+	column confidence
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 84d5b93c-d405-51ef-88dd-d9ea55c85aaf
+		summarizeBy: none
+		sourceColumn: confidence
+
+		annotation SummarizationSetBy = Automatic
+
+	column lift
+		dataType: double
+		formatString: 0.00
+		lineageTag: ab305866-b0ef-55fa-9703-974c80902cfc
+		summarizeBy: none
+		sourceColumn: lift
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Mining_Association_Rules = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    TargetTable = Source{[Schema="mining",Item="association_rules"]}[Data]
+				in
+				    TargetTable
