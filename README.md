@@ -1,125 +1,172 @@
-# Hotel Booking Demand — Business Intelligence and AI Mini Project
+# Hotel Booking Demand — Business Intelligence, OLAP, Data Mining & AI Project
 
-An end-to-end Business Intelligence project built on the [Hotel Booking Demand dataset](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand). The project uses SQL Server for the warehouse, SSIS for full and incremental ETL, dbt for BI models and data tests, Power BI for analysis, and Streamlit with Gemini for evidence-based KPI explanations.
+An end-to-end Business Intelligence platform built on the [Hotel Booking Demand dataset](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) (119,390 hotel bookings across Resort Hotel and City Hotel, July 2015 – August 2017). The project integrates **SQL Server** (Staging, 3NF NDS, Star/Galaxy DDS, Metadata Audit, Mining), **Pure SSIS Data Flow** (6 packages + Windows Task Scheduler automation), **SSAS Multidimensional OLAP** (MOLAP Cube + 14 MDX + 8 SQL OLAP), **Power BI Desktop** (`.pbip` + `.pbix`, 3 pages, 27 DAX measures), **Data Mining** (Classification, Clustering, FP-Growth Association Rules), **dbt** reporting models, and **Streamlit + Gemini** KPI explanations.
 
 ## Architecture
 
 ```text
-Kaggle CSV
+Kaggle CSV (119,390 rows × 32 cols: FULL 2015–2016 & INCREMENTAL 2017)
    │
    ▼
-SSIS master package: full/incremental load and orchestration
+Pure SSIS Data Flow (6 Packages: 00 → 05) + Windows Task Scheduler Auto-ETL
    │
    ▼
-SQL Server: raw staging → validation/cleaning → dimensional warehouse
+SQL Server (HotelBooking_DW):
+   [stg] Raw / Clean / Error Quarantine
+      ──► [nds] 3NF Normalized Data Store (10 Entities + nds.Booking)
+      ──► [dw]  DDS Star / Galaxy Schema (9 Dimensions + 2 Facts)
+      ──► [meta] Batch Audit, Data Quality Log & Watermark
    │
-   ▼
-dbt: BI schema models and data quality tests
-   ├── Power BI semantic model and dashboards
-   └── Streamlit + Gemini KPI summaries
+   ├──► Power BI Desktop (.pbip / .pbix — 27 DAX, 6 Hierarchies, 3 Pages)
+   ├──► SSAS Multidimensional MOLAP Cube (HotelBooking_OLAP — 14 MDX + 8 SQL OLAP)
+   ├──► Python Data Mining (Random Forest, K-Means, FP-Growth ──► [mining].*)
+   └──► dbt BI Models + Streamlit & Gemini KPI App (ai/app.py)
 ```
-
-The SSIS project is the primary ETL workflow. Its master package coordinates the ingestion, staging validation, dimension loading, and fact loading packages. Run dbt after SSIS to build the reporting models in the `bi` schema.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `ssis/HotelBooking_ETL/` | SSIS project and master/child ETL packages |
-| `sql/` | SQL Server database setup, metadata and staging DDL, dimensional warehouse DDL, and stored procedures |
-| `dbt/` | SQL Server profile, BI models, model documentation, and data tests |
-| `bi/` | DAX measure definitions, dashboard specification, and Power BI theme |
-| `ai/` | Streamlit application for KPI exploration and Gemini-generated explanations |
-| `docs/` | Project brief and discovery/data-modeling report |
-| `scripts/` | Dataset profiling and full/incremental batch preparation utilities |
-| `data/` | Local dataset and generated batches; CSV files are excluded from Git |
+| `ssis/HotelBooking_ETL/` | Pure SSIS Data Flow project (`00_Master_Orchestrator`, `01_Ingest_CSV_To_RawStaging`, `02_Validate_And_Clean_Staging`, `03_Load_NDS`, `04_Load_DDS_Dimensions`, `05_Load_DDS_Fact`) |
+| `ssis/scripts/` | Automated incremental runner (`run_scheduled_ssis.ps1`) and Windows Task Scheduler manager (`manage_ssis_schedule.ps1`) with automatic SSAS `ProcessFull` |
+| `sql/` | SQL Server DDL (`meta`, `stg`, `nds`, `dw`), helper stored procedures, and 8 SQL Extension for OLAP queries (`sql/olap/`) |
+| `ssas/` | SSAS Multidimensional MOLAP Cube deployment (`deploy_ssas_cube.ps1`), XMLA definition (`HotelBooking_OLAP.xmla`), 14 MDX queries, and execution results |
+| `bi/` | Completed Power BI Project (`HotelBooking_BI.pbip`) & packaged report (`HotelBooking_BI.pbix`), 3 Vietnamese dashboard pages, DAX measures, dashboard spec, and theme |
+| `mining/` | CRISP-DM Python Data Mining (`run_data_mining.py`: Classification, K-Means Clustering, FP-Growth Rules), 4 visual outputs (`mining/outputs/`), and 5 `[mining].*` SQL tables |
+| `dbt/` | Optional dbt SQL Server profile, BI schema models, documentation, and automated tests |
+| `ai/` | Streamlit application (`ai/app.py`) for KPI exploration and Gemini-generated explanations |
+| `docs/` | Discovery & dimensional modeling report (`phase1_discovery_and_modeling.md`) |
+| `scripts/` | Dataset profiling (`data_profiling.py`) and FULL/INCREMENTAL batch splitter (`split_incremental_batches.py`) |
+| `data/` | Local CSV source and batch folders (`raw/`, `batches/`, `incoming/`, `archive/`, `failed/`; CSVs excluded from Git) |
 
 ## Prerequisites
 
-- Windows with Visual Studio and SQL Server Data Tools (SSIS Projects extension)
-- SQL Server 2017 or later; the SSIS packages default to a local `SQLEXPRESS` instance
-- Microsoft OLE DB Driver for SQL Server and Microsoft ODBC Driver 18 for SQL Server
-- Python 3.10 or later for the profiling scripts, dbt, and Streamlit application
-- Power BI Desktop to create the `.pbix` deliverable
-- A Gemini API key for AI-generated insights
-- The Kaggle CSV, which is not included in this repository
+- Windows with Visual Studio / SQL Server Data Tools (SSIS Projects extension) and `DTExec.exe` (SQL Server 2022 Integration Services 16.0)
+- SQL Server (`.\SQLEXPRESS`) and SQL Server Analysis Services Multidimensional (`.\SSAS`)
+- Microsoft OLE DB Driver for SQL Server (`MSOLEDBSQL`) and Microsoft ODBC Driver 18 for SQL Server
+- Python 3.10+ for profiling, Data Mining (`scikit-learn`, `mlxtend`, `pyodbc`), dbt, and Streamlit
+- Power BI Desktop to open/refresh `bi/dashboards/HotelBooking_BI.pbip` or `.pbix`
+- A Gemini API key in `.env` for the AI Streamlit app
+- The Kaggle CSV (`hotel_bookings.csv`), placed locally in `data/raw/`
 
 ## Setup
 
 1. Download `hotel_bookings.csv` from the [Kaggle dataset page](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) and place it in `data/raw/`.
 
-2. Create `.env` from the example and configure SQL Server, dbt, and Gemini settings:
+2. Create `.env` from the template and configure SQL Server, dbt, and Gemini settings:
 
    ```powershell
    Copy-Item .env.example .env
    ```
 
-   Keep `.env` private; it is excluded from Git. The SSIS project uses package parameters for its source file and OLE DB connection string, so configure those separately in the master package.
-
-3. In SQL Server Management Studio, run these scripts in order, then populate the date dimension:
+3. In SQL Server Management Studio (against `.\SQLEXPRESS`), execute the DDL & helper scripts in order:
 
    ```text
    sql/ddl/01_init_databases_and_schemas.sql
    sql/ddl/02_ddl_metadata.sql
    sql/ddl/03_ddl_staging.sql
+   sql/ddl/03b_ddl_nds.sql
    sql/ddl/04_ddl_dds_dw.sql
    sql/procedures/05_sp_etl_helpers.sql
    ```
 
-   ```sql
-   EXEC dw.sp_populate_dim_date;
-   ```
-
-4. Install the Python dependencies from the repository root:
+4. Install Python dependencies:
 
    ```powershell
    py -3.10 -m venv .venv
    .\.venv\Scripts\Activate.ps1
    python -m pip install -r requirements.txt
 
+   # Optional dbt environment
    py -3.10 -m venv .venv-dbt
    .\.venv-dbt\Scripts\pip.exe install -r dbt\requirements.txt
    ```
 
-## Run the SSIS pipeline
+## Run the ETL, OLAP, Mining, Power BI & AI Workflows
 
-1. Open `ssis/HotelBooking_ETL/HotelBooking_ETL.dtproj` in Visual Studio.
-2. Set the `SourceFile`, `LoadType`, and `SqlConnectionString` package parameters on `00_Master_Orchestrator.dtsx`. The checked-in source path is only a sample from another Windows machine; replace it with the path on your computer. Use `FULL` for a rebuild and `INCREMENTAL` for a new batch.
-3. To simulate incremental loading, create the two sample batches from the repository root:
+### 1. Pure SSIS ETL Pipeline (`FULL` → `INCREMENTAL` + Auto Scheduler)
 
-   ```powershell
-   python scripts/data_profiling.py --input data/raw/hotel_bookings.csv
-   python scripts/split_incremental_batches.py --input data/raw/hotel_bookings.csv --out-dir data/batches
-   ```
-
-   Run the master package once with `data/batches/batch_01_initial_2015_2016.csv` and `FULL`, then with `data/batches/batch_02_incremental_2017.csv` and `INCREMENTAL`.
-
-The master package coordinates `01_Ingest_CSV_To_RawStaging`, `02_Validate_And_Clean_Staging`, `03_Load_DDS_Dimensions`, and `04_Load_DDS_Fact`. Batch status, row counts, and errors are written to SQL Server metadata tables.
-
-## Build the dbt BI models
-
-After the SSIS load succeeds, set the `DBT_*` variables from `.env` in the current PowerShell session, then run:
+Generate the two simulated batches (`batch_01_initial_2015_2016.csv` with 78,703 rows and `batch_02_incremental_2017.csv` with 40,687 rows):
 
 ```powershell
-\.venv-dbt\Scripts\dbt.exe debug --project-dir dbt --profiles-dir dbt
-\.venv-dbt\Scripts\dbt.exe build --project-dir dbt --profiles-dir dbt
-\.venv-dbt\Scripts\dbt.exe docs generate --project-dir dbt --profiles-dir dbt
+python scripts/data_profiling.py --input data/raw/hotel_bookings.csv
+python scripts/split_incremental_batches.py --input data/raw/hotel_bookings.csv --out-dir data/batches
 ```
 
-The dbt project publishes dimension views and booking/nightly fact models to `HotelBooking_DW.bi`. Run `dbt build` to execute both the models and their configured tests.
-
-## Power BI and AI
-
-Connect Power BI to SQL Server schema `bi`. Use the relationships and two-page design in [`bi/dashboard_spec.md`](bi/dashboard_spec.md), and add the measures from [`bi/dax_measures.md`](bi/dax_measures.md). Use `Fact_Hotel_Booking` for booking-level measures and `Fact_Daily_Stay_Snapshot` for occupied room nights and allocated revenue.
-
-Once the BI schema is populated and `.env` contains `HOTELBOOKING_SQLALCHEMY_URL` and `GEMINI_API_KEY`, start the Streamlit app from the repository root:
+Run `00_Master_Orchestrator.dtsx` (which orchestrates `01_Ingest_CSV_To_RawStaging` → `02_Validate_And_Clean_Staging` → `03_Load_NDS` → `04_Load_DDS_Dimensions` → `05_Load_DDS_Fact`) via Visual Studio or `DTExec.exe`:
 
 ```powershell
+$dtexec = 'C:\Program Files\Microsoft SQL Server\160\DTS\Binn\DTExec.exe'
+$ispac  = '.\ssis\HotelBooking_ETL\bin\Development\HotelBooking_ETL.ispac'
+
+# 1. FULL load (2015–2016)
+& $dtexec /Proj $ispac /Pack '00_Master_Orchestrator.dtsx' `
+  /SET '\Package.Variables[$Package::LoadType];FULL' `
+  /SET '\Package.Variables[$Package::SourceFile];C:\Users\ADMIN\Desktop\Hotel-Booking-Demand\data\batches\batch_01_initial_2015_2016.csv'
+
+# 2. INCREMENTAL load (2017) — or drop into data/incoming/ for automatic scheduled loading
+& $dtexec /Proj $ispac /Pack '00_Master_Orchestrator.dtsx' `
+  /SET '\Package.Variables[$Package::LoadType];INCREMENTAL' `
+  /SET '\Package.Variables[$Package::SourceFile];C:\Users\ADMIN\Desktop\Hotel-Booking-Demand\data\batches\batch_02_incremental_2017.csv'
+```
+
+Manage the Windows Task Scheduler job (`HotelBooking_SSIS_AutoETL` — polls `data/incoming/*.csv`, runs `INCREMENTAL` SSIS, moves files to `data/archive/` or `data/failed/`, and triggers SSAS `ProcessFull`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ssis\scripts\manage_ssis_schedule.ps1 -Action Install -ScheduleType Demo -IntervalMinutes 1
+powershell -ExecutionPolicy Bypass -File ssis\scripts\manage_ssis_schedule.ps1 -Action Enable   # or Disable / Status / RunNow
+```
+
+See [ssis/README.md](ssis/README.md) for full details.
+
+### 2. SSAS Multidimensional OLAP Cube & MDX / SQL OLAP
+
+Deploy and process the MOLAP cube `HotelBooking_OLAP` on `.\SSAS` and execute all 14 MDX queries:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File ssas\scripts\deploy_ssas_cube.ps1
+powershell -ExecutionPolicy Bypass -File ssas\scripts\run_mdx_queries.ps1
+```
+
+SQL OLAP queries (`ROLLUP`, `DRILL-DOWN`, `GROUPING SETS`, `CUBE`, `SLICE`, `DICE`, `PIVOT`, Window Functions) are located in [sql/olap/01_sql_olap_queries.sql](sql/olap/01_sql_olap_queries.sql). See [ssas/README.md](ssas/README.md) for SSMS / Excel PivotTable demo steps.
+
+### 3. Data Mining (CRISP-DM)
+
+Run Classification (Logistic Regression, Decision Tree, Random Forest), Clustering (K-Means `K=4`), and Association Rules (FP-Growth) directly on `dw.Fact_Hotel_Booking` and persist results to 5 `[mining].*` tables in SQL Server:
+
+```powershell
+python mining/run_data_mining.py
+```
+
+See [mining/README.md](mining/README.md) for detailed metrics and visualizations.
+
+### 4. Power BI Desktop
+
+Open `bi/dashboards/HotelBooking_BI.pbip` (or `bi/dashboards/HotelBooking_BI.pbix`) in Power BI Desktop. The model connects directly to `HotelBooking_DW` (`dw` & `meta` schemas) with 27 DAX measures, 6 hierarchies, and 3 interactive Vietnamese dashboard pages:
+
+1. `1. Tổng quan (Mô tả)`
+2. `2. Chi tiết (Chẩn đoán)`
+3. `3. Công suất ngày & Giám sát ETL`
+
+See [bi/README.md](bi/README.md) and [bi/dax_measures.md](bi/dax_measures.md).
+
+### 5. Optional dbt Models & Streamlit + Gemini AI App
+
+```powershell
+# Optional: build dbt reporting views in schema [bi]
+\.venv-dbt\Scripts\dbt.exe build --project-dir dbt --profiles-dir dbt
+
+# Launch Streamlit + Gemini KPI summary app (set BI_SCHEMA=dw to read [dw] directly)
 streamlit run ai/app.py
 ```
 
-The app runs fixed, parameterized warehouse queries and sends aggregated KPIs and monthly trends to Gemini. It does not generate SQL from user questions or send raw booking rows. Set `BI_SCHEMA=dw` to read the dimensional tables directly instead of the dbt models in `bi`.
+## Verified End-to-End Results
 
-## Submission status
-
-The repository contains the ETL project, SQL warehouse scripts, dbt models/tests, DAX measures, dashboard design, and AI application. The final submission still needs a successful run with the actual dataset, the finished Power BI `.pbix`, a results-based project report in PDF, and a demo video.
+| Layer / Component | Verified Result |
+|---|---|
+| **Staging (`[stg]`)** | `119,390` raw rows → `119,389` clean rows + `1` quarantined row (`ERR_NEGATIVE_ADR`, `adr = -6.38`) |
+| **NDS 3NF (`[nds]`)** | `10` normalized entity tables + `119,389` rows in `nds.Booking` (`11` 3NF FKs) |
+| **DDS (`[dw]`)** | `9` Dimensions + `119,389` rows in `dw.Fact_Hotel_Booking` (`€25,996,324.21` actual revenue, `€16,727,237.12` lost revenue, `37.04%` cancellation rate) + `255,030` rows in `dw.Fact_Daily_Stay_Snapshot` |
+| **SSIS & Metadata (`[meta]`)** | `6/6` packages validated (`DTExec 16.0`), `12` `SUCCESS` batch logs (`FULL` + `INCREMENTAL`), Watermark `2017-08-31`, duplicate file guard (`50062`) verified |
+| **SSAS OLAP (`.\SSAS`)** | `HotelBooking_OLAP` MOLAP Cube (`ProcessFull` OK), `14/14` MDX & `8/8` SQL OLAP passing (`100%` reconciled) |
+| **Data Mining (`[mining]`)** | Random Forest ROC-AUC `0.9354` (`85.85%` accuracy), K-Means `K=4` customer segments, FP-Growth strong rules (`Lift 2.70`), `5` SQL tables persisted |
