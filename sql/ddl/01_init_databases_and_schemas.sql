@@ -1,6 +1,6 @@
 -- ============================================================================
 -- 01_init_databases_and_schemas.sql
--- Khởi tạo Database và các Schema: meta (Metadata), stg (Staging), dw (DDS)
+-- Khởi tạo Database và các Schema: meta (Metadata), stg (Staging), nds (3NF NDS), dw (DDS)
 -- ============================================================================
 
 IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'HotelBooking_DW')
@@ -18,6 +18,10 @@ GO
 
 IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = N'stg')
     EXEC('CREATE SCHEMA [stg]');
+GO
+
+IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = N'nds')
+    EXEC('CREATE SCHEMA [nds]');
 GO
 
 IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = N'dw')
