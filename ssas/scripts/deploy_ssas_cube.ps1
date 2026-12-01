@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # deploy_ssas_cube.ps1
 # Build, Deploy, Process, and Export SSAS Multidimensional OLAP Cube:
 #   Server   : .\SSAS (Multidimensional Mode)

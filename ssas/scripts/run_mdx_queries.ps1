@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # run_mdx_queries.ps1
 # Execute all MDX queries in ssas/mdx/01_olap_mdx_queries.mdx against .\SSAS
 # and export verified markdown results to ssas/mdx/mdx_execution_results.md

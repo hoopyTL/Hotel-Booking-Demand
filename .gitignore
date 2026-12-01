@@ -9,11 +9,15 @@ venv/
 data/raw/*.csv
 data/batches/*.csv
 data/quarantine/*.csv
+data/incoming/*.csv
+data/archive/*.csv
+data/failed/*.csv
 !data/**/.gitkeep
 
 # SSIS / Visual Studio
 ssis/**/bin/
 ssis/**/obj/
+ssis/logs/
 ssis/**/*.suo
 ssis/**/*.user
 ssis/**/*.dtproj.user
@@ -35,3 +39,7 @@ Thumbs.db
 **/.pbi/cache.abf
 **/.pbi/localSettings.json
 **/.pbi/editorSettings.json
+
+# Local Word reports & Office temp lock files
+docs/reports/*.docx
+~$*.docx

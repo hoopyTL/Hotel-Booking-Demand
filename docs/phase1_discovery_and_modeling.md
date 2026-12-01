@@ -283,13 +283,15 @@ Toàn bộ mã lệnh khởi tạo đã được viết sẵn tại thư mục [
 
 ```mermaid
 flowchart LR
-    CSV["File CSV Nguồn<br/>(Full / Incremental Batch)"] -->|SSIS Flat File Source| RAW["stg.hotel_bookings_raw<br/>(32 cột VARCHAR + row_hash)"]
-    RAW -->|sp_clean_and_validate_staging| CLEAN["stg.hotel_bookings_clean<br/>(Đã ép kiểu, chuẩn hóa & gắn cờ DQ)"]
-    RAW -->|ADR < 0 / Lỗi parse| ERR["stg.hotel_bookings_error<br/>(Bảng Quarantine)"]
-    CLEAN -->|sp_load_dds_from_staging| DDS["Schema [dw]<br/>9 Bảng Dim_* & Fact_Hotel_Booking"]
-    META["Schema [meta]<br/>etl_batch_log<br/>etl_watermark<br/>data_quality_log"] -.->|Ghi log & Kiểm soát mốc| RAW
-    META -.->|Ghi log DQ| CLEAN
-    META -.->|Cập nhật Watermark| DDS
+    CSV["File CSV Nguồn<br/>(Full / Incremental Batch)"] -->|Gói 01: Flat File Source| RAW["stg.hotel_bookings_raw<br/>(32 cột VARCHAR + batch_id)"]
+    RAW -->|Gói 02: Conditional Split Valid| CLEAN["stg.hotel_bookings_clean<br/>(Đã ép kiểu, chuẩn hóa & gắn cờ DQ)"]
+    RAW -->|Gói 02: Conditional Split Error| ERR["stg.hotel_bookings_error<br/>(Bảng Quarantine: ADR < 0)"]
+    CLEAN -->|Gói 03: Pure SSIS Lookup 3NF| NDS["Schema [nds] (3NF)<br/>10 Bảng Thực thể & nds.Booking"]
+    NDS -->|Gói 04 & 05: Pure SSIS Lookup SK| DDS["Schema [dw] (DDS Star Schema)<br/>9 Bảng Dim_* & 2 Bảng Fact_*"]
+    META["Schema [meta]<br/>etl_batch_log<br/>etl_watermark<br/>data_quality_log"] -.->|Ghi log & Chặn trùng 50062| RAW
+    META -.->|Ghi log DQ & Check Row Counts| CLEAN
+    META -.->|Check NDS Counts| NDS
+    META -.->|Check Fact Totals & Watermark| DDS
 ```
 
 ### 4.1. Thiết kế Staging Schema (`[stg]`)

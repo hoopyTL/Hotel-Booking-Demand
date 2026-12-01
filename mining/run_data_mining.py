@@ -643,7 +643,7 @@ Dữ liệu đầu vào được trích xuất trực tiếp từ kho dữ liệ
 
 ---
 
-## 3. Association Rules — Khai phá Luật kết hợp (`Apriori`)
+## 3. Association Rules — Khai phá Luật kết hợp (`FP-Growth`)
 
 Tìm các tổ hợp thuộc tính có mối liên hệ mạnh (`Lift > 1.15`, `Min Support >= 4%`) dẫn đến kết cục `Outcome:Canceled` hoặc `Outcome:Check-Out`:
 

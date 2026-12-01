@@ -11,10 +11,10 @@ Thư mục này chứa trọn bộ **Power BI Project (`.pbip`)** kết nối tr
   * **18 Relationships:** Đầy đủ Star / Galaxy Schema (bao gồm Role-playing `Dim_Date` cho Arrival/Booking/Status/Stay Date và `Dim_Room_Type` cho Reserved/Assigned Room Type).
   * **6 Hierarchies:** `Date Hierarchy`, `Season Hierarchy`, `Hotel Hierarchy`, `Geography Hierarchy`, `Market Segment Hierarchy`, `Booking Profile Hierarchy`.
   * **27 DAX Measures:** Chia 5 Display Folders (`01. Booking Volume`, `02. Revenue & Pricing`, `03. Operational & Guest`, `04. Daily Occupancy`, `05. Diagnostic & Role-Playing`).
-* `bi/dashboards/HotelBooking_BI.Report/`: Báo cáo (**PBIR v4.0**) gồm **3 trang Dashboard**:
-  1. **`1. Overview (Descriptive)`** — KPI tổng quan, xu hướng doanh thu thực tế vs doanh thu mất do hủy & tỷ lệ hủy theo tháng, so sánh Resort vs City Hotel, phân bố theo phân khúc/kênh bán/mùa, 5 bộ lọc đa chiều.
-  2. **`2. Detailed (Diagnostic)`** — Phân tích nguyên nhân hủy phòng theo nhóm Lead Time, chính sách đặt cọc (`deposit_type`), loại khách (`customer_type`), tỷ lệ đổi hạng phòng (`is_room_changed`), ma trận định lượng có **Drill-Down** (`Hotel → Segment Group → Market Segment`) và hỗ trợ **Drill-Through** từ trang Overview (chuột phải vào Hotel hoặc Market Segment $\rightarrow$ *Drill through* $\rightarrow$ *2. Detailed (Diagnostic)*).
-  3. **`3. Daily Occupancy & ETL Audit`** — Phân tích công suất đêm phòng & doanh thu phân bổ theo từng ngày lịch (`Fact_Daily_Stay_Snapshot`, Weekend vs Weekday) và bảng giám sát lịch sử chạy SSIS + kiểm tra chất lượng dữ liệu (`meta.etl_batch_log`, `meta.data_quality_log`).
+* `bi/dashboards/HotelBooking_BI.Report/`: Báo cáo (**PBIR v4.0**) gồm **3 trang Dashboard (giao diện tiếng Việt)**:
+  1. **`1. Tổng quan (Mô tả)`** — 6 thẻ KPI tổng quan, xu hướng doanh thu thực tế vs thất thoát & tỷ lệ hủy theo tháng, so sánh doanh thu Resort vs City Hotel, phân bố theo phân khúc (Drill-down), kênh phân phối, mùa du lịch và 5 bộ lọc đa chiều.
+  2. **`2. Chi tiết (Chẩn đoán)`** — Phân tích nguyên nhân hủy phòng theo nhóm Lead Time (`144,8` ngày hủy vs `80,0` ngày hoàn tất), chính sách đặt cọc × nhóm khách hàng, tỷ lệ đổi hạng phòng (`is_room_changed`), ma trận chẩn đoán định lượng có **Drill-Down** (`Khách sạn → Nhóm → Phân khúc`) và hỗ trợ **Drill-Through** từ Trang 1 (chuột phải vào Khách sạn hoặc Phân khúc $\rightarrow$ *Drill through* $\rightarrow$ *2. Chi tiết (Chẩn đoán)*).
+  3. **`3. Công suất ngày & Giám sát ETL`** — Phân tích công suất đêm phòng (`255.030` đêm) & doanh thu phân bổ theo từng ngày lịch (`Fact_Daily_Stay_Snapshot`, Đêm trong tuần vs Cuối tuần) và bảng giám sát lịch sử chạy SSIS + kiểm định chất lượng dữ liệu (`meta.etl_batch_log`, `meta.data_quality_log`).
 * [bi/dax_measures.md](dax_measures.md): Tài liệu công thức DAX tham khảo.
 
 ---
