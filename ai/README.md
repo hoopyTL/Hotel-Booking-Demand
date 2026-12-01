@@ -6,7 +6,7 @@
 
 1. Install the root requirements and copy `.env.example` to `.env`.
 2. Configure `HOTELBOOKING_SQLALCHEMY_URL`, `GEMINI_API_KEY`, and `GEMINI_MODEL`.
-3. Run the Mage pipeline and dbt build once so the `bi` schema is populated.
+3. Run the SSIS master package, then run `dbt build` so the `bi` schema is populated.
 4. Start the app from the repository root:
 
    ```bash

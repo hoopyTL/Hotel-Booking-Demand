@@ -1,6 +1,6 @@
-# Hotel Booking Demand: Business Intelligence and AI Mini Project
+# Hotel Booking Demand — Business Intelligence and AI Mini Project
 
-An end-to-end Business Intelligence project based on the [Hotel Booking Demand dataset](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand). It prepares a SQL Server data warehouse, an orchestrated ingestion pipeline, dbt BI models and data tests, Power BI design materials, and a Streamlit application that generates evidence-based summaries with Gemini.
+An end-to-end Business Intelligence project built on the [Hotel Booking Demand dataset](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand). The project uses SQL Server for the warehouse, SSIS for full and incremental ETL, dbt for BI models and data tests, Power BI for analysis, and Streamlit with Gemini for evidence-based KPI explanations.
 
 ## Architecture
 
@@ -8,51 +8,53 @@ An end-to-end Business Intelligence project based on the [Hotel Booking Demand d
 Kaggle CSV
    │
    ▼
-Mage.ai: load, validate, and orchestrate full/incremental batches
+SSIS master package: full/incremental load and orchestration
    │
    ▼
-SQL Server: raw staging → SQL validation and DDS dimensions/facts
+SQL Server: raw staging → validation/cleaning → dimensional warehouse
    │
    ▼
-dbt: BI views, fact tables, and data quality tests
+dbt: BI schema models and data quality tests
    ├── Power BI semantic model and dashboards
    └── Streamlit + Gemini KPI summaries
 ```
 
-The current pipeline uses SQL Server stored procedures to clean staging data and load the core `dw` dimensional model. dbt builds and tests the BI-facing models in the `bi` schema. SSIS materials are retained as an alternative implementation; Mage is the primary ingestion workflow.
+The SSIS project is the primary ETL workflow. Its master package coordinates the ingestion, staging validation, dimension loading, and fact loading packages. Run dbt after SSIS to build the reporting models in the `bi` schema.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `mage/hotel_booking_demand/` | Mage pipeline for CSV ingestion, source validation, batch logging, SQL procedure calls, and dbt orchestration |
-| `sql/` | SQL Server database setup, metadata and staging tables, dimensional warehouse DDL, and stored procedures |
-| `dbt/` | BI models, source/model documentation, SQL Server profile, and data tests |
+| `ssis/HotelBooking_ETL/` | SSIS project and master/child ETL packages |
+| `sql/` | SQL Server database setup, metadata and staging DDL, dimensional warehouse DDL, and stored procedures |
+| `dbt/` | SQL Server profile, BI models, model documentation, and data tests |
 | `bi/` | DAX measure definitions, dashboard specification, and Power BI theme |
 | `ai/` | Streamlit application for KPI exploration and Gemini-generated explanations |
-| `docs/` | Project brief and discovery/data-modeling documentation |
+| `docs/` | Project brief and discovery/data-modeling report |
 | `scripts/` | Dataset profiling and full/incremental batch preparation utilities |
-| `ssis/` | SSIS alternative workflow documentation and packages |
+| `data/` | Local dataset and generated batches; CSV files are excluded from Git |
 
 ## Prerequisites
 
-- Python 3.10 or later
-- SQL Server 2017 or later and Microsoft ODBC Driver 18 for SQL Server
-- Power BI Desktop to build and save the `.pbix` deliverable
-- A Gemini API key to use AI-generated insights
+- Windows with Visual Studio and SQL Server Data Tools (SSIS Projects extension)
+- SQL Server 2017 or later; the SSIS packages default to a local `SQLEXPRESS` instance
+- Microsoft OLE DB Driver for SQL Server and Microsoft ODBC Driver 18 for SQL Server
+- Python 3.10 or later for the profiling scripts, dbt, and Streamlit application
+- Power BI Desktop to create the `.pbix` deliverable
+- A Gemini API key for AI-generated insights
 - The Kaggle CSV, which is not included in this repository
 
 ## Setup
 
-1. Download `hotel_bookings.csv` from the [Kaggle dataset page](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) and place it at `data/raw/hotel_bookings.csv`.
+1. Download `hotel_bookings.csv` from the [Kaggle dataset page](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) and place it in `data/raw/`.
 
-2. Create a local environment file and configure the SQL Server connection and credentials:
+2. Create `.env` from the example and configure SQL Server, dbt, and Gemini settings:
 
-   ```bash
-   cp .env.example .env
+   ```powershell
+   Copy-Item .env.example .env
    ```
 
-   URL-encode special characters in credentials used by `HOTELBOOKING_SQLALCHEMY_URL`. Set `DBT_TRUST_CERT=true` only when connecting to a local SQL Server with a self-signed certificate. Keep `.env` private; it is excluded from Git.
+   Keep `.env` private; it is excluded from Git. The SSIS project uses package parameters for its source file and OLE DB connection string, so configure those separately in the master package.
 
 3. In SQL Server Management Studio, run these scripts in order, then populate the date dimension:
 
@@ -68,77 +70,56 @@ The current pipeline uses SQL Server stored procedures to clean staging data and
    EXEC dw.sp_populate_dim_date;
    ```
 
-4. Create the Python environments and install dependencies:
+4. Install the Python dependencies from the repository root:
 
-   ```bash
-   python3 -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   pip install -r mage/hotel_booking_demand/requirements.txt
+   ```powershell
+   py -3.10 -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt
 
-   python3 -m venv .venv-dbt
-   .venv-dbt/bin/pip install -r dbt/requirements.txt
+   py -3.10 -m venv .venv-dbt
+   .\.venv-dbt\Scripts\pip.exe install -r dbt\requirements.txt
    ```
 
-   On Windows, use `.venv-dbt\Scripts\pip.exe` and `.venv-dbt\Scripts\dbt.exe`. Mage discovers dbt in the local environment by default; set `DBT_EXECUTABLE` in `.env` if it is installed elsewhere. The SQL Server account needs permission to create or replace objects in the `bi` schema.
+## Run the SSIS pipeline
 
-## Run the ingestion pipeline
+1. Open `ssis/HotelBooking_ETL/HotelBooking_ETL.dtproj` in Visual Studio.
+2. Set the `SourceFile`, `LoadType`, and `SqlConnectionString` package parameters on `00_Master_Orchestrator.dtsx`. The checked-in source path is only a sample from another Windows machine; replace it with the path on your computer. Use `FULL` for a rebuild and `INCREMENTAL` for a new batch.
+3. To simulate incremental loading, create the two sample batches from the repository root:
 
-From the repository root, profile the source and create the sample full and incremental batches:
+   ```powershell
+   python scripts/data_profiling.py --input data/raw/hotel_bookings.csv
+   python scripts/split_incremental_batches.py --input data/raw/hotel_bookings.csv --out-dir data/batches
+   ```
 
-```bash
-source .venv/bin/activate
-python scripts/data_profiling.py --input data/raw/hotel_bookings.csv
-python scripts/split_incremental_batches.py --input data/raw/hotel_bookings.csv --out-dir data/batches
+   Run the master package once with `data/batches/batch_01_initial_2015_2016.csv` and `FULL`, then with `data/batches/batch_02_incremental_2017.csv` and `INCREMENTAL`.
+
+The master package coordinates `01_Ingest_CSV_To_RawStaging`, `02_Validate_And_Clean_Staging`, `03_Load_DDS_Dimensions`, and `04_Load_DDS_Fact`. Batch status, row counts, and errors are written to SQL Server metadata tables.
+
+## Build the dbt BI models
+
+After the SSIS load succeeds, set the `DBT_*` variables from `.env` in the current PowerShell session, then run:
+
+```powershell
+\.venv-dbt\Scripts\dbt.exe debug --project-dir dbt --profiles-dir dbt
+\.venv-dbt\Scripts\dbt.exe build --project-dir dbt --profiles-dir dbt
+\.venv-dbt\Scripts\dbt.exe docs generate --project-dir dbt --profiles-dir dbt
 ```
 
-Start Mage from the `mage/` directory:
-
-```bash
-cd mage
-mage start hotel_booking_demand
-```
-
-Run the `hotel_booking_etl` pipeline with the following source-file and load-type pairs:
-
-| Run | `source_file` | `load_type` |
-|---|---|---|
-| Initial load | `data/batches/batch_01_initial_2015_2016.csv` | `FULL` |
-| Incremental load | `data/batches/batch_02_incremental_2017.csv` | `INCREMENTAL` |
-
-The pipeline writes raw rows to staging, calls `stg.sp_clean_and_validate_staging` and `dw.sp_load_dds_from_staging`, and then runs `dbt build`. Batch status, processed/rejected row counts, and errors are recorded in SQL Server metadata tables. A successful incremental source file cannot be loaded twice; failed batches can be retried.
-
-The same defaults can be configured with `HOTEL_BOOKINGS_CSV` and `HOTEL_BOOKINGS_LOAD_TYPE` in `.env`. In the Mage UI, run variables can override those defaults.
-
-## Run dbt separately
-
-After the warehouse has been initialized and populated, load `.env` into the shell and run dbt from the repository root:
-
-```bash
-set -a
-source .env
-set +a
-
-.venv-dbt/bin/dbt debug --project-dir dbt --profiles-dir dbt
-.venv-dbt/bin/dbt build --project-dir dbt --profiles-dir dbt
-.venv-dbt/bin/dbt docs generate --project-dir dbt --profiles-dir dbt
-```
-
-The dbt project exposes warehouse dimensions as views in `HotelBooking_DW.bi` and builds booking-level and nightly-stay fact tables there. The booking fact has one row per accepted source booking; the nightly fact has one row per occupied night for completed bookings with at least one night.
+The dbt project publishes dimension views and booking/nightly fact models to `HotelBooking_DW.bi`. Run `dbt build` to execute both the models and their configured tests.
 
 ## Power BI and AI
 
-Connect Power BI to the SQL Server `bi` schema and use the model relationships and two-page dashboard design in [`bi/dashboard_spec.md`](bi/dashboard_spec.md). DAX measures are documented in [`bi/dax_measures.md`](bi/dax_measures.md). Keep booking-level measures on `Fact_Hotel_Booking` and nightly occupancy/revenue measures on `Fact_Daily_Stay_Snapshot` to avoid multiplying booking amounts by stay length.
+Connect Power BI to SQL Server schema `bi`. Use the relationships and two-page design in [`bi/dashboard_spec.md`](bi/dashboard_spec.md), and add the measures from [`bi/dax_measures.md`](bi/dax_measures.md). Use `Fact_Hotel_Booking` for booking-level measures and `Fact_Daily_Stay_Snapshot` for occupied room nights and allocated revenue.
 
-Once the `bi` schema is populated and `.env` contains `HOTELBOOKING_SQLALCHEMY_URL` and `GEMINI_API_KEY`, launch the Streamlit app:
+Once the BI schema is populated and `.env` contains `HOTELBOOKING_SQLALCHEMY_URL` and `GEMINI_API_KEY`, start the Streamlit app from the repository root:
 
-```bash
-source .venv/bin/activate
+```powershell
 streamlit run ai/app.py
 ```
 
-The app runs fixed, parameterized queries against the warehouse and sends aggregated KPIs and monthly trends to Gemini. It does not generate SQL from user questions or send raw booking rows. Configure `GEMINI_MODEL` to select the model used by the Google Gen AI SDK.
+The app runs fixed, parameterized warehouse queries and sends aggregated KPIs and monthly trends to Gemini. It does not generate SQL from user questions or send raw booking rows. Set `BI_SCHEMA=dw` to read the dimensional tables directly instead of the dbt models in `bi`.
 
-## Submission readiness
+## Submission status
 
-The repository contains the source code and implementation materials for ingestion, warehouse setup, dbt models/tests, Power BI design, and AI-assisted analysis. The final submission still requires a successful run against the actual dataset and SQL Server, the finished Power BI `.pbix`, a results-based project report in PDF, and a demo video. These deliverables should reflect verified outputs from the completed run.
+The repository contains the ETL project, SQL warehouse scripts, dbt models/tests, DAX measures, dashboard design, and AI application. The final submission still needs a successful run with the actual dataset, the finished Power BI `.pbix`, a results-based project report in PDF, and a demo video.

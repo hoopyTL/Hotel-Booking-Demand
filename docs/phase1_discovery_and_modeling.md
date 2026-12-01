@@ -1,7 +1,7 @@
 # BÁO CÁO GIAI ĐOẠN 1: KHÁM PHÁ BÀI TOÁN, DATA PROFILING & THIẾT KẾ DATA WAREHOUSE (HOTEL BOOKING DEMAND)
 
 > **Tài liệu tham chiếu:** [2627.Yêu cầu_unlocked.pdf](../docs/requirements/2627.%20Y%C3%AAu%20c%E1%BA%A7u_unlocked.pdf)
-> **Công cụ tích hợp dữ liệu (ETL):** Đường chạy chính dùng **Mage.ai** nạp dữ liệu vào **SQL Server**; **dbt** dựng lớp BI mart và kiểm tra dữ liệu. Project cũng giữ bộ package **SSIS** như một phương án thay thế.
+> **Công cụ tích hợp dữ liệu (ETL):** Đường chạy chính dùng **SSIS** để điều phối nạp dữ liệu, kiểm tra staging và tải mô hình đa chiều vào **SQL Server**; **dbt** dựng lớp BI mart và kiểm tra dữ liệu.
 
 ---
 
@@ -43,7 +43,7 @@ Kết quả chạy script [data_profiling.py](../scripts/data_profiling.py) tr�
 
 ### 2.1. Bảng tổng hợp các tình huống xử lý dữ liệu (Data Quality & Profiling Matrix)
 
-| STT | Tình huống dữ liệu (Data Issue) | Số liệu Profiling thực tế trên 119,390 dòng | Nguyên nhân / Bản chất nghiệp vụ | Phương án xử lý khi đưa vào Staging & DW (Mage / SQL / dbt) |
+| STT | Tình huống dữ liệu (Data Issue) | Số liệu Profiling thực tế trên 119,390 dòng | Nguyên nhân / Bản chất nghiệp vụ | Phương án xử lý khi đưa vào Staging & DW (SSIS / SQL / dbt) |
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | **Thiếu khóa chính tự nhiên (`booking_id`) & Bản ghi trùng lặp hoàn toàn** | - Không có cột ID giao dịch.<br>- Có **`31,994` dòng trùng lặp hoàn toàn** trên cả 32 cột (`26.80%`), còn **`87,396` dòng duy nhất**. | Do dữ liệu đã xóa PII của khách. Các dòng giống hệt nhau có thể là khách đoàn (`Group`/`Transient-Party`) hoặc đại lý đặt nhiều phòng cùng lúc với thông số y hệt. | - **Không xóa `DISTINCT` mù quáng** để tránh làm lệch tổng số phòng và doanh thu.<br>- Sinh khóa kỹ thuật `staging_row_id` làm `MaDatPhongNguon` (Degenerate Dimension).<br>- Tính `row_hash` (SHA-256 trên 32 cột) và gắn cờ `is_exact_duplicate = 1` (cho 31,994 dòng) để người dùng Power BI có bộ lọc chuyển đổi linh hoạt. |
 | **2** | **Chuỗi `'NA'` và `'NULL'` không đồng nhất trong các cột thiếu dữ liệu** | - `children`: **`4` dòng** lưu chuỗi `'NA'` (`0.003%`).<br>- `country`: **`488` dòng** lưu chuỗi `'NULL'` (`0.409%`).<br>- `agent`: **`16,340` dòng** lưu chuỗi `'NULL'` (`13.686%`).<br>- `company`: **`112,593` dòng** lưu chuỗi `'NULL'` (`94.307%`). | Khi xuất từ PMS ra CSV, giá trị rỗng ở cột `children` được ghi là `'NA'`, còn ở `country`, `agent`, `company` lại ghi thành chuỗi chữ `'NULL'`. Nếu nạp trực tiếp vào cột số mà chưa chuẩn hóa thì sẽ lỗi ép kiểu. | - Bảng `stg.hotel_bookings_raw` dùng kiểu `VARCHAR` cho toàn bộ cột.<br>- Trong bước Clean: kiểm tra `IN ('NA', 'NULL', '')`:<br>  + `children` $\rightarrow$ gán `0` (kiểu `INT`).<br>  + `country` $\rightarrow$ gán `'UNK'` (Unknown).<br>  + `agent`, `company` $\rightarrow$ gán `'0'` (đại diện cho *Đặt trực tiếp / Không qua đại lý hoặc công ty*). |
@@ -138,7 +138,7 @@ Kết quả chạy script [data_profiling.py](../scripts/data_profiling.py) tr�
 
 9. **Degenerate Dimensions (DD — Chiều suy biến lưu trực tiếp trên Fact):**
    - `MaDatPhongNguon` (`booking_source_id`): Mã định danh dòng giao dịch sinh từ Staging.
-   - `BatchID` (`batch_id`): Mã lô nạp dữ liệu của Mage (hoặc package SSIS thay thế).
+   - `BatchID` (`batch_id`): Mã lô nạp dữ liệu được theo dõi bởi SSIS packages.
 
 ---
 
@@ -278,16 +278,16 @@ Giả sử đơn đặt phòng `BK001` tại `Resort Hotel` (trạng thái `Chec
 
 ---
 
-## IV. THIẾT KẾ STAGING DB, METADATA VÀ PIPELINE (MAGE / SQL / DBT)
+## IV. THIẾT KẾ STAGING DB, METADATA VÀ PIPELINE (SSIS / SQL / DBT)
 
-DDL và stored procedures dùng chung cho các pipeline nằm tại [sql/ddl/](../sql/ddl/) và [sql/procedures/05_sp_etl_helpers.sql](../sql/procedures/05_sp_etl_helpers.sql). Mage ghi batch vào Raw Staging, gọi các bước validate/load SQL, rồi chạy các dbt models và data tests để dựng schema `bi`.
+DDL và stored procedures của pipeline nằm tại [sql/ddl/](../sql/ddl/) và [sql/procedures/05_sp_etl_helpers.sql](../sql/procedures/05_sp_etl_helpers.sql). SSIS master package điều phối các package nạp CSV, làm sạch staging, tải dimensions và facts; sau đó dbt dựng các models và chạy data tests trong schema `bi`.
 
 ```mermaid
 flowchart LR
-    CSV["File CSV Nguồn<br/>(Full / Incremental Batch)"] -->|Mage CSV loader| RAW["stg.hotel_bookings_raw<br/>(32 cột VARCHAR + row_hash)"]
-    RAW -->|sp_clean_and_validate_staging| CLEAN["stg.hotel_bookings_clean<br/>(Đã ép kiểu, chuẩn hóa & gắn cờ DQ)"]
+    CSV["File CSV Nguồn<br/>(Full / Incremental Batch)"] -->|SSIS package 01| RAW["stg.hotel_bookings_raw<br/>(32 cột VARCHAR + row_hash)"]
+    RAW -->|SSIS package 02 / sp_clean_and_validate_staging| CLEAN["stg.hotel_bookings_clean<br/>(Đã ép kiểu, chuẩn hóa & gắn cờ DQ)"]
     RAW -->|ADR < 0 / Lỗi parse| ERR["stg.hotel_bookings_error<br/>(Bảng Quarantine)"]
-    CLEAN -->|sp_load_dds_from_staging| DDS["Schema [dw]<br/>9 Bảng Dim_* & Fact_Hotel_Booking"]
+    CLEAN -->|SSIS packages 03–04| DDS["Schema [dw]<br/>9 Bảng Dim_* & facts"]
     DDS -->|dbt build + data tests| BI["Schema [bi]<br/>Dim views + booking fact + nightly fact"]
     META["Schema [meta]<br/>etl_batch_log<br/>etl_watermark<br/>data_quality_log"] -.->|Ghi log & Kiểm soát mốc| RAW
     META -.->|Ghi log DQ| CLEAN
@@ -296,7 +296,7 @@ flowchart LR
 
 ### 4.1. Thiết kế Staging Schema (`[stg]`)
 1. **`stg.hotel_bookings_raw`** ([03_ddl_staging.sql](../sql/ddl/03_ddl_staging.sql#L9-L51)):
-   - Lưu nguyên trạng 32 cột từ CSV dưới kiểu `VARCHAR(50..100)` để Mage hoặc SSIS có thể nạp chuỗi `'NA'`/`'NULL'` mà chưa ép kiểu số.
+   - Lưu nguyên trạng 32 cột từ CSV dưới kiểu `VARCHAR(50..100)` để SSIS có thể nạp chuỗi `'NA'`/`'NULL'` mà chưa ép kiểu số.
    - Cột kỹ thuật: `staging_row_id` (`BIGINT IDENTITY PK`), `batch_id`, `source_file_name`, `loaded_at`, `row_hash` (`VARBINARY(32)`).
 2. **`stg.hotel_bookings_clean`** ([03_ddl_staging.sql](../sql/ddl/03_ddl_staging.sql#L54-L103)):
    - Dữ liệu đã ép kiểu chuẩn (`DATE`, `INT`, `DECIMAL(12,2)`, `BIT`), đã chuyển `'NA'`/`'NULL'` $\rightarrow$ `0`/`'UNK'`, `'Undefined'` $\rightarrow$ `'SC'`/`'Unknown'`, đã ghép `arrival_date`, suy xuất `booking_date`, tính `total_nights`, `total_guests`, `estimated_revenue`, `actual_revenue`, `lost_revenue` và 4 cờ chất lượng (`is_room_changed`, `is_adr_outlier`, `is_zero_guest`, `is_exact_duplicate`).
@@ -305,7 +305,7 @@ flowchart LR
 
 ### 4.2. Thiết kế Metadata Schema (`[meta]`)
 1. **`meta.etl_batch_log`** ([02_ddl_metadata.sql](../sql/ddl/02_ddl_metadata.sql#L10-L26)):
-   - Theo dõi từng lần chạy ETL (Mage hoặc SSIS): `batch_id` (`PK`), `package_name`, `load_type` (`'FULL'` / `'INCREMENTAL'`), `source_file`, `start_time`, `end_time`, `status` (`'RUNNING'`, `'SUCCESS'`, `'FAILED'`), `rows_extracted`, `rows_inserted`, `rows_updated`, `rows_rejected`, `error_message`.
+   - Theo dõi từng lần chạy ETL của SSIS packages: `batch_id` (`PK`), `package_name`, `load_type` (`'FULL'` / `'INCREMENTAL'`), `source_file`, `start_time`, `end_time`, `status` (`'RUNNING'`, `'SUCCESS'`, `'FAILED'`), `rows_extracted`, `rows_inserted`, `rows_updated`, `rows_rejected`, `error_message`.
 2. **`meta.etl_watermark`** ([02_ddl_metadata.sql](../sql/ddl/02_ddl_metadata.sql#L29-L42)):
    - Quản lý mốc dữ liệu đã nạp (`entity_name = 'hotel_bookings'`, `watermark_column = 'arrival_date'`, `last_watermark_value`, `last_batch_id`) để hỗ trợ chạy Incremental Load (mô phỏng qua 2 batch [batch_01_initial_2015_2016.csv](../data/batches/batch_01_initial_2015_2016.csv) và [batch_02_incremental_2017.csv](../data/batches/batch_02_incremental_2017.csv)).
 3. **`meta.data_quality_log`** ([02_ddl_metadata.sql](../sql/ddl/02_ddl_metadata.sql#L45-L58)):

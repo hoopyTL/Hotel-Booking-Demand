@@ -136,7 +136,7 @@ try:
     years, hotels = _filter_options(engine, schema)
 except Exception as error:
     st.error(f"Chưa kết nối được BI mart: {error}")
-    st.info("Chạy SQL setup, pipeline Mage/dbt và cấu hình HOTELBOOKING_SQLALCHEMY_URL trong .env trước.")
+    st.info("Chạy SQL setup, SSIS master package, dbt build và cấu hình HOTELBOOKING_SQLALCHEMY_URL trong .env trước.")
     st.stop()
 
 if not years or not hotels:

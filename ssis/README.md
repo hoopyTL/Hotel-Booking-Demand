@@ -1,28 +1,35 @@
-# SSIS Solution Guide (`ssis/`)
+# SSIS ETL Project
 
-Thư mục này chứa phương án **SQL Server Integration Services (SSIS)** thay thế cho đường chạy Mage.ai chính. Dùng các package này khi lớp học yêu cầu minh họa ETL bằng SSIS hoặc khi máy chạy có SQL Server Data Tools.
+`HotelBooking_ETL` is the project's primary ETL workflow. The master package coordinates source ingestion, staging validation, dimensional loading, and fact loading. SQL Server stores the batch history, data quality results, watermark, staging data, and dimensional warehouse.
 
-## Cấu trúc các Package khuyến nghị
+## Packages
 
-1. **`00_Master_Orchestrator.dtsx`**
-   - Điều phối toàn bộ pipeline theo tham số `@[$Project::LoadType]` (`FULL` hoặc `INCREMENTAL`).
-   - Gọi tuần tự các package con thông qua `Execute Package Task`.
+| Package | Responsibility |
+|---|---|
+| `00_Master_Orchestrator.dtsx` | Validates the load type/source file, handles full-load reset, and runs the child packages in sequence |
+| `01_Ingest_CSV_To_RawStaging.dtsx` | Reads the configured CSV and writes its rows to `stg.hotel_bookings_raw` |
+| `02_Validate_And_Clean_Staging.dtsx` | Calls `stg.sp_clean_and_validate_staging` and records accepted/rejected counts |
+| `03_Load_DDS_Dimensions.dtsx` | Loads or updates the warehouse dimensions from clean staging |
+| `04_Load_DDS_Fact.dtsx` | Loads booking and nightly-stay facts and advances the watermark |
 
-2. **`01_Ingest_CSV_To_RawStaging.dtsx`**
-   - **Control Flow:**
-     1. `Execute SQL Task` — Gọi `EXEC [meta].[sp_start_batch]` lấy `@[User::BatchId]`.
-     2. Nếu `LoadType == 'FULL'`, thực hiện `TRUNCATE TABLE [stg].[hotel_bookings_raw]`.
-     3. `Data Flow Task` — Đọc từ `Flat File Source` (`hotel_bookings.csv` hoặc các file trong `data/batches/`), qua `Derived Column` thêm `batch_id`, `source_file_name`, `RowCount`, và ghi vào `OLE DB Destination` (`[stg].[hotel_bookings_raw]`).
-     4. `Execute SQL Task` — Gọi `EXEC [meta].[sp_end_batch]` cập nhật trạng thái `SUCCESS` và số dòng đã đọc.
-   - **Event Handlers (`OnError`):**
-     - Gọi `EXEC [meta].[sp_end_batch]` với `@Status = 'FAILED'` và `@[System::ErrorDescription]`.
+## Configure and run
 
-3. **`02_Validate_And_Clean_Staging.dtsx`**
-   - Chuyển dữ liệu từ `[stg].[hotel_bookings_raw]` sang `[stg].[hotel_bookings_clean]`.
-   - Tách các dòng lỗi nghiêm trọng (`adr < 0`, lỗi parse ngày) sang `[stg].[hotel_bookings_error]` (qua `Conditional Split` trong SSIS hoặc Stored Procedure) và ghi log vào `[meta].[data_quality_log]`.
+1. Run the SQL files listed in the root [README](../README.md), including `05_sp_etl_helpers.sql`, and populate `dw.Dim_Date`.
+2. Open `HotelBooking_ETL/HotelBooking_ETL.dtproj` in Visual Studio with SQL Server Data Tools and the SSIS Projects extension installed.
+3. In `00_Master_Orchestrator.dtsx`, set these package parameters for your machine:
+   - `SourceFile`: full path to the CSV batch. The checked-in default points to a different Windows user's desktop and must be changed.
+   - `LoadType`: `FULL` or `INCREMENTAL`.
+   - `SqlConnectionString`: SQL Server instance and database connection string.
+4. Run `00_Master_Orchestrator.dtsx`. It passes the run settings to the child packages and records the outcome in `meta.etl_batch_log`.
 
-4. **`03_Load_DDS_Dimensions.dtsx`**
-   - Nạp dữ liệu vào các bảng `dw.Dim_*` (sử dụng `Lookup Transformation` ở chế độ *Redirect rows to no match output* để chỉ insert các giá trị Dimension mới).
+For the sample incremental-load demonstration, run `scripts/split_incremental_batches.py` from the repository root. Load `data/batches/batch_01_initial_2015_2016.csv` with `FULL`, then load `data/batches/batch_02_incremental_2017.csv` with `INCREMENTAL`. The same incremental source file is blocked after a successful load.
 
-5. **`04_Load_DDS_Fact.dtsx`**
-   - Thực hiện `Lookup` khóa Surrogate Key từ các bảng `dw.Dim_*` và nạp vào `dw.Fact_Hotel_Booking`, sau đó cập nhật `[meta].[etl_watermark]`.
+## After the SSIS run
+
+Run `dbt build` from the repository root to publish the reporting models in schema `bi` and execute dbt tests. Power BI connects to `bi`; the AI app can use `bi` or the underlying `dw` schema.
+
+## Environment notes
+
+- The package defaults use `.\SQLEXPRESS`, Windows Integrated Security, and the `HotelBooking_DW` database. Update `SqlConnectionString` if your SQL Server instance differs.
+- The flat-file connection uses the `SourceFile` parameter. Keep the CSV column order and headers consistent with the 32-column source schema.
+- SSIS packages require Windows and Visual Studio/SSDT; SQL scripts and dbt models are maintained separately in the repository.
