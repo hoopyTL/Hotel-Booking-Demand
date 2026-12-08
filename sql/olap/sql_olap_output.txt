@@ -1,4 +1,4 @@
-Changed database context to 'HotelBooking_DW'.
+﻿Changed database context to 'HotelBooking_DW'.
 Year Quarter Month TotalBookings CanceledBookings CancelRatePct ActualRevenue LostRevenue
 ---- ------- ----- ------------- ---------------- ------------- ------------- -----------
 2015 Q3 07 2776 1259 45.35 758339.79 388521.74

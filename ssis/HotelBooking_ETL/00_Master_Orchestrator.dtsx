@@ -1,259 +1,51 @@
-﻿<?xml version="1.0"?>
-<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
-  DTS:refId="Package"
-  DTS:CreationDate="11/17/2026 10:52:29 AM"
-  DTS:CreationName="Microsoft.Package"
-  DTS:CreatorComputerName="DESKTOP-29LD447"
-  DTS:CreatorName="DESKTOP-29LD447\ADMIN"
-  DTS:DelayValidation="True"
-  DTS:DTSID="{26561123-F988-4C8F-8825-98B1CC110C67}"
-  DTS:ExecutableType="Microsoft.Package"
-  DTS:LastModifiedProductVersion="17.0.1016.0"
-  DTS:LocaleID="1033"
-  DTS:ObjectName="00_Master_Orchestrator"
-  DTS:PackageType="5"
-  DTS:VersionBuild="1"
-  DTS:VersionGUID="{D4512FB5-8A31-4853-ADE0-C516B39D84C4}">
-  <DTS:Property
-    DTS:Name="PackageFormatVersion">8</DTS:Property>
-  <DTS:ConnectionManagers>
-    <DTS:ConnectionManager
-      DTS:refId="Package.ConnectionManagers[SQL Server Connection]"
-      DTS:CreationName="OLEDB"
-      DTS:DTSID="{12A79521-AB9E-4053-9263-117A67C2A32C}"
-      DTS:ObjectName="SQL Server Connection">
-      <DTS:PropertyExpression
-        DTS:Name="ConnectionString">@[$Package::SqlConnectionString]</DTS:PropertyExpression>
-      <DTS:ObjectData>
-        <DTS:ConnectionManager
-          DTS:ConnectRetryCount="1"
-          DTS:ConnectRetryInterval="5"
-          DTS:ConnectionString="Data Source=.\SQLEXPRESS;Initial Catalog=HotelBooking_DW;Provider=MSOLEDBSQL;Integrated Security=SSPI;Trust Server Certificate=True;" />
-      </DTS:ObjectData>
-    </DTS:ConnectionManager>
-  </DTS:ConnectionManagers>
+<?xml version='1.0' encoding='UTF-8'?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" DTS:refId="Package" DTS:CreationDate="11/17/2026 10:52:29 AM" DTS:CreationName="Microsoft.Package" DTS:CreatorComputerName="DESKTOP-29LD447" DTS:CreatorName="DESKTOP-29LD447\ADMIN" DTS:DTSID="{26561123-F988-4C8F-8825-98B1CC110C67}" DTS:ExecutableType="Microsoft.Package" DTS:LastModifiedProductVersion="17.0.1016.0" DTS:LocaleID="1033" DTS:ObjectName="00_Master_Orchestrator" DTS:PackageType="5" DTS:VersionGUID="{03167BDA-D81F-4AAD-9E42-99E9D37AA2EB}" DTS:DelayValidation="True">
+  <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:PackageParameters>
-    <DTS:PackageParameter
-      DTS:CreationName=""
-      DTS:DataType="8"
-      DTS:DTSID="{3755077C-7D62-4D6F-B9FE-8D95F465D32A}"
-      DTS:ObjectName="LoadType">
-      <DTS:Property
-        DTS:DataType="8"
-        DTS:Name="ParameterValue">FULL</DTS:Property>
+    <DTS:PackageParameter DTS:CreationName="" DTS:DataType="8" DTS:DTSID="{E99C9C87-17A0-4BD9-A4F0-ABDEF73FAD37}" DTS:ObjectName="SourceFile">
+      <DTS:Property DTS:Name="ParameterValue" DTS:DataType="8">C:\Users\ADMIN\Desktop\Hotel-Booking-Demand\data\raw\hotel_bookings.csv</DTS:Property>
     </DTS:PackageParameter>
-    <DTS:PackageParameter
-      DTS:CreationName=""
-      DTS:DataType="8"
-      DTS:DTSID="{E99C9C87-17A0-4BD9-A4F0-ABDEF73FAD37}"
-      DTS:ObjectName="SourceFile">
-      <DTS:Property
-        DTS:DataType="8"
-        DTS:Name="ParameterValue">C:\Users\ADMIN\Desktop\Hotel-Booking-Demand\data\raw\hotel_bookings.csv</DTS:Property>
+    <DTS:PackageParameter DTS:CreationName="" DTS:DataType="8" DTS:DTSID="{3755077C-7D62-4D6F-B9FE-8D95F465D32A}" DTS:ObjectName="LoadType">
+      <DTS:Property DTS:Name="ParameterValue" DTS:DataType="8">FULL</DTS:Property>
     </DTS:PackageParameter>
-    <DTS:PackageParameter
-      DTS:CreationName=""
-      DTS:DataType="8"
-      DTS:DTSID="{AA129B91-CD03-4189-8A11-B77B146740C2}"
-      DTS:ObjectName="SqlConnectionString">
-      <DTS:Property
-        DTS:DataType="8"
-        DTS:Name="ParameterValue">Data Source=.\SQLEXPRESS;Initial Catalog=HotelBooking_DW;Provider=MSOLEDBSQL;Integrated Security=SSPI;Trust Server Certificate=True;</DTS:Property>
+    <DTS:PackageParameter DTS:CreationName="" DTS:DataType="8" DTS:DTSID="{AA129B91-CD03-4189-8A11-B77B146740C2}" DTS:ObjectName="SqlConnectionString">
+      <DTS:Property DTS:Name="ParameterValue" DTS:DataType="8">Data Source=.\SQLEXPRESS;Initial Catalog=HotelBooking_DW;Provider=MSOLEDBSQL;Integrated Security=SSPI;Trust Server Certificate=True;</DTS:Property>
     </DTS:PackageParameter>
   </DTS:PackageParameters>
   <DTS:Variables>
-    <DTS:Variable
-      DTS:CreationName=""
-      DTS:DTSID="{2295FBAC-C7B5-4181-90F1-872ABCBB6B99}"
-      DTS:IncludeInDebugDump="6789"
-      DTS:Namespace="User"
-      DTS:ObjectName="BatchId">
-      <DTS:VariableValue
-        DTS:DataType="3">0</DTS:VariableValue>
+    <DTS:Variable DTS:DTSID="{2295FBAC-C7B5-4181-90F1-872ABCBB6B99}" DTS:Namespace="User" DTS:ObjectName="BatchId">
+      <DTS:VariableValue DTS:DataType="3">0</DTS:VariableValue>
     </DTS:Variable>
-    <DTS:Variable
-      DTS:CreationName=""
-      DTS:DTSID="{09E4745B-8C62-4ADF-9F09-254DB11A8C9B}"
-      DTS:IncludeInDebugDump="6789"
-      DTS:Namespace="User"
-      DTS:ObjectName="RunBatchId">
-      <DTS:VariableValue
-        DTS:DataType="3">0</DTS:VariableValue>
+    <DTS:Variable DTS:DTSID="{09E4745B-8C62-4ADF-9F09-254DB11A8C9B}" DTS:Namespace="User" DTS:ObjectName="RunBatchId">
+      <DTS:VariableValue DTS:DataType="3">0</DTS:VariableValue>
     </DTS:Variable>
   </DTS:Variables>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[SQL Server Connection]" DTS:CreationName="OLEDB" DTS:DTSID="{12A79521-AB9E-4053-9263-117A67C2A32C}" DTS:ObjectName="SQL Server Connection">
+      <DTS:PropertyExpression DTS:Name="ConnectionString">@[$Package::SqlConnectionString]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager DTS:ConnectionString="Data Source=.\SQLEXPRESS;Initial Catalog=HotelBooking_DW;Provider=MSOLEDBSQL;Integrated Security=SSPI;Trust Server Certificate=True;"/>
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
   <DTS:Executables>
-    <DTS:Executable
-      DTS:refId="Package\Clean Staging"
-      DTS:CreationName="Microsoft.ExecutePackageTask"
-      DTS:DelayValidation="True"
-      DTS:DTSID="{CFF6EA35-2C28-4182-B7D9-DA60DE7E9A0A}"
-      DTS:ExecutableType="Microsoft.ExecutePackageTask"
-      DTS:FailParentOnFailure="True"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Clean Staging">
-      <DTS:Variables />
+    <DTS:Executable DTS:refId="Package\Start Pipeline" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{21B5BF09-460B-4E80-86F0-AD938860976E}" DTS:ObjectName="Start Pipeline" DTS:DelayValidation="True">
       <DTS:ObjectData>
-        <ExecutePackageTask>
-          <UseProjectReference>True</UseProjectReference>
-          <PackageName>02_Validate_And_Clean_Staging.dtsx</PackageName>
-          <ParameterAssignment>
-            <ParameterName>SourceBatchId</ParameterName>
-            <BindedVariableOrParameterName>User::BatchId</BindedVariableOrParameterName>
-          </ParameterAssignment>
-          <ParameterAssignment>
-            <ParameterName>SqlConnectionString</ParameterName>
-            <BindedVariableOrParameterName>$Package::SqlConnectionString</BindedVariableOrParameterName>
-          </ParameterAssignment>
-        </ExecutePackageTask>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\End Pipeline"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:DelayValidation="True"
-      DTS:DTSID="{21BEB726-200C-435C-AA84-492C187242AF}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="End Pipeline"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
-      <DTS:ObjectData>
-        <SQLTask:SqlTaskData
-          SQLTask:Connection="{12A79521-AB9E-4053-9263-117A67C2A32C}"
-          SQLTask:SqlStatementSource="DECLARE @BatchId int = ?, @RunBatchId int = ?;&#xA;UPDATE meta.etl_batch_log SET status='SUCCESS',end_time=SYSDATETIME(),&#xA;rows_extracted=(SELECT COUNT(*) FROM stg.hotel_bookings_raw WHERE batch_id=@BatchId),&#xA;rows_inserted=(SELECT COUNT(*) FROM dw.Fact_Hotel_Booking WHERE batch_id=@BatchId)+(SELECT COUNT(*) FROM dw.Fact_Daily_Stay_Snapshot WHERE batch_id=@BatchId),&#xA;rows_rejected=(SELECT COUNT(*) FROM stg.hotel_bookings_error WHERE batch_id=@BatchId)&#xA;WHERE batch_id=@RunBatchId;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-          <SQLTask:ParameterBinding
-            SQLTask:ParameterName="0"
-            SQLTask:DtsVariableName="User::BatchId"
-            SQLTask:ParameterDirection="Input"
-            SQLTask:DataType="3"
-            SQLTask:ParameterSize="-1" />
-          <SQLTask:ParameterBinding
-            SQLTask:ParameterName="1"
-            SQLTask:DtsVariableName="User::RunBatchId"
-            SQLTask:ParameterDirection="Input"
-            SQLTask:DataType="3"
-            SQLTask:ParameterSize="-1" />
+        <SQLTask:SqlTaskData SQLTask:Connection="{12A79521-AB9E-4053-9263-117A67C2A32C}" SQLTask:SqlStatementSource="SET NOCOUNT ON;&#10;DECLARE @LoadType varchar(20) = ?, @SourceFile nvarchar(255) = ?;&#10;IF @LoadType NOT IN ('FULL','INCREMENTAL') THROW 50060, 'LoadType must be FULL or INCREMENTAL.',1;&#10;IF NULLIF(LTRIM(RTRIM(@SourceFile)),'') IS NULL THROW 50061, 'SourceFile is required.',1;&#10;IF @LoadType='INCREMENTAL' AND EXISTS (SELECT 1 FROM meta.etl_batch_log WHERE package_name='01_Ingest_CSV_To_RawStaging' AND status='SUCCESS' AND source_file=@SourceFile AND batch_id &gt; ISNULL((SELECT MAX(batch_id) FROM meta.etl_batch_log WHERE package_name='01_Ingest_CSV_To_RawStaging' AND load_type='FULL' AND status='SUCCESS'), 0))&#10;    THROW 50062, 'This incremental file was already loaded successfully.',1;&#10;INSERT INTO meta.etl_batch_log(package_name,load_type,source_file,status) VALUES('00_Master_Orchestrator',@LoadType,@SourceFile,'RUNNING');&#10;SELECT CAST(SCOPE_IDENTITY() AS int);" SQLTask:ResultType="ResultSetType_SingleRow" SQLTask:TimeOut="0">
+          <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::LoadType" SQLTask:ParameterDirection="Input" SQLTask:DataType="129" SQLTask:ParameterSize="20"/>
+          <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="$Package::SourceFile" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="255"/>
+          <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::RunBatchId"/>
         </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Get Source Batch"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:DelayValidation="True"
-      DTS:DTSID="{89014D12-774B-4669-A3F1-0E695D0C98BA}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Get Source Batch"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
+    <DTS:Executable DTS:refId="Package\Prepare Full Load" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{8D04AD46-E7E7-4DFE-8109-7BB148685810}" DTS:ObjectName="Prepare Full Load" DTS:DelayValidation="True">
       <DTS:ObjectData>
-        <SQLTask:SqlTaskData
-          SQLTask:Connection="{12A79521-AB9E-4053-9263-117A67C2A32C}"
-          SQLTask:SqlStatementSource="SET NOCOUNT ON;&#xA;DECLARE @RunBatchId int = ?, @SourceFile nvarchar(255) = ?;&#xA;IF (SELECT COUNT(*) FROM meta.etl_batch_log WHERE batch_id&gt;@RunBatchId AND package_name='01_Ingest_CSV_To_RawStaging' AND status='SUCCESS' AND source_file=@SourceFile)&lt;&gt;1&#xA;    THROW 50063, 'Cannot identify a unique source batch for this pipeline run.',1;&#xA;SELECT batch_id FROM meta.etl_batch_log WHERE batch_id&gt;@RunBatchId AND package_name='01_Ingest_CSV_To_RawStaging' AND status='SUCCESS' AND source_file=@SourceFile;"
-          SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-          <SQLTask:ResultBinding
-            SQLTask:ResultName="0"
-            SQLTask:DtsVariableName="User::BatchId" />
-          <SQLTask:ParameterBinding
-            SQLTask:ParameterName="0"
-            SQLTask:DtsVariableName="User::RunBatchId"
-            SQLTask:ParameterDirection="Input"
-            SQLTask:DataType="3"
-            SQLTask:ParameterSize="-1" />
-          <SQLTask:ParameterBinding
-            SQLTask:ParameterName="1"
-            SQLTask:DtsVariableName="$Package::SourceFile"
-            SQLTask:ParameterDirection="Input"
-            SQLTask:DataType="130"
-            SQLTask:ParameterSize="255" />
+        <SQLTask:SqlTaskData SQLTask:Connection="{12A79521-AB9E-4053-9263-117A67C2A32C}" SQLTask:SqlStatementSource="SET XACT_ABORT ON;&#10;DECLARE @LoadType varchar(20) = ?;&#10;IF @LoadType='FULL'&#10;BEGIN&#10;    BEGIN TRY&#10;    BEGIN TRANSACTION;&#10;    DELETE FROM dw.Fact_Daily_Stay_Snapshot;&#10;    DELETE FROM dw.Fact_Hotel_Booking;&#10;    DELETE FROM stg.hotel_bookings_clean;&#10;    DELETE FROM stg.hotel_bookings_error;&#10;    DELETE FROM stg.hotel_bookings_raw;&#10;    UPDATE meta.etl_watermark SET last_watermark_value='1900-01-01', last_batch_id=NULL, updated_at=SYSDATETIME() WHERE entity_name='hotel_bookings';&#10;    COMMIT TRANSACTION;&#10;    END TRY&#10;    BEGIN CATCH&#10;        IF XACT_STATE()&lt;&gt;0 ROLLBACK TRANSACTION;&#10;        THROW;&#10;    END CATCH;&#10;END;" SQLTask:ResultType="ResultSetType_None" SQLTask:TimeOut="0">
+          <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="$Package::LoadType" SQLTask:ParameterDirection="Input" SQLTask:DataType="129" SQLTask:ParameterSize="20"/>
         </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Load DDS Dimensions"
-      DTS:CreationName="Microsoft.ExecutePackageTask"
-      DTS:DelayValidation="True"
-      DTS:DTSID="{2C2D9325-A657-46BB-978A-5386A1429034}"
-      DTS:ExecutableType="Microsoft.ExecutePackageTask"
-      DTS:FailParentOnFailure="True"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Load DDS Dimensions">
-      <DTS:Variables />
-      <DTS:ObjectData>
-        <ExecutePackageTask>
-          <UseProjectReference>True</UseProjectReference>
-          <PackageName>04_Load_DDS_Dimensions.dtsx</PackageName>
-          <ParameterAssignment>
-            <ParameterName>SourceBatchId</ParameterName>
-            <BindedVariableOrParameterName>User::BatchId</BindedVariableOrParameterName>
-          </ParameterAssignment>
-          <ParameterAssignment>
-            <ParameterName>SqlConnectionString</ParameterName>
-            <BindedVariableOrParameterName>$Package::SqlConnectionString</BindedVariableOrParameterName>
-          </ParameterAssignment>
-        </ExecutePackageTask>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Load DDS Facts"
-      DTS:CreationName="Microsoft.ExecutePackageTask"
-      DTS:DelayValidation="True"
-      DTS:DTSID="{2B4408DA-3ECF-4B01-A1B8-DECD023B5F97}"
-      DTS:ExecutableType="Microsoft.ExecutePackageTask"
-      DTS:FailParentOnFailure="True"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Load DDS Facts">
-      <DTS:Variables />
-      <DTS:ObjectData>
-        <ExecutePackageTask>
-          <UseProjectReference>True</UseProjectReference>
-          <PackageName>05_Load_DDS_Fact.dtsx</PackageName>
-          <ParameterAssignment>
-            <ParameterName>SourceBatchId</ParameterName>
-            <BindedVariableOrParameterName>User::BatchId</BindedVariableOrParameterName>
-          </ParameterAssignment>
-          <ParameterAssignment>
-            <ParameterName>SqlConnectionString</ParameterName>
-            <BindedVariableOrParameterName>$Package::SqlConnectionString</BindedVariableOrParameterName>
-          </ParameterAssignment>
-        </ExecutePackageTask>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Load NDS (3NF)"
-      DTS:CreationName="Microsoft.ExecutePackageTask"
-      DTS:DelayValidation="True"
-      DTS:DTSID="{CBE59724-62D0-5137-B492-3E831C5452A4}"
-      DTS:ExecutableType="Microsoft.ExecutePackageTask"
-      DTS:FailParentOnFailure="True"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Load NDS (3NF)">
-      <DTS:Variables />
-      <DTS:ObjectData>
-        <ExecutePackageTask>
-          <UseProjectReference>True</UseProjectReference>
-          <PackageName>03_Load_NDS.dtsx</PackageName>
-          <ParameterAssignment>
-            <ParameterName>SourceBatchId</ParameterName>
-            <BindedVariableOrParameterName>User::BatchId</BindedVariableOrParameterName>
-          </ParameterAssignment>
-          <ParameterAssignment>
-            <ParameterName>SqlConnectionString</ParameterName>
-            <BindedVariableOrParameterName>$Package::SqlConnectionString</BindedVariableOrParameterName>
-          </ParameterAssignment>
-        </ExecutePackageTask>
-      </DTS:ObjectData>
-    </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Load Raw Staging"
-      DTS:CreationName="Microsoft.ExecutePackageTask"
-      DTS:DelayValidation="True"
-      DTS:DTSID="{B25EE23C-AAB5-4106-BF3D-FD159878B23A}"
-      DTS:ExecutableType="Microsoft.ExecutePackageTask"
-      DTS:FailParentOnFailure="True"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Load Raw Staging">
-      <DTS:Variables />
+    <DTS:Executable DTS:refId="Package\Load Raw Staging" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:DTSID="{B25EE23C-AAB5-4106-BF3D-FD159878B23A}" DTS:ObjectName="Load Raw Staging" DTS:DelayValidation="True" DTS:FailParentOnFailure="True">
       <DTS:ObjectData>
         <ExecutePackageTask>
           <UseProjectReference>True</UseProjectReference>
@@ -273,419 +65,94 @@
         </ExecutePackageTask>
       </DTS:ObjectData>
     </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Prepare Full Load"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:DelayValidation="True"
-      DTS:DTSID="{8D04AD46-E7E7-4DFE-8109-7BB148685810}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Prepare Full Load"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
+    <DTS:Executable DTS:refId="Package\Get Source Batch" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{89014D12-774B-4669-A3F1-0E695D0C98BA}" DTS:ObjectName="Get Source Batch" DTS:DelayValidation="True">
       <DTS:ObjectData>
-        <SQLTask:SqlTaskData
-          SQLTask:Connection="{12A79521-AB9E-4053-9263-117A67C2A32C}"
-          SQLTask:SqlStatementSource="SET XACT_ABORT ON;&#xA;DECLARE @LoadType varchar(20) = ?;&#xA;IF @LoadType='FULL'&#xA;BEGIN&#xA;    BEGIN TRY&#xA;    BEGIN TRANSACTION;&#xA;    DELETE FROM dw.Fact_Daily_Stay_Snapshot;&#xA;    DELETE FROM dw.Fact_Hotel_Booking;&#xA;    DELETE FROM nds.Booking;&#xA;    DELETE FROM stg.hotel_bookings_clean;&#xA;    DELETE FROM stg.hotel_bookings_error;&#xA;    UPDATE meta.etl_watermark SET last_watermark_value='1900-01-01',last_batch_id=NULL,updated_at=SYSDATETIME() WHERE entity_name='hotel_bookings';&#xA;    COMMIT TRANSACTION;&#xA;    END TRY&#xA;    BEGIN CATCH&#xA;        IF XACT_STATE()&lt;&gt;0 ROLLBACK TRANSACTION;&#xA;        THROW;&#xA;    END CATCH;&#xA;END;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-          <SQLTask:ParameterBinding
-            SQLTask:ParameterName="0"
-            SQLTask:DtsVariableName="$Package::LoadType"
-            SQLTask:ParameterDirection="Input"
-            SQLTask:DataType="129"
-            SQLTask:ParameterSize="20" />
+        <SQLTask:SqlTaskData SQLTask:Connection="{12A79521-AB9E-4053-9263-117A67C2A32C}" SQLTask:SqlStatementSource="SET NOCOUNT ON;&#10;DECLARE @RunBatchId int = ?, @SourceFile nvarchar(255) = ?;&#10;IF (SELECT COUNT(*) FROM meta.etl_batch_log WHERE batch_id&gt;@RunBatchId AND package_name='01_Ingest_CSV_To_RawStaging' AND status='SUCCESS' AND source_file=@SourceFile)&lt;&gt;1&#10;    THROW 50063, 'Cannot identify a unique source batch for this pipeline run.',1;&#10;SELECT batch_id FROM meta.etl_batch_log WHERE batch_id&gt;@RunBatchId AND package_name='01_Ingest_CSV_To_RawStaging' AND status='SUCCESS' AND source_file=@SourceFile;" SQLTask:ResultType="ResultSetType_SingleRow" SQLTask:TimeOut="0">
+          <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::RunBatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1"/>
+          <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="$Package::SourceFile" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="255"/>
+          <SQLTask:ResultBinding SQLTask:ResultName="0" SQLTask:DtsVariableName="User::BatchId"/>
         </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
-    <DTS:Executable
-      DTS:refId="Package\Start Pipeline"
-      DTS:CreationName="Microsoft.ExecuteSQLTask"
-      DTS:DelayValidation="True"
-      DTS:DTSID="{21B5BF09-460B-4E80-86F0-AD938860976E}"
-      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-      DTS:LocaleID="-1"
-      DTS:ObjectName="Start Pipeline"
-      DTS:ThreadHint="0">
-      <DTS:Variables />
+    <DTS:Executable DTS:refId="Package\Clean Staging" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:DTSID="{CFF6EA35-2C28-4182-B7D9-DA60DE7E9A0A}" DTS:ObjectName="Clean Staging" DTS:DelayValidation="True" DTS:FailParentOnFailure="True">
       <DTS:ObjectData>
-        <SQLTask:SqlTaskData
-          SQLTask:Connection="{12A79521-AB9E-4053-9263-117A67C2A32C}"
-          SQLTask:SqlStatementSource="SET NOCOUNT ON;&#xA;DECLARE @LoadType varchar(20) = ?, @SourceFile nvarchar(255) = ?;&#xA;IF @LoadType NOT IN ('FULL','INCREMENTAL') THROW 50060, 'LoadType must be FULL or INCREMENTAL.',1;&#xA;IF NULLIF(LTRIM(RTRIM(@SourceFile)),'') IS NULL THROW 50061, 'SourceFile is required.',1;&#xA;IF @LoadType='INCREMENTAL' AND EXISTS (SELECT 1 FROM meta.etl_batch_log WHERE package_name='01_Ingest_CSV_To_RawStaging' AND status='SUCCESS' AND source_file=@SourceFile AND batch_id &gt; ISNULL((SELECT MAX(batch_id) FROM meta.etl_batch_log WHERE package_name='01_Ingest_CSV_To_RawStaging' AND load_type='FULL' AND status='SUCCESS'), 0))&#xA;    THROW 50062, 'This incremental file was already loaded successfully.',1;&#xA;INSERT INTO meta.etl_batch_log(package_name,load_type,source_file,status) VALUES('00_Master_Orchestrator',@LoadType,@SourceFile,'RUNNING');&#xA;SELECT CAST(SCOPE_IDENTITY() AS int);"
-          SQLTask:ResultType="ResultSetType_SingleRow" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-          <SQLTask:ResultBinding
-            SQLTask:ResultName="0"
-            SQLTask:DtsVariableName="User::RunBatchId" />
-          <SQLTask:ParameterBinding
-            SQLTask:ParameterName="0"
-            SQLTask:DtsVariableName="$Package::LoadType"
-            SQLTask:ParameterDirection="Input"
-            SQLTask:DataType="129"
-            SQLTask:ParameterSize="20" />
-          <SQLTask:ParameterBinding
-            SQLTask:ParameterName="1"
-            SQLTask:DtsVariableName="$Package::SourceFile"
-            SQLTask:ParameterDirection="Input"
-            SQLTask:DataType="130"
-            SQLTask:ParameterSize="255" />
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>02_Validate_And_Clean_Staging.dtsx</PackageName>
+          <ParameterAssignment>
+            <ParameterName>SourceBatchId</ParameterName>
+            <BindedVariableOrParameterName>User::BatchId</BindedVariableOrParameterName>
+          </ParameterAssignment>
+          <ParameterAssignment>
+            <ParameterName>SqlConnectionString</ParameterName>
+            <BindedVariableOrParameterName>$Package::SqlConnectionString</BindedVariableOrParameterName>
+          </ParameterAssignment>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Load Dimensions" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:DTSID="{2C2D9325-A657-46BB-978A-5386A1429034}" DTS:ObjectName="Load Dimensions" DTS:DelayValidation="True" DTS:FailParentOnFailure="True">
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>03_Load_DDS_Dimensions.dtsx</PackageName>
+          <ParameterAssignment>
+            <ParameterName>SourceBatchId</ParameterName>
+            <BindedVariableOrParameterName>User::BatchId</BindedVariableOrParameterName>
+          </ParameterAssignment>
+          <ParameterAssignment>
+            <ParameterName>SqlConnectionString</ParameterName>
+            <BindedVariableOrParameterName>$Package::SqlConnectionString</BindedVariableOrParameterName>
+          </ParameterAssignment>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\Load Facts" DTS:CreationName="Microsoft.ExecutePackageTask" DTS:ExecutableType="Microsoft.ExecutePackageTask" DTS:DTSID="{2B4408DA-3ECF-4B01-A1B8-DECD023B5F97}" DTS:ObjectName="Load Facts" DTS:DelayValidation="True" DTS:FailParentOnFailure="True">
+      <DTS:ObjectData>
+        <ExecutePackageTask>
+          <UseProjectReference>True</UseProjectReference>
+          <PackageName>04_Load_DDS_Fact.dtsx</PackageName>
+          <ParameterAssignment>
+            <ParameterName>SourceBatchId</ParameterName>
+            <BindedVariableOrParameterName>User::BatchId</BindedVariableOrParameterName>
+          </ParameterAssignment>
+          <ParameterAssignment>
+            <ParameterName>SqlConnectionString</ParameterName>
+            <BindedVariableOrParameterName>$Package::SqlConnectionString</BindedVariableOrParameterName>
+          </ParameterAssignment>
+        </ExecutePackageTask>
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable DTS:refId="Package\End Pipeline" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{21BEB726-200C-435C-AA84-492C187242AF}" DTS:ObjectName="End Pipeline" DTS:DelayValidation="True">
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData SQLTask:Connection="{12A79521-AB9E-4053-9263-117A67C2A32C}" SQLTask:SqlStatementSource="DECLARE @BatchId int = ?, @RunBatchId int = ?;&#10;UPDATE meta.etl_batch_log SET status='SUCCESS',end_time=SYSDATETIME(),&#10;rows_extracted=(SELECT COUNT(*) FROM stg.hotel_bookings_raw WHERE batch_id=@BatchId),&#10;rows_inserted=(SELECT COUNT(*) FROM dw.Fact_Hotel_Booking WHERE batch_id=@BatchId)+(SELECT COUNT(*) FROM dw.Fact_Daily_Stay_Snapshot WHERE batch_id=@BatchId),&#10;rows_rejected=(SELECT COUNT(*) FROM stg.hotel_bookings_error WHERE batch_id=@BatchId)&#10;WHERE batch_id=@RunBatchId;" SQLTask:ResultType="ResultSetType_None" SQLTask:TimeOut="0">
+          <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::BatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1"/>
+          <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="User::RunBatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1"/>
         </SQLTask:SqlTaskData>
       </DTS:ObjectData>
     </DTS:Executable>
   </DTS:Executables>
   <DTS:PrecedenceConstraints>
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[{3A60FA8D-C332-4BAA-B7C4-9B6B1EED3F22\}]"
-      DTS:CreationName=""
-      DTS:DTSID="{AC4659F5-052D-5A73-9930-810010CABA8C}"
-      DTS:From="Package\Clean Staging"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="{3A60FA8D-C332-4BAA-B7C4-9B6B1EED3F22}"
-      DTS:To="Package\Load NDS (3NF)" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[{79186A2C-74DE-4509-9EA2-1C5CADF085D0\}]"
-      DTS:CreationName=""
-      DTS:DTSID="{049AF4DA-3B26-5AF6-AF06-2349AF8D1FCB}"
-      DTS:From="Package\Load Raw Staging"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="{79186A2C-74DE-4509-9EA2-1C5CADF085D0}"
-      DTS:To="Package\Get Source Batch" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[{8FA063CF-99BB-4A21-BA89-DCE202CB6457\}]"
-      DTS:CreationName=""
-      DTS:DTSID="{B24C833F-481D-5652-9E8F-ECCCD21FA9D7}"
-      DTS:From="Package\Load NDS (3NF)"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="{8FA063CF-99BB-4A21-BA89-DCE202CB6457}"
-      DTS:To="Package\Load DDS Dimensions" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[{CA55854B-289C-4F10-B5E1-498E643C70A7\}]"
-      DTS:CreationName=""
-      DTS:DTSID="{4D792798-AEEC-511E-9C12-F79DA5C5758C}"
-      DTS:From="Package\Load DDS Facts"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="{CA55854B-289C-4F10-B5E1-498E643C70A7}"
-      DTS:To="Package\End Pipeline" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[{D4BDB4CA-60A9-4783-85D2-BA3F837D1967\}]"
-      DTS:CreationName=""
-      DTS:DTSID="{815B6553-988E-5BF9-A947-DDC774044DA5}"
-      DTS:From="Package\Start Pipeline"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="{D4BDB4CA-60A9-4783-85D2-BA3F837D1967}"
-      DTS:To="Package\Prepare Full Load" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[{E3E32AE5-5828-40EA-B249-C1BF26A03F8C\}]"
-      DTS:CreationName=""
-      DTS:DTSID="{A3962E0F-6AF5-57C7-A22B-82D2B2BA4CBE}"
-      DTS:From="Package\Load DDS Dimensions"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="{E3E32AE5-5828-40EA-B249-C1BF26A03F8C}"
-      DTS:To="Package\Load DDS Facts" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[{EEDA75DD-8810-4240-A0A6-2D3C674BE880\}]"
-      DTS:CreationName=""
-      DTS:DTSID="{13F02B80-1280-54CA-BE35-E6A6FD906706}"
-      DTS:From="Package\Prepare Full Load"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="{EEDA75DD-8810-4240-A0A6-2D3C674BE880}"
-      DTS:To="Package\Load Raw Staging" />
-    <DTS:PrecedenceConstraint
-      DTS:refId="Package.PrecedenceConstraints[{F87ADF6D-55E4-4B29-8CC0-B9752CAD1A59\}]"
-      DTS:CreationName=""
-      DTS:DTSID="{D6AF2196-B911-5DAC-8D79-423F8DC284B9}"
-      DTS:From="Package\Get Source Batch"
-      DTS:LogicalAnd="True"
-      DTS:ObjectName="{F87ADF6D-55E4-4B29-8CC0-B9752CAD1A59}"
-      DTS:To="Package\Clean Staging" />
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[{BEFC33A4-3A90-44CF-BF27-507562CF324A}]" DTS:CreationName="" DTS:DTSID="{AEBA7E11-11E6-4468-B211-2ED0817495FA}" DTS:ObjectName="Success" DTS:From="Package\Start Pipeline" DTS:To="Package\Prepare Full Load" DTS:Value="0" DTS:LogicalAnd="True"/>
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[{0CC8C2CF-AD26-477A-948A-F3B9B11F6074}]" DTS:CreationName="" DTS:DTSID="{4DA05726-7F9A-4940-9454-227948D120C6}" DTS:ObjectName="Success" DTS:From="Package\Prepare Full Load" DTS:To="Package\Load Raw Staging" DTS:Value="0" DTS:LogicalAnd="True"/>
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[{96559FA9-9471-47C8-A6A3-74447CAB9FDC}]" DTS:CreationName="" DTS:DTSID="{652D94FC-1C3A-4909-8889-DFE6408D6A52}" DTS:ObjectName="Success" DTS:From="Package\Load Raw Staging" DTS:To="Package\Get Source Batch" DTS:Value="0" DTS:LogicalAnd="True"/>
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[{D01D8D17-A684-4DFA-8FC2-660FFB0A7D4A}]" DTS:CreationName="" DTS:DTSID="{99F52340-CBE8-46DC-A78D-AFDB30B1F6C8}" DTS:ObjectName="Success" DTS:From="Package\Get Source Batch" DTS:To="Package\Clean Staging" DTS:Value="0" DTS:LogicalAnd="True"/>
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[{CAACE6C5-F6A6-44BF-A05F-89D74B6E459E}]" DTS:CreationName="" DTS:DTSID="{C30C6135-44DE-4857-817E-2133CC0F4BE1}" DTS:ObjectName="Success" DTS:From="Package\Clean Staging" DTS:To="Package\Load Dimensions" DTS:Value="0" DTS:LogicalAnd="True"/>
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[{EEAD14ED-7112-4319-88E2-98A8D135A2F8}]" DTS:CreationName="" DTS:DTSID="{AFC3A719-2246-45CC-BB3E-12C8CB267E4A}" DTS:ObjectName="Success" DTS:From="Package\Load Dimensions" DTS:To="Package\Load Facts" DTS:Value="0" DTS:LogicalAnd="True"/>
+    <DTS:PrecedenceConstraint DTS:refId="Package.PrecedenceConstraints[{9228787D-9741-4270-A023-EC449F0A2675}]" DTS:CreationName="" DTS:DTSID="{43D60229-A01B-4D96-A57E-AC71F1286A82}" DTS:ObjectName="Success" DTS:From="Package\Load Facts" DTS:To="Package\End Pipeline" DTS:Value="0" DTS:LogicalAnd="True"/>
   </DTS:PrecedenceConstraints>
   <DTS:EventHandlers>
-    <DTS:EventHandler
-      DTS:refId="Package.EventHandlers[OnError]"
-      DTS:CreationName="OnError"
-      DTS:DTSID="{9CBC362C-673E-4CA3-95E7-BB8A860F9161}"
-      DTS:EventID="0"
-      DTS:EventName="OnError"
-      DTS:LocaleID="1033">
-      <DTS:Variables>
-        <DTS:Variable
-          DTS:CreationName=""
-          DTS:Description="The propagate property of the event"
-          DTS:DTSID="{69DDCC9A-757B-435C-9ABB-1A131613FE55}"
-          DTS:IncludeInDebugDump="6789"
-          DTS:Namespace="System"
-          DTS:ObjectName="Propagate">
-          <DTS:VariableValue
-            DTS:DataType="11">-1</DTS:VariableValue>
-        </DTS:Variable>
-      </DTS:Variables>
+    <DTS:EventHandler DTS:refId="Package.EventHandlers[OnError]" DTS:CreationName="OnError" DTS:DTSID="{9CBC362C-673E-4CA3-95E7-BB8A860F9161}" DTS:EventID="0" DTS:EventName="OnError" DTS:LocaleID="1033" DTS:ObjectName="OnError">
+      <DTS:Variables/>
       <DTS:Executables>
-        <DTS:Executable
-          DTS:refId="Package.EventHandlers[OnError]\Log Pipeline Error"
-          DTS:CreationName="Microsoft.ExecuteSQLTask"
-          DTS:DelayValidation="True"
-          DTS:DTSID="{434AC170-A132-4DFD-822A-78311C790998}"
-          DTS:ExecutableType="Microsoft.ExecuteSQLTask"
-          DTS:LocaleID="-1"
-          DTS:ObjectName="Log Pipeline Error">
-          <DTS:Variables />
+        <DTS:Executable DTS:refId="Package.EventHandlers[OnError]\Log Pipeline Error" DTS:CreationName="Microsoft.ExecuteSQLTask" DTS:ExecutableType="Microsoft.ExecuteSQLTask" DTS:DTSID="{434AC170-A132-4DFD-822A-78311C790998}" DTS:ObjectName="Log Pipeline Error" DTS:DelayValidation="True">
           <DTS:ObjectData>
-            <SQLTask:SqlTaskData
-              SQLTask:Connection="{12A79521-AB9E-4053-9263-117A67C2A32C}"
-              SQLTask:SqlStatementSource="DECLARE @RunBatchId int = ?, @Message nvarchar(4000) = ?; IF @RunBatchId&gt;0 UPDATE meta.etl_batch_log SET status='FAILED',end_time=SYSDATETIME(),error_message=@Message WHERE batch_id=@RunBatchId;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask">
-              <SQLTask:ParameterBinding
-                SQLTask:ParameterName="0"
-                SQLTask:DtsVariableName="User::RunBatchId"
-                SQLTask:ParameterDirection="Input"
-                SQLTask:DataType="3"
-                SQLTask:ParameterSize="-1" />
-              <SQLTask:ParameterBinding
-                SQLTask:ParameterName="1"
-                SQLTask:DtsVariableName="System::ErrorDescription"
-                SQLTask:ParameterDirection="Input"
-                SQLTask:DataType="130"
-                SQLTask:ParameterSize="4000" />
+            <SQLTask:SqlTaskData SQLTask:Connection="{12A79521-AB9E-4053-9263-117A67C2A32C}" SQLTask:SqlStatementSource="DECLARE @RunBatchId int = ?, @Message nvarchar(4000) = ?;&#10;IF @RunBatchId &gt; 0&#10;    UPDATE meta.etl_batch_log&#10;    SET status='FAILED',&#10;        end_time=SYSDATETIME(),&#10;        error_message = CASE WHEN error_message IS NULL THEN @Message ELSE error_message END&#10;    WHERE batch_id=@RunBatchId;" SQLTask:ResultType="ResultSetType_None" SQLTask:TimeOut="0">
+              <SQLTask:ParameterBinding SQLTask:ParameterName="0" SQLTask:DtsVariableName="User::RunBatchId" SQLTask:ParameterDirection="Input" SQLTask:DataType="3" SQLTask:ParameterSize="-1"/>
+              <SQLTask:ParameterBinding SQLTask:ParameterName="1" SQLTask:DtsVariableName="System::ErrorDescription" SQLTask:ParameterDirection="Input" SQLTask:DataType="130" SQLTask:ParameterSize="4000"/>
             </SQLTask:SqlTaskData>
           </DTS:ObjectData>
         </DTS:Executable>
       </DTS:Executables>
     </DTS:EventHandler>
   </DTS:EventHandlers>
-  <DTS:DesignTimeProperties><![CDATA[<?xml version="1.0"?>
-<!--This CDATA section contains the layout information of the package. The section includes information such as (x,y) coordinates, width, and height.-->
-<!--If you manually edit this section and make a mistake, you can delete it. -->
-<!--The package will still be able to load normally but the previous layout information will be lost and the designer will automatically re-arrange the elements on the design surface.-->
-<Objects
-  Version="8">
-  <!--Each node below will contain properties that do not affect runtime behavior.-->
-  <Package
-    design-time-name="Package">
-    <LayoutInfo>
-      <GraphLayout
-        Capacity="32" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
-        <NodeLayout
-          Size="146.666666666667,42.6666666666667"
-          Id="Package\Clean Staging"
-          TopLeft="243.354156957629,317.811404588693" />
-        <NodeLayout
-          Size="140,42.6666666666667"
-          Id="Package\End Pipeline"
-          TopLeft="246.687490290963,728.47807125536" />
-        <NodeLayout
-          Size="164,42.6666666666667"
-          Id="Package\Get Source Batch"
-          TopLeft="17.5,313.499999999999" />
-        <NodeLayout
-          Size="188,42.6666666666667"
-          Id="Package\Load DDS Dimensions"
-          TopLeft="222.687490290963,523.144737922026" />
-        <NodeLayout
-          Size="157.333333333334,42.6666666666667"
-          Id="Package\Load DDS Facts"
-          TopLeft="238.020823624296,625.811404588693" />
-        <NodeLayout
-          Size="158.666666666667,42.6666666666667"
-          Id="Package\Load NDS (3NF)"
-          TopLeft="237.354156957629,420.47807125536" />
-        <NodeLayout
-          Size="166.666666666667,42.6666666666667"
-          Id="Package\Load Raw Staging"
-          TopLeft="16.1666666666667,210.833333333333" />
-        <NodeLayout
-          Size="164,42.6666666666667"
-          Id="Package\Prepare Full Load"
-          TopLeft="17.5,108.166666666666" />
-        <NodeLayout
-          Size="142.666666666667,42.6666666666667"
-          Id="Package\Start Pipeline"
-          TopLeft="28.1666666666667,5.49999999999993" />
-        <EdgeLayout
-          Id="Package.PrecedenceConstraints[{D4BDB4CA-60A9-4783-85D2-BA3F837D1967\}]"
-          TopLeft="99.5,48.1666666666666">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="0,59.9999999999999"
-              Start="0,0"
-              End="0,52.4999999999999">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="0,52.4999999999999" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <EdgeLabelCollection />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
-          Id="Package.PrecedenceConstraints[{EEDA75DD-8810-4240-A0A6-2D3C674BE880\}]"
-          TopLeft="99.5,150.833333333333">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="0,59.9999999999998"
-              Start="0,0"
-              End="0,52.4999999999998">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="0,52.4999999999998" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <EdgeLabelCollection />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
-          Id="Package.PrecedenceConstraints[{79186A2C-74DE-4509-9EA2-1C5CADF085D0\}]"
-          TopLeft="99.5,253.5">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="0,59.9999999999999"
-              Start="0,0"
-              End="0,52.4999999999999">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="0,52.4999999999999" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <EdgeLabelCollection />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
-          Id="Package.PrecedenceConstraints[{F87ADF6D-55E4-4B29-8CC0-B9752CAD1A59\}]"
-          TopLeft="181.5,336.989035627679">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="61.8541569576291,0"
-              Start="0,0"
-              End="54.3541569576291,0">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="54.3541569576291,0" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <EdgeLabelCollection />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
-          Id="Package.PrecedenceConstraints[{3A60FA8D-C332-4BAA-B7C4-9B6B1EED3F22\}]"
-          TopLeft="316.687490290963,360.478071255359">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="0,60"
-              Start="0,0"
-              End="0,52.5">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="0,52.5" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <EdgeLabelCollection />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
-          Id="Package.PrecedenceConstraints[{8FA063CF-99BB-4A21-BA89-DCE202CB6457\}]"
-          TopLeft="316.687490290963,463.144737922026">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="0,60.0000000000001"
-              Start="0,0"
-              End="0,52.5000000000001">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="0,52.5000000000001" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <EdgeLabelCollection />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
-          Id="Package.PrecedenceConstraints[{E3E32AE5-5828-40EA-B249-C1BF26A03F8C\}]"
-          TopLeft="316.687490290963,565.811404588693">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="0,60.0000000000001"
-              Start="0,0"
-              End="0,52.5000000000001">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="0,52.5000000000001" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <EdgeLabelCollection />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <EdgeLayout
-          Id="Package.PrecedenceConstraints[{CA55854B-289C-4F10-B5E1-498E643C70A7\}]"
-          TopLeft="316.687490290963,668.47807125536">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="0,60.0000000000001"
-              Start="0,0"
-              End="0,52.5000000000001">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="0,52.5000000000001" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <EdgeLabelCollection />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-      </GraphLayout>
-    </LayoutInfo>
-  </Package>
-  <DtsEventHandler
-    design-time-name="Package.EventHandlers[OnError]">
-    <LayoutInfo>
-      <GraphLayout
-        Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph">
-        <NodeLayout
-          Size="NaN,NaN"
-          Id="Package.EventHandlers[OnError]\Log Pipeline Error"
-          TopLeft="NaN,NaN" />
-      </GraphLayout>
-    </LayoutInfo>
-  </DtsEventHandler>
-</Objects>]]></DTS:DesignTimeProperties>
 </DTS:Executable>

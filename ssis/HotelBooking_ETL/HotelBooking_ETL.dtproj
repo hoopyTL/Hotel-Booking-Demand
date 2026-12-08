@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <Project xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <DeploymentModel>Project</DeploymentModel>
   <ProductVersion>17.0.1016.0</ProductVersion>
@@ -8,11 +8,11 @@
     <Name>HotelBooking_ETL.database</Name>
     <FullPath>HotelBooking_ETL.database</FullPath>
   </Database>
-  <DataSources />
-  <DataSourceViews />
+  <DataSources/>
+  <DataSourceViews/>
   <DeploymentModelSpecificContent>
     <Manifest>
-      <SSIS:Project SSIS:ProtectionLevel="EncryptSensitiveWithUserKey" xmlns:SSIS="www.microsoft.com/SqlServer/SSIS">
+      <SSIS:Project xmlns:SSIS="www.microsoft.com/SqlServer/SSIS" SSIS:ProtectionLevel="EncryptSensitiveWithUserKey">
         <SSIS:Properties>
           <SSIS:Property SSIS:Name="ID">{22a0eefb-3e68-44d9-8088-b9a20fa4a3d1}</SSIS:Property>
           <SSIS:Property SSIS:Name="Name">HotelBooking_ETL</SSIS:Property>
@@ -30,21 +30,20 @@
           <SSIS:Property SSIS:Name="FormatVersion">1</SSIS:Property>
         </SSIS:Properties>
         <SSIS:Packages>
-          <SSIS:Package SSIS:Name="00_Master_Orchestrator.dtsx" SSIS:EntryPoint="1" />
-          <SSIS:Package SSIS:Name="01_Ingest_CSV_To_RawStaging.dtsx" SSIS:EntryPoint="1" />
-          <SSIS:Package SSIS:Name="02_Validate_And_Clean_Staging.dtsx" SSIS:EntryPoint="1" />
-          <SSIS:Package SSIS:Name="03_Load_NDS.dtsx" SSIS:EntryPoint="1" />
-          <SSIS:Package SSIS:Name="04_Load_DDS_Dimensions.dtsx" SSIS:EntryPoint="1" />
-          <SSIS:Package SSIS:Name="05_Load_DDS_Fact.dtsx" SSIS:EntryPoint="1" />
+          <SSIS:Package SSIS:Name="00_Master_Orchestrator.dtsx" SSIS:EntryPoint="1"/>
+          <SSIS:Package SSIS:Name="01_Ingest_CSV_To_RawStaging.dtsx" SSIS:EntryPoint="1"/>
+          <SSIS:Package SSIS:Name="02_Validate_And_Clean_Staging.dtsx" SSIS:EntryPoint="1"/>
+          <SSIS:Package SSIS:Name="03_Load_DDS_Dimensions.dtsx" SSIS:EntryPoint="1"/>
+          <SSIS:Package SSIS:Name="04_Load_DDS_Fact.dtsx" SSIS:EntryPoint="1"/>
         </SSIS:Packages>
-        <SSIS:ConnectionManagers />
+        <SSIS:ConnectionManagers/>
         <SSIS:DeploymentInfo>
-          <SSIS:ProjectConnectionParameters />
+          <SSIS:ProjectConnectionParameters/>
           <SSIS:PackageInfo>
             <SSIS:PackageMetaData SSIS:Name="00_Master_Orchestrator.dtsx">
               <SSIS:Properties>
                 <SSIS:Property SSIS:Name="ID">{26561123-F988-4C8F-8825-98B1CC110C67}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">Package1</SSIS:Property>
+                <SSIS:Property SSIS:Name="Name">00_Master_Orchestrator</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionBuild">0</SSIS:Property>
@@ -56,7 +55,7 @@
                 </SSIS:Property>
                 <SSIS:Property SSIS:Name="ProtectionLevel">1</SSIS:Property>
               </SSIS:Properties>
-              <SSIS:Parameters />
+              <SSIS:Parameters/>
             </SSIS:PackageMetaData>
             <SSIS:PackageMetaData SSIS:Name="01_Ingest_CSV_To_RawStaging.dtsx">
               <SSIS:Properties>
@@ -612,74 +611,63 @@
                 </SSIS:Parameter>
               </SSIS:Parameters>
             </SSIS:PackageMetaData>
-            <SSIS:PackageMetaData SSIS:Name="03_Load_NDS.dtsx">
-              <SSIS:Properties>
-                <SSIS:Property SSIS:Name="ID">{36A24640-253A-5550-BFD2-A007A10DE509}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">03_Load_NDS</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionBuild">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{9AC67D04-C932-5858-BE30-D9D42383DC16}</SSIS:Property>
-                <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">1</SSIS:Property>
-              </SSIS:Properties>
-              <SSIS:Parameters />
-            </SSIS:PackageMetaData>
-            <SSIS:PackageMetaData SSIS:Name="04_Load_DDS_Dimensions.dtsx">
+            <SSIS:PackageMetaData SSIS:Name="03_Load_DDS_Dimensions.dtsx">
               <SSIS:Properties>
                 <SSIS:Property SSIS:Name="ID">{898A19CC-0A20-47CE-8A45-50F01DDB1C15}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">04_Load_DDS_Dimensions</SSIS:Property>
+                <SSIS:Property SSIS:Name="Name">Package2</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionBuild">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{14D5F0EB-BBD5-5081-BEA6-D71BDF14EFE2}</SSIS:Property>
+                <SSIS:Property SSIS:Name="VersionComments">
+                </SSIS:Property>
+                <SSIS:Property SSIS:Name="VersionGUID">{100EADFE-D0E2-472C-9539-B4929F8C2057}</SSIS:Property>
                 <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
+                <SSIS:Property SSIS:Name="Description">
+                </SSIS:Property>
                 <SSIS:Property SSIS:Name="ProtectionLevel">1</SSIS:Property>
               </SSIS:Properties>
-              <SSIS:Parameters />
+              <SSIS:Parameters/>
             </SSIS:PackageMetaData>
-            <SSIS:PackageMetaData SSIS:Name="05_Load_DDS_Fact.dtsx">
+            <SSIS:PackageMetaData SSIS:Name="04_Load_DDS_Fact.dtsx">
               <SSIS:Properties>
                 <SSIS:Property SSIS:Name="ID">{8FC05A90-2AC9-495A-91D9-C810D2E19848}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">05_Load_DDS_Fact</SSIS:Property>
+                <SSIS:Property SSIS:Name="Name">Package3</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionBuild">0</SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionComments"></SSIS:Property>
-                <SSIS:Property SSIS:Name="VersionGUID">{84FA25EB-47CF-5C81-8377-370268FFF38A}</SSIS:Property>
+                <SSIS:Property SSIS:Name="VersionComments">
+                </SSIS:Property>
+                <SSIS:Property SSIS:Name="VersionGUID">{24F47408-210E-4C63-BFE9-29046BD43E3B}</SSIS:Property>
                 <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
-                <SSIS:Property SSIS:Name="Description"></SSIS:Property>
+                <SSIS:Property SSIS:Name="Description">
+                </SSIS:Property>
                 <SSIS:Property SSIS:Name="ProtectionLevel">1</SSIS:Property>
               </SSIS:Properties>
-              <SSIS:Parameters />
+              <SSIS:Parameters/>
             </SSIS:PackageMetaData>
           </SSIS:PackageInfo>
         </SSIS:DeploymentInfo>
       </SSIS:Project>
     </Manifest>
   </DeploymentModelSpecificContent>
-  <ControlFlowParts />
-  <Miscellaneous />
+  <ControlFlowParts/>
+  <Miscellaneous/>
   <Configurations>
     <Configuration>
       <Name>Development</Name>
       <Options>
         <OutputPath>bin</OutputPath>
-        <ConnectionMappings />
-        <ConnectionProviderMappings />
-        <ConnectionSecurityMappings />
-        <DatabaseStorageLocations />
+        <ConnectionMappings/>
+        <ConnectionProviderMappings/>
+        <ConnectionSecurityMappings/>
+        <DatabaseStorageLocations/>
         <TargetServerVersion>SQLServer2025</TargetServerVersion>
         <AzureMode>false</AzureMode>
-        <LinkedAzureTenantId />
-        <LinkedAzureAccountId />
-        <LinkedAzureSSISIR />
-        <LinkedAzureStorage />
-        <RemoteExecutionFolder />
+        <LinkedAzureTenantId/>
+        <LinkedAzureAccountId/>
+        <LinkedAzureSSISIR/>
+        <LinkedAzureStorage/>
+        <RemoteExecutionFolder/>
         <ParameterConfigurationValues>
           <ConfigurationSetting>
             <Id>LastModifiedTime</Id>

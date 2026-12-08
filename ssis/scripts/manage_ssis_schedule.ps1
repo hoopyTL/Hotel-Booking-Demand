@@ -56,11 +56,11 @@ switch ($Action) {
             $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) `
                 -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes) `
                 -RepetitionDuration (New-TimeSpan -Days 365)
-            $desc = "Hotel Booking BI: Tu dong chay SSIS Incremental moi $IntervalMinutes phut khi co file CSV moi trong data\incoming va ProcessFull SSAS Cube."
+            $desc = "Hotel Booking BI: Tu dong chay SSIS Incremental moi $IntervalMinutes phut khi co file CSV moi trong data\incoming."
         }
         else {
             $trigger = New-ScheduledTaskTrigger -Daily -At $DailyTime
-            $desc = "Hotel Booking BI: Tu dong chay SSIS Incremental hang ngay luc $DailyTime khi co file CSV moi trong data\incoming va ProcessFull SSAS Cube."
+            $desc = "Hotel Booking BI: Tu dong chay SSIS Incremental hang ngay luc $DailyTime khi co file CSV moi trong data\incoming."
         }
 
         $settings = New-ScheduledTaskSettingsSet `

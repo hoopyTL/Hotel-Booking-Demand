@@ -1,7 +1,7 @@
 # BÁO CÁO GIAI ĐOẠN 1: KHÁM PHÁ BÀI TOÁN, DATA PROFILING & THIẾT KẾ DATA WAREHOUSE (HOTEL BOOKING DEMAND)
 
-> **Tài liệu tham chiếu:** [2627.Yêu cầu_unlocked.pdf](Hotel-Booking-Demand/docs/requirements/2627.%20Y%C3%AAu%20c%E1%BA%A7u_unlocked.pdf)
-> **Công cụ tích hợp dữ liệu (ETL):** Sử dụng **SSIS (SQL Server Integration Services)** để nạp dữ liệu vào **SQL Server** (Staging & DDS Data Warehouse), kết hợp **Power BI** và **Generative AI**.
+> **Phạm vi 5 giai đoạn:** (1) Data Modeling & Source → Staging, (2) Staging → Dimensional Data Store (DDS), (3) Metadata for ETL Process & Audit, (4) Reporting & Dashboard, (5) OLAP (Power BI Tabular Semantic Model + SQL OLAP) & Data Mining.
+> **Công cụ triển khai:** **SSIS (SQL Server Integration Services)**, **SQL Server (`HotelBooking_DW`)**, **Power BI Desktop**, và **Python Data Mining**.
 
 ---
 
@@ -286,12 +286,10 @@ flowchart LR
     CSV["File CSV Nguồn<br/>(Full / Incremental Batch)"] -->|Gói 01: Flat File Source| RAW["stg.hotel_bookings_raw<br/>(32 cột VARCHAR + batch_id)"]
     RAW -->|Gói 02: Conditional Split Valid| CLEAN["stg.hotel_bookings_clean<br/>(Đã ép kiểu, chuẩn hóa & gắn cờ DQ)"]
     RAW -->|Gói 02: Conditional Split Error| ERR["stg.hotel_bookings_error<br/>(Bảng Quarantine: ADR < 0)"]
-    CLEAN -->|Gói 03: Pure SSIS Lookup 3NF| NDS["Schema [nds] (3NF)<br/>10 Bảng Thực thể & nds.Booking"]
-    NDS -->|Gói 04 & 05: Pure SSIS Lookup SK| DDS["Schema [dw] (DDS Star Schema)<br/>9 Bảng Dim_* & 2 Bảng Fact_*"]
+    CLEAN -->|Gói 03 & 04: Pure SSIS Lookup SK| DDS["Schema [dw] (DDS Star Schema)<br/>9 Bảng Dim_* & 2 Bảng Fact_*"]
     META["Schema [meta]<br/>etl_batch_log<br/>etl_watermark<br/>data_quality_log"] -.->|Ghi log & Chặn trùng 50062| RAW
     META -.->|Ghi log DQ & Check Row Counts| CLEAN
-    META -.->|Check NDS Counts| NDS
-    META -.->|Check Fact Totals & Watermark| DDS
+    META -.->|Check Dim Keys, Fact Totals & Watermark| DDS
 ```
 
 ### 4.1. Thiết kế Staging Schema (`[stg]`)

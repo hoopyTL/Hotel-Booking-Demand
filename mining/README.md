@@ -11,24 +11,24 @@ Dữ liệu đầu vào được trích xuất trực tiếp từ kho dữ liệ
 
 | model_name | accuracy | precision | recall | f1_score | roc_auc | train_rows | test_rows |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Logistic Regression | 0.8116 | 0.808 | 0.6447 | 0.7171 | 0.8911 | 95511 | 23878 |
-| Decision Tree (max_depth=10) | 0.8373 | 0.8113 | 0.7308 | 0.769 | 0.9144 | 95511 | 23878 |
-| Random Forest (150 trees) | 0.8585 | 0.8669 | 0.73 | 0.7926 | 0.9354 | 95511 | 23878 |
+| Logistic Regression | 0.816 | 0.8171 | 0.6484 | 0.723 | 0.8953 | 95511 | 23878 |
+| Decision Tree (max_depth=10) | 0.8402 | 0.8083 | 0.7454 | 0.7756 | 0.919 | 95511 | 23878 |
+| Random Forest (150 trees) | 0.861 | 0.8663 | 0.7387 | 0.7975 | 0.9374 | 95511 | 23878 |
 
 ### Top 10 yếu tố quyết định khả năng hủy phòng (Feature Importance)
 
 | rank_no | feature_name | importance |
 | --- | --- | --- |
-| 1 | deposit_type_No Deposit | 0.14352067276694888 |
-| 2 | deposit_type_Non Refund | 0.13068838562216073 |
-| 3 | is_portugal | 0.11647832063201377 |
-| 4 | lead_time | 0.09484458565462649 |
-| 5 | total_of_special_requests | 0.06755779918548555 |
-| 6 | previous_cancellations | 0.053779040165452145 |
-| 7 | is_room_changed | 0.050424850707316546 |
-| 8 | market_segment_name_Online TA | 0.044193489683491065 |
-| 9 | required_car_parking_spaces | 0.03506387574872094 |
-| 10 | adr | 0.03137857354724178 |
+| 1 | deposit_type_No Deposit | 0.1423298011121026 |
+| 2 | deposit_type_Non Refund | 0.1354468333331695 |
+| 3 | is_portugal | 0.11128749053363517 |
+| 4 | lead_time | 0.09583473171870516 |
+| 5 | total_of_special_requests | 0.06763335298586091 |
+| 6 | is_room_changed | 0.056345045315784374 |
+| 7 | previous_cancellations | 0.051031558982191264 |
+| 8 | market_segment_name_Online TA | 0.04588691892933178 |
+| 9 | required_car_parking_spaces | 0.03324387530185991 |
+| 10 | adr | 0.031055127403388116 |
 
 * Biểu đồ: `mining/outputs/01_classification_roc_and_cm.png`, `mining/outputs/02_feature_importance.png`
 * Bảng SQL kết quả: `[mining].[model_evaluation_metrics]`, `[mining].[feature_importance]`, `[mining].[booking_cancellation_predictions]` (`23,878` bản ghi test kèm xác suất hủy & nhãn `Low / Medium / High Risk`).
@@ -37,14 +37,14 @@ Dữ liệu đầu vào được trích xuất trực tiếp từ kho dữ liệ
 
 ## 2. Clustering — Phân cụm Khách hàng (`K-Means`, K = 4)
 
-* **Chỉ số Silhouette theo số cụm K:** `{3: 0.2287, 4: 0.1989, 5: 0.1984, 6: 0.2122}`
+* **Chỉ số Silhouette theo số cụm K:** `{3: 0.2277, 4: 0.2015, 5: 0.2151, 6: 0.2165}`
 
 | cluster_id | cluster_label | booking_count | avg_lead_time | avg_total_nights | avg_adr | cancel_rate_pct | total_actual_revenue | total_lost_revenue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Premium & Leisure Long-Stay | 30494 | 78.05 | 3.87 | 151.84 | 29.95 | 11827761.3 | 6201220.26 |
-| 1 | Short-Stay & Last-Minute | 59345 | 46.71 | 2.59 | 83.57 | 31.52 | 8229574.0 | 4680877.01 |
-| 2 | Early-Bird & Group Planners | 29404 | 245.97 | 4.66 | 86.86 | 55.23 | 5938514.79 | 5813946.25 |
-| 3 | High-Risk Repeat Cancellers | 145 | 229.7 | 3.87 | 58.15 | 99.31 | 474.12 | 25793.6 |
+| 0 | Early-Bird & Group Planners | 29399 | 245.99 | 4.66 | 86.87 | 55.21 | 5939844.15 | 5815050.25 |
+| 1 | Short-Stay & Last-Minute | 59313 | 46.73 | 2.59 | 83.57 | 31.53 | 8223692.32 | 4680546.21 |
+| 2 | High-Risk Repeat Cancellers | 180 | 193.96 | 3.47 | 62.05 | 85.56 | 4385.65 | 27023.6 |
+| 3 | Premium & Leisure Long-Stay | 30496 | 78.03 | 3.87 | 151.84 | 29.95 | 11828402.09 | 6199217.06 |
 
 * Biểu đồ: `mining/outputs/03_customer_clusters.png`
 * Bảng SQL kết quả: `[mining].[customer_clusters_summary]`

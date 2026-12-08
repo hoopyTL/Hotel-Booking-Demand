@@ -14,7 +14,7 @@ load_dotenv()
 
 
 def _bi_schema() -> str:
-    schema = os.getenv("BI_SCHEMA", "bi").strip()
+    schema = os.getenv("BI_SCHEMA", "dw").strip()
     if schema not in {"bi", "dw"}:
         raise ValueError("BI_SCHEMA must be either 'bi' or 'dw'.")
     return schema

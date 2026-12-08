@@ -13,6 +13,8 @@ CREATE OR ALTER PROCEDURE [dw].[sp_populate_dim_date]
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET LANGUAGE us_english;
+    SET DATEFIRST 1;
 
     ;WITH DateSequence AS (
         SELECT @StartDate AS Dt
@@ -26,12 +28,12 @@ BEGIN
         [is_weekend], [week_of_year], [month_number], [month_name], [quarter], [year], [season]
     )
     SELECT
-        CONVERT(INT, FORMAT(Dt, 'yyyyMMdd')) AS [date_key],
+        CONVERT(INT, CONVERT(CHAR(8), Dt, 112)) AS [date_key],
         Dt AS [full_date],
         DAY(Dt) AS [day_of_month],
         DATEPART(WEEKDAY, Dt) AS [day_of_week],
         DATENAME(WEEKDAY, Dt) AS [day_name],
-        CASE WHEN DATENAME(WEEKDAY, Dt) IN ('Saturday', 'Sunday') THEN 1 ELSE 0 END AS [is_weekend],
+        CASE WHEN DATEPART(WEEKDAY, Dt) IN (6, 7) THEN 1 ELSE 0 END AS [is_weekend],
         DATEPART(ISO_WEEK, Dt) AS [week_of_year],
         MONTH(Dt) AS [month_number],
         DATENAME(MONTH, Dt) AS [month_name],
@@ -328,12 +330,49 @@ BEGIN
     WHERE c.[batch_id] = @BatchId
       AND NOT EXISTS (SELECT 1 FROM [dw].[Dim_Hotel] d WHERE d.[hotel_name] = c.[hotel]);
 
-    -- 5.2. Upsert Dim_Country
+    -- 5.2. Upsert Dim_Country (Enriched country_name & region khớp 100% với SSIS 03_Load_DDS_Dimensions)
     INSERT INTO [dw].[Dim_Country] ([country_iso3], [country_name], [region])
     SELECT DISTINCT
         c.[country],
-        CASE WHEN c.[country] = 'UNK' THEN N'Unknown' ELSE c.[country] END,
-        N'Unclassified'
+        CASE c.[country]
+            WHEN 'PRT' THEN N'Portugal'
+            WHEN 'GBR' THEN N'United Kingdom'
+            WHEN 'FRA' THEN N'France'
+            WHEN 'ESP' THEN N'Spain'
+            WHEN 'DEU' THEN N'Germany'
+            WHEN 'ITA' THEN N'Italy'
+            WHEN 'IRL' THEN N'Ireland'
+            WHEN 'BEL' THEN N'Belgium'
+            WHEN 'BRA' THEN N'Brazil'
+            WHEN 'NLD' THEN N'Netherlands'
+            WHEN 'USA' THEN N'United States'
+            WHEN 'CHE' THEN N'Switzerland'
+            WHEN 'CN'  THEN N'China'
+            WHEN 'CHN' THEN N'China'
+            WHEN 'AUT' THEN N'Austria'
+            WHEN 'SWE' THEN N'Sweden'
+            WHEN 'POL' THEN N'Poland'
+            WHEN 'NOR' THEN N'Norway'
+            WHEN 'DNK' THEN N'Denmark'
+            WHEN 'FIN' THEN N'Finland'
+            WHEN 'RUS' THEN N'Russia'
+            WHEN 'ROU' THEN N'Romania'
+            WHEN 'AUS' THEN N'Australia'
+            WHEN 'ISR' THEN N'Israel'
+            WHEN 'CAN' THEN N'Canada'
+            WHEN 'JPN' THEN N'Japan'
+            WHEN 'KOR' THEN N'South Korea'
+            WHEN 'UNK' THEN N'Unknown'
+            ELSE c.[country]
+        END,
+        CASE
+            WHEN c.[country] IN ('PRT','GBR','FRA','ESP','DEU','ITA','IRL','BEL','NLD','CHE','AUT','SWE','POL','NOR','DNK','FIN','RUS','ROU','CZE','HUN','GRC','LUX','HRV','SRB','BGR','SVK','SVN','LTU','LVA','EST','ISL','UKR') THEN N'Europe'
+            WHEN c.[country] IN ('USA','CAN','BRA','ARG','MEX','COL','CHL','PER','URY','VEN','ECU') THEN N'Americas'
+            WHEN c.[country] IN ('CN','CHN','JPN','KOR','IND','ISR','ARE','TUR','SGP','THA','AUS','NZL','MYS','IDN','PHL','VNM','TWN','HKG') THEN N'Asia-Pacific'
+            WHEN c.[country] IN ('AGO','MAR','ZAF','DZA','TUN','EGY','NGA','MOZ','CPV','KEN') THEN N'Africa'
+            WHEN c.[country] = 'UNK' THEN N'Unknown'
+            ELSE N'Other'
+        END
     FROM [stg].[hotel_bookings_clean] c
     WHERE c.[batch_id] = @BatchId
       AND NOT EXISTS (SELECT 1 FROM [dw].[Dim_Country] d WHERE d.[country_iso3] = c.[country]);
@@ -477,6 +516,9 @@ BEGIN
       );
 
     -- 5.9b. Insert Fact_Daily_Stay_Snapshot (Phân rã từng đêm lưu trú cho các booking Check-Out có total_nights > 0)
+    SET LANGUAGE us_english;
+    SET DATEFIRST 1;
+
     ;WITH Numbers AS (
         SELECT 0 AS n
         UNION ALL
@@ -491,14 +533,14 @@ BEGIN
     SELECT
         c.[staging_row_id] AS [booking_source_id],
         c.[batch_id],
-        CONVERT(INT, FORMAT(DATEADD(DAY, num.n, c.[arrival_date]), 'yyyyMMdd')) AS [stay_date_key],
+        CONVERT(INT, CONVERT(CHAR(8), DATEADD(DAY, num.n, c.[arrival_date]), 112)) AS [stay_date_key],
         dh.[hotel_key],
         dr_ass.[room_type_key] AS [assigned_room_type_key],
         dms.[market_segment_key],
         dbp.[booking_profile_key],
         num.n + 1 AS [night_index],
         1 AS [night_count],
-        CASE WHEN DATENAME(WEEKDAY, DATEADD(DAY, num.n, c.[arrival_date])) IN ('Saturday', 'Sunday') THEN 1 ELSE 0 END AS [is_weekend_night],
+        CASE WHEN DATEPART(WEEKDAY, DATEADD(DAY, num.n, c.[arrival_date])) IN (6, 7) THEN 1 ELSE 0 END AS [is_weekend_night],
         c.[adr] AS [daily_revenue]
     FROM [stg].[hotel_bookings_clean] c
     INNER JOIN Numbers num
