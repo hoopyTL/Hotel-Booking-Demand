@@ -90,6 +90,7 @@ sqlcmd -S .\SQLEXPRESS -E -i sql\ddl\04_ddl_dds_dw.sql
 1. Mở `ssis/HotelBooking_ETL/HotelBooking_ETL.slnx` bằng **Visual Studio 2022** (SSDT).
 2. Kiểm tra đủ 5 package `00_Master_Orchestrator.dtsx` → `04_Load_DDS_Fact.dtsx`.
 3. Chọn **Build → Rebuild Solution** và xác nhận `0 Errors` (sinh tệp `ssis/HotelBooking_ETL/bin/Development/HotelBooking_ETL.ispac`).
+   - *Lưu ý đường dẫn khi chạy thử bằng F5 trong Visual Studio:* Lệnh `DTExec` ở mục 3.2 luôn truyền đường dẫn tuyệt đối qua `/SET` nên không phụ thuộc thư mục làm việc. Nếu bấm **Start (F5)** chạy trực tiếp trong Visual Studio mà không truyền tham số, giá trị mặc định `..\..\data\raw\hotel_bookings.csv` có thể lệch cấp thư mục tùy working directory của SSDT — khi chạy F5 nên kiểm tra hoặc điền đường dẫn tệp CSV trực tiếp vào Package Parameter `SourceFile`.
 4. *(Minh chứng)* Chụp ảnh Control Flow của `00_Master_Orchestrator.dtsx` và Data Flow của `02_Validate_And_Clean_Staging.dtsx`.
 
 #### 3.2. Kiểm thử kịch bản `FULL` → `INCREMENTAL` → Chặn trùng `50062`
@@ -218,9 +219,8 @@ streamlit run ai/app.py
 
 - **Tiêu chí PASS:**
   - Chọn `Năm nhận phòng = All years` và `Khách sạn = All hotels`:
-    - `Bookings`: `119,389` · `Canceled`: `43,017` (`36.0%`) · `No-show`: `1,207` (`1.0%`) → tổng hủy `44,224` (`37.04%`).
-    - `Actual revenue`: `€25,996,324` · `Revenue at risk*`: `€16,721,837` (thấp hơn đúng `€5,400` so với Power BI do loại 1 đơn ngoại lai `adr = 5400`).
-    - `Weighted ADR`: `€101.93`.
+    - 5 thẻ KPI đầu trang khớp 100% với Trang 1 Power BI: `Total Bookings` = `119,389`, `Canceled & No-Show` = `44,224` (`37.0%`), `Actual Revenue` = `€25,996,324`, `Total Lost Revenue` = `€16,727,237`, `Weighted ADR` = `€101.93`.
+    - Khung chi tiết bên phải hiển thị đầy đủ phân rã: `Completed` = `75,165` (`63.0%`), `Canceled` = `43,017` (`36.0%`), `No-Show` = `1,207` (`1.0%`), `Revenue at risk*` (loại 1 outlier `adr = 5400`) = `€16,721,837`, `Room nights sold` = `255,030`.
   - Biểu đồ cột tháng hiển thị đúng thứ tự thời gian (`2015-07` → `2017-08` khi chọn `All years`; `01 - January` → `12 - December` khi chọn năm lẻ).
   - Bấm **Generate AI insight**: Gemini trả lời bằng tiếng Việt, trích đúng các con số hiển thị trên màn hình và không bịa đặt dữ liệu ngoài ngữ cảnh.
   - *(Minh chứng)* Chụp toàn màn hình giao diện kèm kết quả trả lời của Gemini.
