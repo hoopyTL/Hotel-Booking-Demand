@@ -1,0 +1,124 @@
+table AI_Executive_Summary
+	lineageTag: 4e8f3c1a-9b2d-4c6e-a1f0-8d7c6b5a4e31
+
+	column summary_key
+		dataType: string
+		isHidden
+		lineageTag: 5a9c4d2b-0c3e-4d7f-b2a1-9e8d7c6b5f42
+		summarizeBy: none
+		sourceColumn: summary_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column arrival_year
+		dataType: string
+		lineageTag: 6b0d5e3c-1d4f-4e8a-c3b2-0f9e8d7c6a53
+		summarizeBy: none
+		sourceColumn: arrival_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column hotel_name
+		dataType: string
+		lineageTag: 7c1e6f4d-2e5a-4f9b-d4c3-1a0f9e8d7b64
+		summarizeBy: none
+		sourceColumn: hotel_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_bookings
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8d2f7a5e-3f6b-4a0c-e5d4-2b1a0f9e8c75
+		summarizeBy: none
+		sourceColumn: total_bookings
+
+		annotation SummarizationSetBy = Automatic
+
+	column canceled_bookings
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9e3a8b6f-4a7c-4b1d-f6e5-3c2b1a0f9d86
+		summarizeBy: none
+		sourceColumn: canceled_bookings
+
+		annotation SummarizationSetBy = Automatic
+
+	column cancel_rate_pct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 0f4b9c7a-5b8d-4c2e-a7f6-4d3c2b1a0e97
+		summarizeBy: none
+		sourceColumn: cancel_rate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_revenue
+		dataType: double
+		formatString: €#,0.00
+		lineageTag: 1a5c0d8b-6c9e-4d3f-b8a7-5e4d3c2b1f08
+		summarizeBy: none
+		sourceColumn: actual_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column lost_revenue
+		dataType: double
+		formatString: €#,0.00
+		lineageTag: 2b6d1e9c-7d0f-4e4a-c9b8-6f5e4d3c2a19
+		summarizeBy: none
+		sourceColumn: lost_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column weighted_adr
+		dataType: double
+		formatString: €#,0.00
+		lineageTag: 3c7e2f0d-8e1a-4f5b-d0c9-7a6f5e4d3b20
+		summarizeBy: none
+		sourceColumn: weighted_adr
+
+		annotation SummarizationSetBy = Automatic
+
+	column ai_summary
+		dataType: string
+		lineageTag: 4d8f3a1e-9f2b-4a6c-e1d0-8b7a6f5e4c31
+		summarizeBy: none
+		sourceColumn: ai_summary
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_mode
+		dataType: string
+		lineageTag: 5e9a4b2f-0a3c-4b7d-f2e1-9c8b7a6f5d42
+		summarizeBy: none
+		sourceColumn: source_mode
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_name
+		dataType: string
+		lineageTag: 6f0b5c3a-1b4d-4c8e-a3f2-0d9c8b7a6e53
+		summarizeBy: none
+		sourceColumn: model_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column generated_at
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 7a1c6d4b-2c5e-4d9f-b4a3-1e0d9c8b7f64
+		summarizeBy: none
+		sourceColumn: generated_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition AI_Executive_Summary = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServerName, DatabaseName),
+				    TargetTable = Source{[Schema="dw",Item="AI_Executive_Summary"]}[Data]
+				in
+				    TargetTable

@@ -213,3 +213,26 @@ BEGIN
     );
 END
 GO
+
+-- 12. AI_Executive_Summary (Bảng tóm tắt điều hành sinh trước bằng Gemini AI cho Power BI)
+-- Grain: 1 dòng = 1 lát cắt (arrival_year IN {'ALL','2015','2016','2017'} x hotel_name IN {'ALL','City Hotel','Resort Hotel'})
+-- Power BI đọc qua LOOKUPVALUE (không tạo relationship Many-to-Many với Dim_Date[year]) và tự fallback về DAX khi lọc thêm chiều phụ.
+IF OBJECT_ID(N'dw.AI_Executive_Summary', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dw].[AI_Executive_Summary] (
+        [summary_key]       VARCHAR(64)    NOT NULL PRIMARY KEY, -- VD: 'ALL|ALL', '2016|City Hotel'
+        [arrival_year]      VARCHAR(10)    NOT NULL,             -- 'ALL' hoặc '2015'/'2016'/'2017'
+        [hotel_name]        VARCHAR(100)   NOT NULL,             -- 'ALL', 'City Hotel', 'Resort Hotel'
+        [total_bookings]    INT            NOT NULL,
+        [canceled_bookings] INT            NOT NULL,             -- is_canceled = 1 (Canceled + No-Show)
+        [cancel_rate_pct]   DECIMAL(6,2)   NOT NULL,
+        [actual_revenue]    DECIMAL(16,2)  NOT NULL,
+        [lost_revenue]      DECIMAL(16,2)  NOT NULL,
+        [weighted_adr]      DECIMAL(10,2)  NOT NULL,
+        [ai_summary]        NVARCHAR(MAX)  NOT NULL,
+        [source_mode]       VARCHAR(30)    NOT NULL,             -- 'GEMINI' | 'DETERMINISTIC_FALLBACK'
+        [model_name]        VARCHAR(100)   NOT NULL,
+        [generated_at]      DATETIME2(3)   NOT NULL DEFAULT SYSDATETIME()
+    );
+END
+GO

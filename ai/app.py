@@ -113,18 +113,22 @@ def _generate_insight(question: str, context: dict[str, Any]) -> str:
         f"KPI_CONTEXT_JSON:\n{json.dumps(context, ensure_ascii=False, default=str)}\n\n"
         f"Câu hỏi: {question}"
     )
+    config_kwargs: dict[str, Any] = {
+        "temperature": 0.2,
+        "max_output_tokens": 900,
+        "system_instruction": (
+            "You are a careful hotel BI analyst. Use only the provided KPI context. "
+            "Never invent data, causes, or recommendations that are not supported."
+        ),
+    }
+    if "2.5" in model and hasattr(types, "ThinkingConfig"):
+        config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
+
     with genai.Client(api_key=api_key) as client:
         response = client.models.generate_content(
             model=model,
             contents=prompt,
-            config=types.GenerateContentConfig(
-                temperature=0.2,
-                max_output_tokens=900,
-                system_instruction=(
-                    "You are a careful hotel BI analyst. Use only the provided KPI context. "
-                    "Never invent data, causes, or recommendations that are not supported."
-                ),
-            ),
+            config=types.GenerateContentConfig(**config_kwargs),
         )
     return response.text or "Mô hình không trả về nội dung."
 
