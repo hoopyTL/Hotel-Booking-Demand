@@ -33,7 +33,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Trả lời Q6: Kết nối trực tiếp 5 bảng [mining].* từ SQL Server (K-Means K=4, Random Forest AUC 0,9354 & Luật kết hợp FP-Growth)",
+                    "value": "Trả lời Q6: Kết nối trực tiếp 5 bảng [mining].* từ SQL Server (K-Means K=4, Random Forest Classification & Luật kết hợp FP-Growth)",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "9.5pt",

@@ -97,7 +97,7 @@ CALCULATE(
 Repeat Guest Rate (%) = DIVIDE([Repeat Guest Bookings], [Total Bookings], 0)
 
 // =========================================================
-// 04. CÔNG SUẤT LƯU TRÚ THỰC TẾ THEO NGÀY (6 measures)
+// 04. CÔNG SUẤT LƯU TRÚ THEO NGÀY (6 measures)
 // =========================================================
 Daily Room Nights Occupied = SUM('Fact_Daily_Stay_Snapshot'[night_count])
 
@@ -167,7 +167,15 @@ Mining Predicted Bookings = COUNTROWS('Mining_Cancellation_Predictions')
 
 Cluster Bookings = SUM('Mining_Customer_Clusters'[booking_count])
 
-Cluster Cancel Rate = AVERAGE('Mining_Customer_Clusters'[cancel_rate_pct]) / 100
+Cluster Cancel Rate =
+DIVIDE(
+    SUMX(
+        'Mining_Customer_Clusters',
+        'Mining_Customer_Clusters'[booking_count] * 'Mining_Customer_Clusters'[cancel_rate_pct] / 100
+    ),
+    SUM('Mining_Customer_Clusters'[booking_count]),
+    0
+)
 
 Cluster Actual Revenue = SUM('Mining_Customer_Clusters'[total_actual_revenue])
 

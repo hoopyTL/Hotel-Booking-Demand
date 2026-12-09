@@ -212,7 +212,7 @@ table _Measures
 			    'Fact_Daily_Stay_Snapshot'[is_weekend_night] = TRUE()
 			)
 		formatString: #,0
-		displayFolder: 04. Lưu trú thực tế theo ngày
+		displayFolder: 04. Công suất lưu trú theo ngày
 		lineageTag: 6480ba99-2d27-5cb4-a776-c6a44da69921
 
 	measure 'Weekday Room Nights' =
@@ -221,7 +221,7 @@ table _Measures
 			    'Fact_Daily_Stay_Snapshot'[is_weekend_night] = FALSE()
 			)
 		formatString: #,0
-		displayFolder: 04. Lưu trú thực tế theo ngày
+		displayFolder: 04. Công suất lưu trú theo ngày
 		lineageTag: 89aa7bd3-aaeb-5fcd-9dad-5ef9b49f0c3f
 
 	measure 'Mining Cluster Count' = COUNTROWS('Mining_Customer_Clusters')
@@ -258,7 +258,15 @@ table _Measures
 		displayFolder: 06. Khai phá & Nguy cơ hủy
 		lineageTag: ca82269b-9201-52ea-8161-15b6b99b4065
 
-	measure 'Cluster Cancel Rate' = AVERAGE('Mining_Customer_Clusters'[cancel_rate_pct]) / 100
+	measure 'Cluster Cancel Rate' =
+			DIVIDE(
+			    SUMX(
+			        'Mining_Customer_Clusters',
+			        'Mining_Customer_Clusters'[booking_count] * 'Mining_Customer_Clusters'[cancel_rate_pct] / 100
+			    ),
+			    SUM('Mining_Customer_Clusters'[booking_count]),
+			    0
+			)
 		formatString: 0.0%
 		displayFolder: 06. Khai phá & Nguy cơ hủy
 		lineageTag: 37698c62-856f-51d0-b8cd-f2bc182faedc
