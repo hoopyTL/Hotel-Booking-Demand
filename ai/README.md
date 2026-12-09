@@ -13,4 +13,4 @@
    streamlit run ai/app.py
    ```
 
-The app separates `Canceled` from `No-Show` and labels `ADR × nights` for canceled/no-show records as estimated revenue at risk. Flagged ADR outliers are excluded from the at-risk estimate.
+The top 5 KPI cards align 1-to-1 with Power BI Page 1 (`Total Bookings`, `Canceled & No-Show`, `Actual Revenue`, `Total Lost Revenue`, `Weighted ADR`). The detail panel also breaks down `Canceled` vs `No-Show` separately and reports `Revenue at risk*` (excluding flagged ADR outliers) as a supplemental reference.

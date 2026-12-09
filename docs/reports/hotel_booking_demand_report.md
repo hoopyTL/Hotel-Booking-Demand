@@ -960,7 +960,7 @@ Hạn chế gồm phạm vi dữ liệu lịch sử 2015–2017, thiếu định
 
 Ứng dụng [ai/app.py](../../ai/app.py) sử dụng Streamlit kết nối trực tiếp tới SQL Server `HotelBooking_DW` (`dw.*`) và gọi Gemini API để sinh tóm tắt, giải thích biến động KPI bằng tiếng Việt. Người dùng chọn **tất cả các năm (`All years`) hoặc một năm nhận phòng cụ thể**, chọn tất cả hoặc từng khách sạn, quan sát 5 thẻ KPI cùng biểu đồ tháng sắp xếp đúng trình tự thời gian (`YYYY-MM` / `MM - Month`), sau đó đặt câu hỏi nghiệp vụ và bấm **Generate AI insight**.
 
-Giao diện hiển thị 5 thẻ KPI (`Bookings`, `Canceled`, `No-show`, `Actual revenue`, `Revenue at risk*`), biểu đồ `Canceled` vs `No-show` theo tháng, cùng khối chỉ số vận hành (`Completed bookings`, `Room nights sold`, `Weighted ADR`, `Bookings with room changes`). Mã nguồn đã hoàn thiện cấu hình và sẵn sàng chạy kiểm chứng thực tế trên máy Windows có `GEMINI_API_KEY`.
+Giao diện hiển thị 5 thẻ KPI chính khớp 1–1 với Trang 1 Power BI (`Total Bookings`, `Canceled & No-Show`, `Actual Revenue`, `Total Lost Revenue`, `Weighted ADR`), biểu đồ `Canceled` vs `No-show` theo tháng, cùng khối chỉ số vận hành & phân rã chi tiết (`Completed bookings`, `Canceled` vs `No-Show`, `Room nights sold`, `Revenue at risk*` loại ngoại lai `adr`, `Bookings with room changes`). Mã nguồn đã hoàn thiện cấu hình và sẵn sàng chạy kiểm chứng thực tế trên máy Windows có `GEMINI_API_KEY`.
 
 ### 8.2. Truy vấn dữ liệu và tạo ngữ cảnh cho mô hình
 
@@ -988,9 +988,9 @@ Gemini được gọi qua thư viện `google-genai`, sử dụng `GEMINI_API_KE
 
 ### 8.3. Thống nhất định nghĩa KPI giữa AI và Power BI
 
-Ứng dụng tách **Canceled** (`reservation_status = 'Canceled'`, `43.017` đơn toàn tập) khỏi **No-show** (`reservation_status = 'No-Show'`, `1.207` đơn), trong khi Power BI và SQL OLAP gộp `is_canceled = 1` (`44.224` đơn). Khi đối chiếu giữa hai giao diện, tổng `Canceled + No-show` trên Streamlit khớp tuyệt đối `Canceled Bookings` trên Power BI.
+Năm thẻ KPI điều hành ở đầu trang Streamlit khớp tuyệt đối (Single Source of Truth) với Trang 1 Power BI và SQL OLAP: **`119.389`** tổng đơn, **`44.224`** đơn hủy & No-Show (`is_canceled = 1`, `37,04%`), **`€25.996.324`** doanh thu thực tế, **`€16.727.237`** tổng thất thoát (`Total Lost Revenue`) và **`€101,93`** Weighted ADR.
 
-**Revenue at risk\*** cộng `lost_revenue` sau khi loại cờ ngoại lai `is_adr_outlier = 0` (`€16.721.837,12` toàn tập), thấp hơn đúng `€5.400` so với `Total Lost Revenue` trên Power BI (`€16.727.237,12`, tính cả 1 đơn ngoại lai `adr = 5400`). **Weighted ADR** dùng chung công thức `valid_actual_revenue / valid_room_nights` (`€101,93`).
+Bên cạnh đó, khối phân rã vận hành hiển thị bổ sung tách riêng **Canceled** (`43.017` đơn, `36,0%`) với **No-Show** (`1.207` đơn, `1,0%`) và chỉ số tham khảo **Revenue at risk\*** lọc cờ ngoại lai `is_adr_outlier = 0` (`€16.721.837`, chênh đúng `€5.400` từ 1 đơn ngoại lai `adr = 5400`). Cả hai nhóm chỉ số đều được gửi vào `KPI_CONTEXT_JSON` để Gemini diễn giải nhất quán tuyệt đối với Dashboard.
 
 Bộ lọc hỗ trợ cả tổng toàn giai đoạn (`All years`) lẫn từng năm/khách sạn; tuy nhiên ngữ cảnh JSON hiện chưa bao gồm chiều kênh bán/phân khúc hoặc bảng `[mining].*`, là hướng mở rộng hợp lý ở giai đoạn tiếp theo.
 
@@ -1005,7 +1005,7 @@ Bộ lọc hỗ trợ cả tổng toàn giai đoạn (`All years`) lẫn từng 
 | Truy vấn KPI | SQL cố định có tham số (`:year`, `:hotel`), mặc định `BI_SCHEMA=dw`, hỗ trợ `All years` | Đối chiếu kết quả `All years` khớp `119.389` đơn & `€25.996.324` trên SQL/Power BI |
 | Phạm vi ngữ cảnh | JSON tổng hợp và xu hướng tháng sắp xếp đúng trình tự thời gian | Kiểm tra tính đầy đủ của JSON truyền vào Gemini |
 | Diễn giải | Prompt tiếng Việt `temperature=0.2` yêu cầu trích số liệu cụ thể | So sánh câu trả lời Gemini với `KPI_CONTEXT_JSON` để xác nhận không ảo giác |
-| Định nghĩa KPI | Tách Canceled/No-Show; Revenue at risk loại ngoại lai `€5.400` | Trình bày rõ quy ước đối chiếu trong video demo |
+| Định nghĩa KPI | 5 thẻ chính khớp 100% Power BI; khối chi tiết tách Canceled/No-Show & Revenue at risk* (loại outlier `€5.400`) | Đối chiếu đặt song song màn hình Power BI và Streamlit trong video demo |
 | Kết nối LLM | Mặc định `gemini-2.5-flash`, đọc khóa từ `.env`, bắt lỗi rõ ràng | Chạy thực tế với `GEMINI_API_KEY` hợp lệ và lưu ảnh giao diện vào báo cáo |
 
 <a id="chuong-9"></a>

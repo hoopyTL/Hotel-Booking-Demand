@@ -52,9 +52,11 @@ def _load_kpis(engine, schema: str, year: int | None, hotel: str | None) -> pd.D
         SELECT
             COUNT_BIG(*) AS total_bookings,
             SUM(CASE WHEN status.reservation_status='Check-Out' THEN 1 ELSE 0 END) AS completed_bookings,
+            SUM(CASE WHEN status.is_canceled=1 THEN 1 ELSE 0 END) AS total_canceled_bookings,
             SUM(CASE WHEN status.reservation_status='Canceled' THEN 1 ELSE 0 END) AS canceled_bookings,
             SUM(CASE WHEN status.reservation_status='No-Show' THEN 1 ELSE 0 END) AS no_show_bookings,
             SUM(CASE WHEN status.reservation_status='Check-Out' THEN booking.actual_revenue ELSE 0 END) AS actual_revenue,
+            SUM(CASE WHEN status.is_canceled=1 THEN booking.lost_revenue ELSE 0 END) AS total_lost_revenue,
             SUM(CASE WHEN status.is_canceled=1 AND booking.is_adr_outlier=0 THEN booking.lost_revenue ELSE 0 END) AS estimated_revenue_at_risk,
             SUM(CASE WHEN status.reservation_status='Check-Out' THEN booking.total_nights ELSE 0 END) AS room_nights_sold,
             SUM(CASE WHEN status.reservation_status='Check-Out' AND booking.is_adr_outlier=0 THEN booking.actual_revenue ELSE 0 END) AS valid_actual_revenue,
@@ -166,21 +168,25 @@ if kpi_frame.empty or int(kpi_frame.loc[0, "total_bookings"] or 0) == 0:
 
 kpi = kpi_frame.iloc[0]
 total = int(kpi["total_bookings"] or 0)
+total_canceled = int(kpi["total_canceled_bookings"] or 0)
 canceled = int(kpi["canceled_bookings"] or 0)
 no_show = int(kpi["no_show_bookings"] or 0)
 completed = int(kpi["completed_bookings"] or 0)
 actual_revenue = float(kpi["actual_revenue"] or 0)
+total_lost_revenue = float(kpi["total_lost_revenue"] or 0)
 revenue_at_risk = float(kpi["estimated_revenue_at_risk"] or 0)
 room_nights = int(kpi["room_nights_sold"] or 0)
 valid_room_nights = int(kpi["valid_room_nights"] or 0)
 valid_revenue = float(kpi["valid_actual_revenue"] or 0)
+weighted_adr = valid_revenue / valid_room_nights if valid_room_nights else 0.0
 
+# 5 executive KPI cards aligned 1-to-1 with Power BI Page 1 (Single Source of Truth)
 cards = st.columns(5)
-cards[0].metric("Bookings", f"{total:,}")
-cards[1].metric("Canceled", f"{canceled:,}", f"{canceled / total:.1%}")
-cards[2].metric("No-show", f"{no_show:,}", f"{no_show / total:.1%}")
-cards[3].metric("Actual revenue", f"€{actual_revenue:,.0f}")
-cards[4].metric("Revenue at risk*", f"€{revenue_at_risk:,.0f}")
+cards[0].metric("Total Bookings", f"{total:,}")
+cards[1].metric("Canceled & No-Show", f"{total_canceled:,}", f"{total_canceled / total:.1%}")
+cards[2].metric("Actual Revenue", f"€{actual_revenue:,.0f}")
+cards[3].metric("Total Lost Revenue", f"€{total_lost_revenue:,.0f}")
+cards[4].metric("Weighted ADR", f"€{weighted_adr:,.2f}")
 
 left, right = st.columns([1, 1])
 with left:
@@ -205,13 +211,19 @@ with left:
     else:
         st.info("Không có dữ liệu theo tháng cho bộ lọc này.")
 with right:
-    st.subheader("Operational and pricing KPIs")
-    st.write(f"Completed bookings: **{completed:,}**")
+    st.subheader("Operational & breakdown KPIs")
+    st.write(f"Completed bookings (`Check-Out`): **{completed:,}** ({completed / total:.1%})")
+    st.write(
+        f"Cancellation breakdown: **Canceled {canceled:,}** ({canceled / total:.1%}) "
+        f"· **No-Show {no_show:,}** ({no_show / total:.1%})"
+    )
     st.write(f"Room nights sold: **{room_nights:,}**")
-    weighted_adr = valid_revenue / valid_room_nights if valid_room_nights else 0
-    st.write(f"Weighted ADR (excluding flagged outliers): **€{weighted_adr:,.2f}**")
+    st.write(f"Revenue at risk* (excl. flagged ADR outliers): **€{revenue_at_risk:,.0f}**")
     st.write(f"Bookings with room changes: **{int(kpi['room_changes'] or 0):,}**")
-    st.caption("*Revenue at risk = ADR × nights for Canceled/No-Show records; flagged ADR outliers are excluded. This is an estimate, not observed lost revenue.")
+    st.caption(
+        "*Total Lost Revenue khớp 100% với Power BI (ADR × nights cho is_canceled = 1). "
+        "Revenue at risk* loại các bản ghi gắn cờ is_adr_outlier = 1 để tham khảo bổ sung."
+    )
 
 st.subheader("Ask for a grounded explanation")
 question = st.text_input(
@@ -224,12 +236,15 @@ if st.button("Generate AI insight", type="primary"):
         "kpis": {
             "total_bookings": total,
             "completed_bookings": completed,
+            "total_canceled_and_no_show_bookings": total_canceled,
+            "total_cancellation_rate": total_canceled / total,
             "canceled_bookings": canceled,
             "canceled_rate": canceled / total,
             "no_show_bookings": no_show,
             "no_show_rate": no_show / total,
             "actual_revenue_eur": actual_revenue,
-            "estimated_revenue_at_risk_eur": revenue_at_risk,
+            "total_lost_revenue_eur": total_lost_revenue,
+            "estimated_revenue_at_risk_excl_outlier_eur": revenue_at_risk,
             "room_nights_sold": room_nights,
             "weighted_adr_eur": weighted_adr,
             "room_change_bookings": int(kpi["room_changes"] or 0),
