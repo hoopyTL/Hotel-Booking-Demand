@@ -4,7 +4,7 @@ Tài liệu mô tả kiến trúc Semantic Model và bố cục **4 trang Dashbo
 
 ---
 
-## 1. Semantic Model (17 bảng, 17 quan hệ, 6 Hierarchies, 40 DAX Measures)
+## 1. Semantic Model (18 bảng, 17 quan hệ, 6 Hierarchies, 42 DAX Measures)
 
 ### 1.1. Tầng Data Warehouse (`[dw].*` — Galaxy / Star Schema)
 
@@ -22,12 +22,13 @@ Tài liệu mô tả kiến trúc Semantic Model và bố cục **4 trang Dashbo
 | `Dim_Reservation_Status` | `reservation_status_key` | `reservation_status_key` | `Fact_Hotel_Booking` |
 | `Dim_Agent_Company` | `agent_company_key` | `agent_company_key` | `Fact_Hotel_Booking` |
 
-### 1.2. Tầng Khai phá dữ liệu (`[mining].*` — Standalone Analytical Tables cho Q6)
+### 1.2. Tầng Khai phá dữ liệu & Tóm tắt AI (Standalone Analytical Tables — không tạo quan hệ M:M)
 * `Mining_Customer_Clusters` (`mining.customer_clusters_summary`)
 * `Mining_Cancellation_Predictions` (`mining.booking_cancellation_predictions`)
 * `Mining_Feature_Importance` (`mining.feature_importance`)
 * `Mining_Association_Rules` (`mining.association_rules`)
 * `Mining_Model_Metrics` (`mining.model_evaluation_metrics`)
+* `AI_Executive_Summary` (`dw.AI_Executive_Summary` — 12 lát cắt `(Năm × Khách sạn)` sinh bằng Gemini AI, tra cứu qua DAX `LOOKUPVALUE` và tự fallback về tóm tắt động DAX khi lọc thêm chiều phụ)
 
 ---
 
@@ -35,7 +36,7 @@ Tài liệu mô tả kiến trúc Semantic Model và bố cục **4 trang Dashbo
 
 ### Trang 1 — `1. Tổng quan & Chi nhánh` (`Q1`, `Q2`)
 * **Mục tiêu:** Theo dõi diễn biến nhu cầu, doanh thu thực tế, tỷ lệ hủy theo thời gian/mùa vụ và so sánh hiệu quả hai chi nhánh Resort Hotel vs City Hotel.
-* **Nội dung chính (14 visuals):** 5 thẻ KPI điều hành (`Total Bookings`, `Total Actual Revenue`, `Total Lost Revenue`, `Cancellation Rate (%)`, `Weighted ADR`); biểu đồ đường-cột xu hướng doanh thu thực tế, thất thoát & tỷ lệ hủy theo tháng/quý/năm (Drill-down `Date Hierarchy`); biến động theo mùa du lịch; so sánh trực tiếp Resort Hotel vs City Hotel (số đơn, ADR, doanh thu, tỷ lệ hủy); 4 bộ lọc đa chiều (`Năm`, `Mùa`, `Khách sạn`, `Trạng thái đặt phòng`).
+* **Nội dung chính (15 visuals):** 5 thẻ KPI điều hành (`Total Bookings`, `Total Actual Revenue`, `Total Lost Revenue`, `Cancellation Rate (%)`, `Weighted ADR`); khung **Tóm tắt Điều hành AI** (`AI Executive Summary` đọc nhận định Gemini từ `dw.AI_Executive_Summary` qua `LOOKUPVALUE` và tự động fallback DAX khi chọn thêm Mùa/Trạng thái/nhiều năm); biểu đồ đường-cột xu hướng doanh thu thực tế, thất thoát & tỷ lệ hủy theo tháng/quý/năm (Drill-down `Date Hierarchy`); biến động theo mùa du lịch; so sánh trực tiếp Resort Hotel vs City Hotel (số đơn, ADR, doanh thu, tỷ lệ hủy); 4 bộ lọc đa chiều (`Năm`, `Mùa`, `Khách sạn`, `Trạng thái đặt phòng`).
 
 ### Trang 2 — `2. Thị trường & Kênh bán` (`Q3`)
 * **Mục tiêu:** Xác định phân khúc thị trường, kênh phân phối và thị trường khách (quốc gia) đóng góp doanh thu cao nhất và có tỷ lệ hủy cao nhất.

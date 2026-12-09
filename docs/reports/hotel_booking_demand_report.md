@@ -76,7 +76,7 @@ Báo cáo trình bày đầy đủ quá trình khảo sát dữ liệu, thiết 
 - [Bảng 7.4. Một số luật kết hợp tiêu biểu đã lưu](#bang-7-4)
 - [Bảng 8.1. Tiêu chí cho chức năng Generative AI](#bang-8-1)
 - [Bảng 9.1. Phạm vi đánh giá các thành phần](#bang-9-1)
-- [Bảng B.1. Danh mục 40 DAX measures](#bang-b-1)
+- [Bảng B.1. Danh mục 42 DAX measures](#bang-b-1)
 - [Bảng D.1. Minh chứng và vị trí bổ sung](#bang-d-1)
 
 ## Danh mục hình
@@ -172,8 +172,8 @@ Windows Task Scheduler tự động kích hoạt Incremental Load khi có tệp 
 | **3.1. Thu thập dữ liệu, Full/Incremental & Logging** *(gợi ý Mage.ai)* | `00_Master_Orchestrator.dtsx` + `01_Ingest_CSV_To_RawStaging.dtsx` + Windows Task Scheduler (`ssis/scripts/`) + bảng `meta.etl_batch_log`, `meta.etl_watermark` và cơ chế chặn nạp trùng theo đường dẫn lẫn tên tệp (`50062`/`50002`). |
 | **3.2. Làm sạch, chuyển đổi & kiểm thử dữ liệu** *(gợi ý dbt)* | `02_Validate_And_Clean_Staging.dtsx` (5 nhóm luật Quarantine + `meta.data_quality_log`) → `03_Load_DDS_Dimensions.dtsx` → `04_Load_DDS_Fact.dtsx`, kèm cổng kiểm toán SQL tự động (`50004–50055`) đối soát `Raw = Clean + Error`, khóa ngoại và tổng doanh thu khớp từng cent. |
 | **3.3. Kho dữ liệu SQL Server** | Cơ sở dữ liệu `HotelBooking_DW` gồm 4 schema: `[stg]`, `[dw]` (Galaxy Schema: 9 Dimension + 2 Fact), `[meta]` và `[mining]`. |
-| **3.4. Semantic Model & Dashboard Power BI** | `HotelBooking_BI.pbip` / `.pbix` (mô hình Tabular OLAP VertiPaq: 17 bảng, 17 quan hệ, 6 hierarchies, 40 DAX measures, 4 trang thuần nghiệp vụ `Q1`–`Q6` kèm Drill-Through). |
-| **3.5. Ứng dụng Generative AI** | `ai/app.py` (Streamlit + Gemini `gemini-2.5-flash` đọc SQL tham số hóa cố định trên `[dw]`, không cho phép LLM sinh/chạy SQL). |
+| **3.4. Semantic Model & Dashboard Power BI** | `HotelBooking_BI.pbip` / `.pbix` (mô hình Tabular OLAP VertiPaq: 18 bảng, 17 quan hệ `1:*`, 6 hierarchies, 42 DAX measures, 4 trang thuần nghiệp vụ `Q1`–`Q6` kèm khung Tóm tắt Điều hành AI & Drill-Through). |
+| **3.5. Ứng dụng Generative AI** | `ai/generate_executive_summaries.py` (sinh trước 12 tóm tắt Gemini vào `dw.AI_Executive_Summary` hiển thị trực tiếp trên Trang 1 Power BI qua `LOOKUPVALUE` + fallback DAX) kết hợp `ai/app.py` (Streamlit + Gemini `gemini-2.5-flash` hỏi đáp tự do trên `[dw]`, không cho phép LLM sinh/chạy SQL). |
 
 <a id="hinh-1-1"></a>
 
@@ -611,13 +611,13 @@ Do môi trường sử dụng SQL Server Express (không có SQL Server Agent), 
 
 Dự án Power BI được lưu dưới hai dạng: [PBIP](../../bi/dashboards/HotelBooking_BI.pbip) để quản lý definitions (TMDL/PBIR v4.0) cùng mã nguồn và [PBIX](../../bi/dashboards/HotelBooking_BI.pbix) để mở trực tiếp trong Power BI Desktop. Mô hình sử dụng Import mode; nguồn SQL được cấu hình qua hai Power Query parameters `SqlServerName` và `DatabaseName`, mặc định lần lượt là `.\SQLEXPRESS` và `HotelBooking_DW`.
 
-Ở phiên bản hiện hành, Semantic Model được tổ chức theo hướng **thuần nghiệp vụ khách sạn**, gồm **17 bảng**: **9 Dimension** và **2 Fact** từ schema `dw`, **5 bảng kết quả khai phá dữ liệu** từ schema `mining` (`Mining_Customer_Clusters`, `Mining_Cancellation_Predictions`, `Mining_Feature_Importance`, `Mining_Association_Rules`, `Mining_Model_Metrics`) cùng bảng `_Measures`. Các bảng log kỹ thuật (`ETL_Batch_Log`, `Data_Quality_Log`) và các bảng ngày local tự sinh (`LocalDateTable_*`, `DateTableTemplate_*`) đã được loại bỏ khỏi mô hình báo cáo người dùng cuối. File relationships khai báo **17 quan hệ** đầy đủ theo Star/Galaxy Schema giữa các Dimension và hai bảng Fact; năm bảng `Mining_*` đóng vai trò bảng phân tích độc lập phục vụ trực quan hóa câu hỏi `Q6`.
+Ở phiên bản hiện hành, Semantic Model được tổ chức theo hướng **thuần nghiệp vụ khách sạn**, gồm **18 bảng**: **9 Dimension** và **2 Fact** từ schema `dw`, **5 bảng kết quả khai phá dữ liệu** từ schema `mining` (`Mining_Customer_Clusters`, `Mining_Cancellation_Predictions`, `Mining_Feature_Importance`, `Mining_Association_Rules`, `Mining_Model_Metrics`), bảng tóm tắt điều hành AI **`AI_Executive_Summary`** (`dw.AI_Executive_Summary`) cùng bảng `_Measures`. Các bảng log kỹ thuật (`ETL_Batch_Log`, `Data_Quality_Log`) và các bảng ngày local tự sinh (`LocalDateTable_*`, `DateTableTemplate_*`) đã được loại bỏ khỏi mô hình báo cáo người dùng cuối. File relationships khai báo **17 quan hệ `1:*` một chiều** đầy đủ theo Star/Galaxy Schema giữa các Dimension và hai bảng Fact; năm bảng `Mining_*` phục vụ trực quan hóa `Q6`, còn `AI_Executive_Summary` được tra cứu bằng DAX `LOOKUPVALUE` (không tạo quan hệ Many-to-Many với `Dim_Date[year]`) và tự động chuyển sang tóm tắt động DAX khi người dùng lọc thêm Mùa, Trạng thái hoặc nhiều năm.
 
 Ngày nhận phòng là quan hệ active của booking Fact với `Dim_Date`; ngày đặt phòng và ngày trạng thái là quan hệ inactive, được kích hoạt bằng DAX khi phân tích theo vai trò tương ứng. Phòng đặt và phòng nhận cũng là hai vai trò của `Dim_Room_Type`. Cách tổ chức này tránh nhân bản Dimension nhưng yêu cầu chọn đúng vai trò trong từng measure.
 
 ### 5.2. Measures và phân cấp
 
-Mô hình có **40 DAX measures**, tổ chức thống nhất thành đúng **6 Display Folders**: `01. Sản lượng đặt phòng` (6), `02. Doanh thu & Giá phòng` (9), `03. Vận hành & Khách hàng` (7), `04. Công suất lưu trú theo ngày` (6), `05. Chẩn đoán & Role-Playing` (3) và `06. Khai phá & Nguy cơ hủy` (9). Toàn bộ các chỉ số tỷ lệ và giá bình quân (kể cả `Weighted ADR` và `Cluster Cancel Rate`) đều được tính bằng công thức gia quyền từ tử số/mẫu số trong filter context hiện tại, không cộng hoặc lấy trung bình cộng đơn thuần các tỷ lệ con. Sáu hierarchy nghiệp vụ được khai báo trên các bảng Dimension (tắt Auto Date/Time).
+Mô hình có **42 DAX measures**, tổ chức thống nhất thành đúng **7 Display Folders**: `01. Sản lượng đặt phòng` (6), `02. Doanh thu & Giá phòng` (9), `03. Vận hành & Khách hàng` (7), `04. Công suất lưu trú theo ngày` (6), `05. Chẩn đoán & Role-Playing` (3), `06. Khai phá & Nguy cơ hủy` (9) và `07. Tóm tắt AI điều hành` (2). Toàn bộ các chỉ số tỷ lệ và giá bình quân (kể cả `Weighted ADR` và `Cluster Cancel Rate`) đều được tính bằng công thức gia quyền từ tử số/mẫu số trong filter context hiện tại, không cộng hoặc lấy trung bình cộng đơn thuần các tỷ lệ con. Sáu hierarchy nghiệp vụ được khai báo trên các bảng Dimension (tắt Auto Date/Time).
 
 Ví dụ measure từ [bảng `_Measures`](../../bi/dashboards/HotelBooking_BI.SemanticModel/definition/tables/_Measures.tmdl):
 
@@ -674,7 +674,7 @@ Các đoạn DAX minh họa definitions đã có trong model, không phải lệ
 
 ### 5.3. Trang 1 — Tổng quan & Chi nhánh (`Q1`, `Q2`)
 
-Trang **1. Tổng quan & Chi nhánh** (`OverviewPage`) gồm **14 visual definitions** (4 bộ lọc, 5 thẻ KPI điều hành, 3 biểu đồ và 1 bảng ma trận chi tiết kèm tiêu đề). Nội dung tập trung trả lời **Q1** (xu hướng đặt phòng, doanh thu thực tế, doanh thu thất thoát và tỷ lệ hủy theo thời gian/mùa du lịch) và **Q2** (so sánh trực tiếp Resort Hotel với City Hotel về sản lượng, ADR, doanh thu, tỷ lệ hủy và số đêm lưu trú trung bình).
+Trang **1. Tổng quan & Chi nhánh** (`OverviewPage`) gồm **15 visual definitions** (4 bộ lọc, 5 thẻ KPI điều hành, 1 khung **Tóm tắt Điều hành AI** động đọc `AI Executive Summary` từ Gemini qua `LOOKUPVALUE` + fallback DAX, 3 biểu đồ và 1 bảng ma trận chi tiết kèm tiêu đề). Nội dung tập trung trả lời **Q1** (xu hướng đặt phòng, doanh thu thực tế, doanh thu thất thoát và tỷ lệ hủy theo thời gian/mùa du lịch) và **Q2** (so sánh trực tiếp Resort Hotel với City Hotel về sản lượng, ADR, doanh thu, tỷ lệ hủy và số đêm lưu trú trung bình).
 
 <a id="hinh-5-1"></a>
 
@@ -747,9 +747,9 @@ Cấu trúc hiển thị trên Trang 4 gồm bốn khối phân tích khai phá 
 
 ### 5.7. Trình tự khai thác và kiểm tra
 
-Tổng cộng **4 trang Power BI** gồm **43 visual definitions** (`14 + 9 + 11 + 9`), ánh xạ 1–1 vào 6 câu hỏi nghiệp vụ (`Q1`–`Q6`). Người dùng bắt đầu từ Trang 1 (`Tổng quan & Chi nhánh`) để theo dõi KPI và mùa vụ, sang Trang 2 (`Thị trường & Kênh bán`) để khoanh vùng kênh/quốc gia trọng điểm, chuột phải **Drill-Through** sang Trang 3 (`Chẩn đoán Hủy & Lưu trú ngày`) để phân tích hành vi hủy và công suất theo ngày, sau đó xem Trang 4 (`Nhóm hành vi & Nguy cơ hủy`) để ưu tiên nhóm đơn rủi ro cao.
+Tổng cộng **4 trang Power BI** gồm **44 visual definitions** (`15 + 9 + 11 + 9`), ánh xạ 1–1 vào 6 câu hỏi nghiệp vụ (`Q1`–`Q6`). Người dùng bắt đầu từ Trang 1 (`Tổng quan & Chi nhánh`) để theo dõi KPI, khung Tóm tắt Điều hành AI và mùa vụ, sang Trang 2 (`Thị trường & Kênh bán`) để khoanh vùng kênh/quốc gia trọng điểm, chuột phải **Drill-Through** sang Trang 3 (`Chẩn đoán Hủy & Lưu trú ngày`) để phân tích hành vi hủy và công suất theo ngày, sau đó xem Trang 4 (`Nhóm hành vi & Nguy cơ hủy`) để ưu tiên nhóm đơn rủi ro cao.
 
-Các số liệu tổng hợp (`119.389` booking, `€25.996.324` doanh thu thực tế, `€16.727.237` thất thoát, `37,0%` hủy, `255.030` đêm phòng) đối chiếu khớp tuyệt đối với kết quả SQL OLAP (Chương 6). Sau khi tái chạy `mining/run_data_mining.py` trên Windows, cần thực hiện **Refresh** trên `HotelBooking_BI.pbip`, lưu cập nhật `HotelBooking_BI.pbix` và chụp lại Hình 5.2 (hiển thị phân nhóm Khu vực đã làm giàu) cùng Hình 5.4 để đồng bộ tuyệt đối con số Trang 4.
+Các số liệu tổng hợp (`119.389` booking, `€25.996.324` doanh thu thực tế, `€16.727.237` thất thoát, `37,0%` hủy, `255.030` đêm phòng) đối chiếu khớp tuyệt đối với kết quả SQL OLAP (Chương 6). Sau khi tái chạy `mining/run_data_mining.py` và `ai/generate_executive_summaries.py` trên Windows, cần thực hiện **Refresh** trên `HotelBooking_BI.pbip`, lưu cập nhật `HotelBooking_BI.pbix` và chụp lại Hình 5.1 (có khung Tóm tắt AI), Hình 5.2 (hiển thị phân nhóm Khu vực đã làm giàu) cùng Hình 5.4 để đồng bộ tuyệt đối con số Trang 4.
 
 <a id="chuong-6"></a>
 
@@ -757,7 +757,7 @@ Các số liệu tổng hợp (`119.389` booking, `€25.996.324` doanh thu th�
 
 ### 6.1. Mô hình OLAP Tabular trên Power BI (VertiPaq)
 
-Thay vì duy trì một máy chủ đa chiều tách rời, tầng OLAP của hệ thống được triển khai thống nhất trên **Power BI Tabular Semantic Model (VertiPaq in-memory engine)** kết hợp trực tiếp với bộ truy vấn **SQL Extension for OLAP** trên SQL Server `HotelBooking_DW`. Mô hình Tabular gồm **17 bảng** (`9` Dimension và `2` Fact từ `dw`, `5` bảng `mining.*`, `1` bảng `_Measures`), **17 quan hệ** (bao gồm 3 quan hệ inactive role-playing cho `booking_date_key`, `status_date_key` và `assigned_room_type_key`), **6 hierarchies** và **40 DAX measures**.
+Thay vì duy trì một máy chủ đa chiều tách rời, tầng OLAP của hệ thống được triển khai thống nhất trên **Power BI Tabular Semantic Model (VertiPaq in-memory engine)** kết hợp trực tiếp với bộ truy vấn **SQL Extension for OLAP** trên SQL Server `HotelBooking_DW`. Mô hình Tabular gồm **18 bảng** (`9` Dimension, `2` Fact và `1` bảng `AI_Executive_Summary` từ `dw`, `5` bảng `mining.*`, `1` bảng `_Measures`), **17 quan hệ** (bao gồm 3 quan hệ inactive role-playing cho `booking_date_key`, `status_date_key` và `assigned_room_type_key`), **6 hierarchies** và **42 DAX measures**.
 
 Kiến trúc này tận dụng nén cột trong bộ nhớ (in-memory columnar storage), hỗ trợ tức thời toàn bộ các thao tác OLAP chuẩn (Roll-up, Drill-down, Slice, Dice, Pivot, Drill-through) trên giao diện Power BI Desktop mà không phát sinh thêm chi phí đồng bộ đa máy chủ sau mỗi lượt nạp SSIS.
 
@@ -958,7 +958,10 @@ Hạn chế gồm phạm vi dữ liệu lịch sử 2015–2017, thiếu định
 
 ### 8.1. Mục tiêu và chức năng đã triển khai
 
-Ứng dụng [ai/app.py](../../ai/app.py) sử dụng Streamlit kết nối trực tiếp tới SQL Server `HotelBooking_DW` (`dw.*`) và gọi Gemini API để sinh tóm tắt, giải thích biến động KPI bằng tiếng Việt. Người dùng chọn **tất cả các năm (`All years`) hoặc một năm nhận phòng cụ thể**, chọn tất cả hoặc từng khách sạn, quan sát 5 thẻ KPI cùng biểu đồ tháng sắp xếp đúng trình tự thời gian (`YYYY-MM` / `MM - Month`), sau đó đặt câu hỏi nghiệp vụ và bấm **Generate AI insight**.
+Tầng Generative AI của hệ thống được triển khai theo **kiến trúc hai lớp bổ trợ**, cùng kết nối trực tiếp tới SQL Server `HotelBooking_DW` (`dw.*`) và gọi Gemini API (`gemini-2.5-flash`):
+
+1. **Tóm tắt AI tích hợp ngay trên Power BI Trang 1 ([generate_executive_summaries.py](../../ai/generate_executive_summaries.py)):** Truy vấn trước 12 lát cắt `(ALL / 2015 / 2016 / 2017) × (ALL / City Hotel / Resort Hotel)`, gửi KPI tổng hợp sang Gemini để sinh nhận định tiếng Việt ngắn gọn lưu vào bảng `[dw].[AI_Executive_Summary]`. Power BI đọc bảng này qua DAX `LOOKUPVALUE` (không tạo quan hệ Many-to-Many với `Dim_Date[year]`) và **tự động chuyển về tóm tắt động bằng DAX** ngay khi người dùng lọc thêm Mùa, Trạng thái hoặc nhiều năm để số liệu trên Dashboard không bao giờ lệch nhau.
+2. **Ứng dụng hỏi đáp tự do ([ai/app.py](../../ai/app.py)):** Sử dụng Streamlit kết nối trực tiếp tới `HotelBooking_DW` (`dw.*`) để người dùng chọn **tất cả các năm (`All years`) hoặc một năm nhận phòng cụ thể**, chọn tất cả hoặc từng khách sạn, quan sát 5 thẻ KPI cùng biểu đồ tháng sắp xếp đúng trình tự thời gian (`YYYY-MM` / `MM - Month`), sau đó đặt câu hỏi nghiệp vụ tự do và bấm **Generate AI insight**.
 
 Giao diện hiển thị 5 thẻ KPI chính khớp 1–1 với Trang 1 Power BI (`Total Bookings`, `Canceled & No-Show`, `Actual Revenue`, `Total Lost Revenue`, `Weighted ADR`), biểu đồ `Canceled` vs `No-show` theo tháng, cùng khối chỉ số vận hành & phân rã chi tiết (`Completed bookings`, `Canceled` vs `No-Show`, `Room nights sold`, `Revenue at risk*` loại ngoại lai `adr`, `Bookings with room changes`). Mã nguồn đã hoàn thiện cấu hình và sẵn sàng chạy kiểm chứng thực tế trên máy Windows có `GEMINI_API_KEY`.
 
@@ -1016,7 +1019,7 @@ Bộ lọc hỗ trợ cả tổng toàn giai đoạn (`All years`) lẫn từng 
 
 Đề tài đã triển khai hoàn chỉnh hệ thống BI theo 5 giai đoạn chuẩn: từ CSV nguồn (`119.390` dòng) qua Staging (`Raw / Clean / Quarantine`) vào thẳng DDS Galaxy Schema (`9` Dimension + `2` Fact) bằng **5 package Pure SSIS Data Flow (`00`–`04`)** cùng cơ chế kiểm toán `[meta]` và lập lịch tự động **Windows Task Scheduler**.
 
-Ở tầng phân tích và AI, **Power BI** (VertiPaq Tabular OLAP) cung cấp **17 bảng thuần nghiệp vụ**, **17 quan hệ**, **6 hierarchies**, **40 DAX measures** (tổ chức đúng 6 Display Folders, tính gia quyền đầy đủ) trên **4 trang (`Q1`–`Q6`, 43 visuals)**, đối chiếu song song với **8/8 truy vấn SQL Extension for OLAP**. Pipeline **Python Data Mining** (`CRISP-DM`) sinh 5 bảng `[mining].*` tích hợp thẳng lên Trang 4 Power BI, và ứng dụng **Streamlit + Gemini (`gemini-2.5-flash`)** cung cấp diễn giải KPI an toàn đọc trực tiếp từ `[dw]`.
+Ở tầng phân tích và AI, **Power BI** (VertiPaq Tabular OLAP) cung cấp **18 bảng thuần nghiệp vụ**, **17 quan hệ `1:*`**, **6 hierarchies**, **42 DAX measures** (tổ chức đúng 7 Display Folders, tính gia quyền đầy đủ và tích hợp khung **Tóm tắt Điều hành AI** qua `LOOKUPVALUE` + fallback DAX) trên **4 trang (`Q1`–`Q6`, 44 visuals)**, đối chiếu song song với **8/8 truy vấn SQL Extension for OLAP**. Pipeline **Python Data Mining** (`CRISP-DM`) sinh 5 bảng `[mining].*` tích hợp thẳng lên Trang 4 Power BI, và tầng Generative AI (`ai/generate_executive_summaries.py` + `Streamlit/Gemini` `gemini-2.5-flash`) cung cấp cả tóm tắt ngay trên Dashboard lẫn hỏi đáp tự do an toàn đọc trực tiếp từ `[dw]`.
 
 ### 9.2. Kiểm chứng số liệu và phạm vi kết quả
 
@@ -1031,7 +1034,7 @@ Kiểm chứng trực tiếp trên dữ liệu nguồn `119.390` dòng xác nh�
 | Nguồn và Profiling | CSV local (`119.390` dòng), script profiling/tách batch và Chương 2 | Đã hoàn tất 100% |
 | Staging, DDS & 5-Package SSIS | DDL (`01`–`04`), 5 `.dtsx` + `.dtproj` (`DontSaveSensitive`, `SQLServer2022`), duplicate guard theo đường dẫn & basename, `10` log `SUCCESS` đã ghi nhận | Rebuild `.ispac` trên SSDT 2022, chạy lại `FULL`/`INCREMENTAL` & chụp ảnh Control Flow / `meta.etl_batch_log` |
 | Lập lịch tự động | `run_scheduled_ssis.ps1` & `manage_ssis_schedule.ps1` dùng `$PSScriptRoot` và truyền đủ `-ProjectRoot` | Cài thử task và chụp ảnh trạng thái `Status` / thư mục `archive` |
-| Power BI Tabular OLAP & 4 Trang | `.pbip`/`.pbix` (17 bảng, 40 DAX, 6 folders, 43 visuals), 4 ảnh thực tế (Hình 5.1–5.4); đã gỡ số cứng trên banner Trang 4 và sửa `Cluster Cancel Rate` gia quyền | Mở `.pbip` → Refresh → Save As `.pbix` và chụp lại Hình 5.2 & Hình 5.4 sau khi chạy lại Mining |
+| Power BI Tabular OLAP & 4 Trang | `.pbip`/`.pbix` (18 bảng, 42 DAX, 7 folders, 44 visuals, có khung Tóm tắt Điều hành AI), 4 ảnh thực tế (Hình 5.1–5.4); đã gỡ số cứng trên banner Trang 4 và sửa `Cluster Cancel Rate` gia quyền | Mở `.pbip` → Refresh (sau khi chạy Mining & `generate_executive_summaries.py`) → Save As `.pbix` và chụp lại Hình 5.1, 5.2 & 5.4 |
 | SQL Extension for OLAP | `01_sql_olap_queries.sql` và `sql_olap_output.txt` (`8/8` truy vấn đạt, khớp từng cent) | Đã hoàn tất 100% |
 | Data Mining (CRISP-DM) | `run_data_mining.py` (portable, `ORDER BY` tất định, mặc định `booking-time` + bảng kiểm định rò rỉ, `FP-Growth` `5%`), `requirements.txt` đủ 10/10 thư viện | Chạy lại `python mining/run_data_mining.py` trên Windows để cập nhật `[mining].*`, biểu đồ và `mining/README.md` |
 | Generative AI (`Streamlit + Gemini`) | `ai/app.py` (`BI_SCHEMA=dw`, `gemini-2.5-flash`, `All years`, biểu đồ tháng theo thứ tự thời gian) | Chạy với `GEMINI_API_KEY`, kiểm tra bám số liệu JSON và chụp ảnh giao diện |
@@ -1044,7 +1047,7 @@ Kiểm chứng trực tiếp trên dữ liệu nguồn `119.390` dòng xác nh�
 
 ### 9.4. Hướng hoàn thiện
 
-Trong bước đóng gói nộp bài trên môi trường Windows, nhóm thực hiện lần lượt: (1) rebuild `.ispac` và lưu ảnh minh chứng 5 package SSIS + `meta.etl_batch_log` + Scheduled Task; (2) chạy `python mining/run_data_mining.py` để chốt bản `booking-time` tất định; (3) Refresh và xuất lại `HotelBooking_BI.pbix` kèm ảnh chụp Trang 2 (khu vực đã làm giàu) & Trang 4 mới; (4) chạy `streamlit run ai/app.py` để thu thập ảnh và mẫu Q&A đã đối chiếu; và (5) hoàn thiện bìa, xuất PDF kiểm tra bố cục cùng quay Video Demo toàn luồng.
+Trong bước đóng gói nộp bài trên môi trường Windows, nhóm thực hiện lần lượt: (1) rebuild `.ispac` và lưu ảnh minh chứng 5 package SSIS + `meta.etl_batch_log` + Scheduled Task; (2) chạy `python mining/run_data_mining.py` để chốt bản `booking-time` tất định và `python ai/generate_executive_summaries.py` để nạp bảng `dw.AI_Executive_Summary`; (3) Refresh và xuất lại `HotelBooking_BI.pbix` kèm ảnh chụp Trang 1 (khung Tóm tắt AI), Trang 2 (khu vực đã làm giàu) & Trang 4 mới; (4) chạy `streamlit run ai/app.py` để thu thập ảnh và mẫu Q&A đã đối chiếu; và (5) hoàn thiện bìa, xuất PDF kiểm tra bố cục cùng quay Video Demo toàn luồng.
 
 ### 9.5. Kết luận
 
@@ -1118,10 +1121,11 @@ Môi trường triển khai gồm Windows, SQL Server 2022 (`.\SQLEXPRESS`), Vis
    powershell -ExecutionPolicy Bypass -File ssis\scripts\manage_ssis_schedule.ps1 -Action Disable
    ```
 
-5. Chạy pipeline Data Mining CRISP-DM (tự đọc `.env` hoặc mặc định `.\SQLEXPRESS`, ghi 5 bảng `[mining].*`, cập nhật 4 biểu đồ `mining/outputs/*.png` và `mining/README.md`):
+5. Chạy pipeline Data Mining CRISP-DM và sinh 12 bản tóm tắt Gemini vào `[dw].[AI_Executive_Summary]` trước khi Refresh Power BI:
 
    ```powershell
    python mining/run_data_mining.py
+   python ai/generate_executive_summaries.py
    ```
 
 6. Mở `bi/dashboards/HotelBooking_BI.pbip` trong Power BI Desktop (chỉnh `SqlServerName` nếu khác `.\SQLEXPRESS`), bấm **Refresh**, kiểm tra đủ 4 trang (`Q1`–`Q6`), Drill-down và Drill-Through, sau đó **File → Save As** thành `bi/dashboards/HotelBooking_BI.pbix`.
@@ -1136,7 +1140,7 @@ Môi trường triển khai gồm Windows, SQL Server 2022 (`.\SQLEXPRESS`), Vis
 
 <a id="bang-b-1"></a>
 
-**Bảng B.1. Danh mục 40 DAX measures**
+**Bảng B.1. Danh mục 42 DAX measures**
 
 | STT | Measure | Nhóm hiển thị |
 | --- | --- | --- |
@@ -1180,6 +1184,8 @@ Môi trường triển khai gồm Windows, SQL Server 2022 (`.\SQLEXPRESS`), Vis
 | 38 | `Cluster Cancel Rate` | 06. Khai phá & Nguy cơ hủy |
 | 39 | `Cluster Actual Revenue` | 06. Khai phá & Nguy cơ hủy |
 | 40 | `Feature Importance Score` | 06. Khai phá & Nguy cơ hủy |
+| 41 | `AI Summary Source` | 07. Tóm tắt AI điều hành |
+| 42 | `AI Executive Summary` | 07. Tóm tắt AI điều hành |
 
 ### Phụ lục C Các phép đối soát đề nghị
 
@@ -1236,10 +1242,10 @@ Trên mỗi batch nguồn, hệ thống yêu cầu `Raw = Clean + Error` và `Cl
 | Control Flow và Data Flow SSIS (5 packages) | Đầy đủ 5 `.dtsx` + `.dtproj` chuẩn `SQLServer2022` và sơ đồ `figures/ssis_control_data_flow.png`; bổ sung ảnh chụp Visual Studio sau rebuild | Chương 4 |
 | Log Full, Incremental, Duplicate Guard & DQ | Đã xác nhận `10` log `SUCCESS`, watermark `2017-08-31`; bổ sung ảnh trích xuất bảng `meta.etl_batch_log` mới nhất | Chương 4 và Phụ lục C |
 | Lịch nạp tự động Windows Task Scheduler | Đầy đủ 2 script PowerShell di động (`$PSScriptRoot`); bổ sung ảnh trạng thái `Status` và thư mục `archive` | Mục 4.7 và Phụ lục A |
-| Power BI 4 trang thuần nghiệp vụ (`Q1`–`Q6`) | Đầy đủ `.pbip`/`.pbix` (17 bảng, 40 DAX, 6 folders, 43 visuals) và 4 ảnh chụp (Hình 5.1–5.4); chụp lại Hình 5.2 & Hình 5.4 sau Refresh | Chương 5 (Hình 5.1–5.4) |
+| Power BI 4 trang thuần nghiệp vụ (`Q1`–`Q6`) | Đầy đủ `.pbip`/`.pbix` (18 bảng, 42 DAX, 7 folders, 44 visuals, có khung Tóm tắt AI) và 4 ảnh chụp (Hình 5.1–5.4); chụp lại Hình 5.1, 5.2 & 5.4 sau Refresh | Chương 5 (Hình 5.1–5.4) |
 | SQL Extension for OLAP (`8/8` truy vấn) | Đầy đủ mã nguồn và file kết quả thực thi khớp từng cent (`sql_olap_output.txt`) | Chương 6 |
 | Data Mining (CRISP-DM & kiểm định rò rỉ) | Đầy đủ mã nguồn `booking-time` + bảng đối chiếu và 4 biểu đồ `mining/outputs/*.png`; tái chạy trên Windows để chốt bản cuối | Chương 7 |
 | Ứng dụng Generative AI (`Streamlit + Gemini`) | Đầy đủ mã nguồn (`BI_SCHEMA=dw`, `gemini-2.5-flash`, `All years`); bổ sung ảnh chạy thực tế kèm mẫu đối chiếu JSON | Chương 8 |
 | Video demo toàn luồng | Quay hoàn thiện sau khi thực thi các bước trên Windows | Bộ sản phẩm nộp kèm |
 
-Khi đóng gói nộp bài, cần điền đầy đủ thông tin trang bìa, bổ sung các ảnh chạy thực tế trên Windows (SSIS 5 packages, Scheduled Task, Trang 2 & Trang 4 sau Refresh và Streamlit Gemini), sau đó xuất PDF và kiểm tra mục lục, danh mục bảng/hình cùng đánh số trang.
+Khi đóng gói nộp bài, cần điền đầy đủ thông tin trang bìa, bổ sung các ảnh chạy thực tế trên Windows (SSIS 5 packages, Scheduled Task, Trang 1, Trang 2 & Trang 4 sau Refresh và Streamlit Gemini), sau đó xuất PDF và kiểm tra mục lục, danh mục bảng/hình cùng đánh số trang.

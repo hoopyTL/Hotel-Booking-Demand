@@ -10,8 +10,8 @@ Tài liệu này hướng dẫn thành viên tiếp nhận thực thi kiểm th�
 - **Thời lượng dự kiến trên Windows:** 20–30 phút để chạy sạch 6 chặng kiểm thử và xuất đầy đủ minh chứng.
 - **Mục tiêu đầu ra sau khi chạy xong trên Windows:**
   1. Tệp `ssis/HotelBooking_ETL/bin/Development/HotelBooking_ETL.ispac` được build mới với `0` lỗi và xác minh đủ `FULL` → `INCREMENTAL` → Duplicate Guard `50062` → Windows Task Scheduler.
-  2. Năm bảng `[mining].*`, 4 biểu đồ `mining/outputs/*.png` và `mining/README.md` được cập nhật từ chế độ mặc định `--feature-set booking-time` (kèm bảng đối chiếu độ nhạy).
-  3. Tệp `bi/dashboards/HotelBooking_BI.pbix` được **Refresh** và lưu mới từ `.pbip`, cùng ảnh chụp cập nhật **Hình 5.2 (Trang 2)** và **Hình 5.4 (Trang 4)**.
+  2. Năm bảng `[mining].*`, 4 biểu đồ `mining/outputs/*.png`, `mining/README.md` (chế độ `--feature-set booking-time`) và bảng `[dw].[AI_Executive_Summary]` (`12` lát cắt `(Năm × Khách sạn)` sinh bằng Gemini AI cho Trang 1 Power BI) được cập nhật đồng bộ.
+  3. Tệp `bi/dashboards/HotelBooking_BI.pbix` được **Refresh** và lưu mới từ `.pbip`, cùng ảnh chụp cập nhật **Hình 5.1 (Trang 1 có khung Tóm tắt AI)**, **Hình 5.2 (Trang 2)** và **Hình 5.4 (Trang 4)**.
   4. Ứng dụng `ai/app.py` chạy trực tiếp với `GEMINI_API_KEY`, đối chiếu khớp số liệu và có ảnh chụp minh chứng.
   5. Báo cáo PDF xuất từ bản báo cáo đã điền thông tin trang bìa, kèm gói `.zip` sạch không chứa tệp cấu hình cục bộ.
 
@@ -171,7 +171,7 @@ SELECT * FROM meta.data_quality_log ORDER BY batch_id, rule_name;
 
 ---
 
-### Bước 4 — Kiểm chứng SQL OLAP (`8/8`) & Chạy lại Data Mining (`booking-time`)
+### Bước 4 — Kiểm chứng SQL OLAP (`8/8`), Data Mining (`booking-time`) & Sinh tóm tắt Gemini cho Power BI
 
 ```powershell
 # 4.1. Chạy lại 8 truy vấn SQL OLAP (đối chiếu khớp với sql/olap/sql_olap_output.txt)
@@ -179,33 +179,47 @@ sqlcmd -S .\SQLEXPRESS -E -i sql\olap\01_sql_olap_queries.sql
 
 # 4.2. Chạy Data Mining (mặc định --feature-set booking-time, tự ghi 5 bảng [mining].*, 4 PNG và mining/README.md)
 python mining/run_data_mining.py
+
+# 4.3. Sinh 12 bản tóm tắt điều hành bằng Gemini AI vào [dw].[AI_Executive_Summary] cho Power BI Trang 1
+# (Đảm bảo đã điền GEMINI_API_KEY trong .env; có thể truyền --offline nếu muốn chạy thử không cần API)
+python ai/generate_executive_summaries.py
 ```
 
 - **Tiêu chí PASS:**
   - In ra bảng đối chiếu độ nhạy *Booking-Time (Leakage-Free) vs Pre-Arrival Operational* trên console và ghi vào `mining/README.md`.
   - Tạo mới đủ 4 biểu đồ trong `mining/outputs/` và lưu đủ 5 bảng trong schema `[mining]`.
+  - Bảng `dw.AI_Executive_Summary` có đủ **`12`** dòng (`4` mốc năm `ALL/2015/2016/2017` × `3` mức khách sạn `ALL/City Hotel/Resort Hotel`) với `source_mode = 'GEMINI'` (khi chạy online có API key).
   - Kiểm tra khớp khóa trên SQL Server:
     ```sql
     SELECT COUNT(*) AS matched_rows
     FROM mining.booking_cancellation_predictions p
     INNER JOIN dw.Fact_Hotel_Booking f ON f.booking_sk = p.booking_sk;
     -- Kỳ vọng: 23,878
+
+    SELECT summary_key, source_mode, model_name, LEFT(ai_summary, 90) AS preview
+    FROM dw.AI_Executive_Summary ORDER BY summary_key;
+    -- Kỳ vọng: 12 dòng
     ```
 
 ---
 
 ### Bước 5 — Refresh & Xuất mới Power BI (`.pbip` → `.pbix`)
 
+> **Thứ tự bắt buộc:** Phải chạy xong Bước 4.3 (`python ai/generate_executive_summaries.py` — tự tạo bảng `[dw].[AI_Executive_Summary]` nếu DB cũ chưa chạy lại `04_ddl_dds_dw.sql`) **TRƯỚC** khi mở `HotelBooking_BI.pbip` bấm **Refresh**; nếu không Power Query sẽ báo lỗi thiếu bảng `dw.AI_Executive_Summary`.
+
 1. Mở `bi/dashboards/HotelBooking_BI.pbip` trong **Power BI Desktop**.
 2. Nếu tên SQL Server khác `.\SQLEXPRESS`, vào **Transform data → Edit parameters** để cập nhật `SqlServerName`.
 3. Bấm **Refresh** (chọn **Windows → Use my current credentials → Connect**, chấp nhận kết nối nội bộ không mã hóa nếu Power BI hỏi).
 4. Kiểm tra lần lượt 4 trang:
-   - **Trang 1 (`1. Tổng quan & Chi nhánh`):** 5 thẻ KPI khớp `119K` đơn, `€26M` doanh thu thực, `€17M` thất thoát, `37,0%` hủy, `€101,93` Weighted ADR.
+   - **Trang 1 (`1. Tổng quan & Chi nhánh`):** 5 thẻ KPI khớp `119K` đơn, `€26M` doanh thu thực, `€17M` thất thoát, `37,0%` hủy, `€101,93` Weighted ADR. Kiểm tra hộp **Tóm tắt Điều hành AI** ngay dưới 5 thẻ KPI:
+     - Mặc định (hoặc chọn `1` Năm / `1` Khách sạn): hiển thị đoạn văn do **Gemini AI** viết có tiền tố `[Gemini AI (gemini-2.5-flash)] ...` và tự đổi ngay khi bấm chuyển `City Hotel` / `Resort Hotel` / `2015–2017`.
+     - Bấm thêm Slicer **Mùa** (vd. `Mùa Hạ`) hoặc **Trạng thái** (vd. `Check-Out`): tự động chuyển mượt sang `[Tóm tắt động DAX] Phạm vi đang lọc (..., lọc chi tiết): ...` khớp 100% số liệu 5 thẻ KPI phía trên (không bao giờ lệch số). Kiểm tra trực quan độ cao khung AI (`98px`) hiển thị trọn vẹn 2–3 dòng chữ không bị cắt hay tràn thanh cuộn.
+     - *(Tùy chọn 30 giây trên Power BI Desktop: vào **Insert → Buttons → Blank** đặt 1 nút nhỏ ở góc phải thanh tiêu đề Trang 1 với nhãn `"Hỏi đáp Gemini AI"` và bật **Action → Type: Web URL → `http://localhost:8501`** để mở liền mạch sang Streamlit.)*
    - **Trang 2 (`2. Thị trường & Kênh bán`):** Ma trận `Khu vực → Quốc gia` đã hiển thị nhóm châu lục (`Europe`, `Americas`, `Asia-Pacific`, `Africa`, `Unknown`, `Other`) — không còn hiển thị `Unclassified`.
    - **Trang 3 (`3. Chẩn đoán Hủy & Lưu trú ngày`):** Biểu đồ lưu trú theo tháng kéo dài đến `2017-09`; thử chuột phải một cột khách sạn ở Trang 1 chọn **Drill through → 3. Chẩn đoán Hủy & Lưu trú ngày** hoạt động mượt.
    - **Trang 4 (`4. Nhóm hành vi & Nguy cơ hủy`):** Banner trên cùng không còn số cứng, 4 thẻ KPI đọc động từ `[mining].*`, tỷ lệ hủy cụm gia quyền và bảng luật FP-Growth khớp `mining/README.md` mới nhất.
 5. Vào **File → Save As** chọn định dạng `.pbix` và lưu đè vào `bi/dashboards/HotelBooking_BI.pbix`.
-6. *(Minh chứng)* Chụp lại **Trang 2** lưu đè `docs/reports/figures/powerbi_02_market_channel.jpg` và **Trang 4** lưu đè `docs/reports/figures/powerbi_04_behavior_risk.jpg`.
+6. *(Minh chứng)* Chụp lại **Trang 1** (`powerbi_01_overview_branch.jpg` — thấy rõ hộp Tóm tắt AI), **Trang 2** (`powerbi_02_market_channel.jpg`) và **Trang 4** (`powerbi_04_behavior_risk.jpg`) lưu đè vào `docs/reports/figures/`.
 
 ---
 
@@ -231,7 +245,7 @@ streamlit run ai/app.py
 
 | STT | Minh chứng cần thu thập trên Windows | Tệp đích / Vị trí chèn |
 | :---: | :--- | :--- |
-| 1 | Ảnh chụp Power BI Trang 2 sau Refresh (đã có Khu vực châu lục) | Ghi đè `docs/reports/figures/powerbi_02_market_channel.jpg` (Hình 5.2) |
+| 1 | Ảnh chụp Power BI Trang 1 & Trang 2 sau Refresh (có hộp Tóm tắt AI trên Trang 1 & Khu vực châu lục trên Trang 2) | Ghi đè `docs/reports/figures/powerbi_01_overview_branch.jpg` (Hình 5.1) & `powerbi_02_market_channel.jpg` (Hình 5.2) |
 | 2 | Ảnh chụp Power BI Trang 4 sau Refresh Mining mới (banner động) | Ghi đè `docs/reports/figures/powerbi_04_behavior_risk.jpg` (Hình 5.4) |
 | 3 | Ảnh chụp SSIS Control Flow (`00_Master_Orchestrator`) & bảng `meta.etl_batch_log` (`10` dòng `SUCCESS` + `50062`) | Lưu vào `docs/reports/figures/` và chèn Chương 4 |
 | 4 | Ảnh chụp kết quả `manage_ssis_schedule.ps1 -Action Status` | Lưu vào `docs/reports/figures/` và chèn Mục 4.7 |

@@ -27,10 +27,10 @@ Trình bày 3 nguyên tắc xử lý trong Package `02` (`Conditional Split` + `
 Trình bày chuỗi điều phối `00_Master_Orchestrator` → `01_Ingest` → `02_Validate_Clean` → `03_Load_DDS_Dimensions` → `04_Load_DDS_Fact` (`5/5` package chuẩn `SQLServer2022` / `DontSaveSensitive`, `10` log `SUCCESS`, watermark `2017-08-31`). Nêu rõ cơ chế `FULL` (`78.703` dòng) → `INCREMENTAL` (`40.687` dòng), Duplicate Guard `50062`/`50002` kiểm tra cả đường dẫn lẫn tên tệp gốc, và Windows Task Scheduler tự động quét `data/incoming/` chuyển sang `archive/` hoặc `failed/`.
 
 ## Slide 9 — Tổng quan Power BI 4 trang (`Q1`–`Q6`) (~45 giây)
-Giới thiệu Semantic Model thuần nghiệp vụ (`17` bảng `[dw]`+`[mining]`, `17` quan hệ, `6` hierarchies, `40` DAX measures trong đúng `6` Display Folders, `43` visuals trên `4` trang, đã tách sạch bảng log kỹ thuật ETL/DQ khỏi giao diện kinh doanh).
+Giới thiệu Semantic Model thuần nghiệp vụ (`18` bảng `[dw]`+`[mining]`+`AI_Executive_Summary`, `17` quan hệ `1:*` không M:M, `6` hierarchies, `42` DAX measures trong đúng `7` Display Folders, `44` visuals trên `4` trang, đã tách sạch bảng log kỹ thuật ETL/DQ khỏi giao diện kinh doanh).
 
 ## Slide 10 — Power BI Trang 1: Tổng quan & Chi nhánh (`Q1`, `Q2`) (~1 phút)
-Bấm phóng to ảnh khi trình bày. Chỉ ra 5 thẻ KPI điều hành (`119K` đơn, `€26M` doanh thu thực tế, `€17M` thất thoát hủy, `37,0%` hủy, `€101,93` Weighted ADR), tính mùa vụ đỉnh tháng 7–8 (Mùa Hạ), và bảng đối chiếu chi tiết hai chi nhánh: `City Hotel` (`79.330` đơn, hủy `41,7%`, `€14,39M`) vs `Resort Hotel` (`40.059` đơn, hủy `27,8%`, `€11,60M`, lưu trú dài hơn `4,14` đêm).
+Bấm phóng to ảnh khi trình bày. Chỉ ra 5 thẻ KPI điều hành (`119K` đơn, `€26M` doanh thu thực tế, `€17M` thất thoát hủy, `37,0%` hủy, `€101,93` Weighted ADR), khung **Tóm tắt Điều hành AI** ngay dưới 5 thẻ KPI (đọc nhận định Gemini từ `dw.AI_Executive_Summary` qua `LOOKUPVALUE` và tự fallback về DAX khi lọc thêm Mùa/Trạng thái), tính mùa vụ đỉnh tháng 7–8 (Mùa Hạ), và bảng đối chiếu chi tiết hai chi nhánh: `City Hotel` (`79.330` đơn, hủy `41,7%`, `€14,39M`) vs `Resort Hotel` (`40.059` đơn, hủy `27,8%`, `€11,60M`, lưu trú dài hơn `4,14` đêm).
 
 ## Slide 11 — Power BI Trang 2: Thị trường & Kênh bán (`Q3`) (~45 giây)
 Bấm phóng to ảnh. Chỉ ra `Online TA` dẫn đầu cả doanh thu thực và thất thoát; `Groups` có tỷ lệ hủy vượt `60%`; kênh `TA/TO` áp đảo sản lượng trong khi `Direct` và `Corporate` hủy thấp hơn hẳn. Nhấn mạnh Top 10 quốc gia động (`RANKX`): Bồ Đào Nha (`PRT`) có thất thoát `€8,6M` cao gấp hơn 1,5 lần doanh thu thực (`€5,5M`), theo sau là `GBR`, `FRA`, `ESP`, `DEU`.
@@ -47,8 +47,8 @@ Giải thích mô hình OLAP kép: **Power BI Tabular (VertiPaq)** đảm nhiệ
 ## Slide 15 — Khai phá dữ liệu CRISP-DM (`Q6`) (~1 phút)
 Trình bày 3 bài toán trong `mining/run_data_mining.py`: (1) Phân lớp Random Forest đạt `ROC-AUC 0,9374` / `Accuracy 86,10%` trên đợt chạy lưu gần nhất, đồng thời nêu bật bước kiểm định rò rỉ thời điểm (**mặc định `--feature-set booking-time`** loại 3 biến hậu-đặt phòng `required_car_parking_spaces`, `is_room_changed`, `booking_changes` + bảng đối chiếu độ nhạy); (2) Phân cụm K-Means (`K=4`, `119.388` đơn, `Silhouette 0,2015`); (3) Luật kết hợp `FP-Growth` (`Min Support >= 5%`, `Lift 2,70`).
 
-## Slide 16 — Ứng dụng Generative AI (`Streamlit + Gemini`) (~45 giây)
-Trình bày luồng an toàn của `ai/app.py`: chỉ truy vấn SQL cố định có tham số trên `[dw]`, hỗ trợ lọc `All years` hoặc từng năm và biểu đồ tháng theo đúng thứ tự thời gian; chỉ gửi `KPI_CONTEXT_JSON` tổng hợp sang `gemini-2.5-flash` (`temperature = 0,2`) — LLM không bao giờ thấy dữ liệu thô và không được sinh SQL. Nêu rõ quy ước đối chiếu `Canceled + No-Show` và `Revenue at risk` (loại 1 outlier `€5.400`).
+## Slide 16 — Ứng dụng Generative AI (`Power BI + Streamlit + Gemini`) (~45 giây)
+Trình bày kiến trúc AI hai lớp an toàn trên `[dw]`: (1) `ai/generate_executive_summaries.py` sinh trước 12 nhận định Gemini vào `dw.AI_Executive_Summary` để hiển thị trực tiếp trên Power BI Trang 1 qua `LOOKUPVALUE` (không tạo quan hệ M:M, tự fallback về DAX khi lọc đa chiều); (2) `ai/app.py` (Streamlit + `gemini-2.5-flash`, `temperature = 0,2`) đồng bộ 5 thẻ KPI chính khớp 100% Power BI và cho phép hỏi đáp tiếng Việt tự do chỉ dựa trên `KPI_CONTEXT_JSON` — LLM không bao giờ thấy dữ liệu thô và không được sinh SQL.
 
 ## Slide 17 — Kết luận & Hỏi đáp (~30 giây)
 Chốt lại 3 trụ cột giá trị của hệ thống: (1) Pure SSIS 5 packages + Galaxy Schema giữ đúng grain & kiểm toán tự động; (2) Power BI Tabular OLAP 4 trang + SQL OLAP khớp 100%; (3) Data Mining (có kiểm soát rò rỉ thời điểm) + Generative AI giải thích KPI an toàn. Mời hội đồng đặt câu hỏi.

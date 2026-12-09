@@ -36,8 +36,8 @@ Tệp HTML độc lập đã nhúng sẵn CSS, JavaScript và đủ **4 ảnh ch
 6. **Ví dụ phân bổ lưu trú** — Minh họa `BK001` đi qua ranh giới hai tháng (`€240` tháng 7 + `€120` tháng 8)
 7. **Kiểm soát chất lượng dữ liệu** — `119.390` → `119.389` sạch + `1` Quarantine (`ERR_NEGATIVE_ADR`), gắn cờ DQ minh bạch
 8. **Pure SSIS 5 packages & Lập lịch tự động** — `00`→`04`, `FULL` (`78.703`) → `INCREMENTAL` (`40.687`), Duplicate Guard `50062` & Task Scheduler
-9. **Tổng quan Power BI 4 trang (`Q1`–`Q6`)** — `17` bảng `[dw]`+`[mining]`, `40` DAX (`6` folders), `6` hierarchies, `43` visuals
-10. **Power BI Trang 1** — Tổng quan & So sánh chi nhánh (`Q1`, `Q2`)
+9. **Tổng quan Power BI 4 trang (`Q1`–`Q6`)** — `18` bảng (`[dw]`+`[mining]`+`AI_Executive_Summary`), `42` DAX (`7` folders), `6` hierarchies, `44` visuals
+10. **Power BI Trang 1** — Tổng quan, So sánh chi nhánh (`Q1`, `Q2`) & Khung Tóm tắt Điều hành AI
 11. **Power BI Trang 2** — Thị trường, Kênh phân phối & Top 10 Quốc gia (`Q3`)
 12. **Power BI Trang 3** — Chẩn đoán Hủy phòng & Công suất lưu trú theo ngày (`Q4`, `Q5`, Drill-Through)
 13. **Power BI Trang 4** — Nhóm hành vi & Dự báo nguy cơ hủy (`Q6`, tích hợp `[mining].*`)
