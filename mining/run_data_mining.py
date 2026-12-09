@@ -2,15 +2,22 @@ r"""
 Hotel Booking Demand — Data Mining Pipeline (Phase 5)
 Reads directly from SQL Server Data Warehouse (.\SQLEXPRESS -> HotelBooking_DW [dw]),
 executes 3 core Data Mining tasks:
-  1. Classification (Cancellation Prediction: Decision Tree, Logistic Regression, Random Forest)
+  1. Classification (Cancellation Prediction: Logistic Regression, Decision Tree, Random Forest)
+     - Default `--feature-set booking-time` excludes post-booking temporal-leakage features
+       (`booking_changes`, `required_car_parking_spaces`, `is_room_changed`) and also runs a
+       side-by-side sensitivity benchmark against the full pre-arrival operational feature set.
   2. Clustering (Customer Segmentation: K-Means with Silhouette evaluation)
-  3. Association Rules (FP-Growth / Apriori: Root-cause combinations driving Cancellation & Check-Out)
+  3. Association Rules (FP-Growth: Root-cause combinations driving Cancellation & Check-Out)
 Persists results back into SQL Server ([mining] schema) and generates charts + report.
 """
 
+import argparse
+import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 import warnings
 
+from dotenv import load_dotenv
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -39,28 +46,63 @@ from sklearn.tree import DecisionTreeClassifier
 
 warnings.filterwarnings("ignore")
 
-ROOT = Path(r"C:\Users\ADMIN\Desktop\Hotel-Booking-Demand\mining")
+ROOT = Path(__file__).resolve().parent
+REPO_ROOT = ROOT.parent
 OUT_DIR = ROOT / "outputs"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-SQL_CONN_STR = (
-    "DRIVER={ODBC Driver 17 for SQL Server};"
-    r"SERVER=.\SQLEXPRESS;"
-    "DATABASE=HotelBooking_DW;"
-    "Trusted_Connection=yes;"
-)
+load_dotenv(REPO_ROOT / ".env")
+
+MIN_SUPPORT = 0.05
+MIN_LIFT = 1.15
+POST_BOOKING_FEATURES = [
+    "booking_changes",
+    "required_car_parking_spaces",
+    "is_room_changed",
+]
+
+
+def _resolve_server_and_db() -> tuple[str, str, str | None]:
+    """Resolve SQL Server host/database from environment variables or .env SQLAlchemy URL."""
+    server = os.getenv("SQL_SERVER_HOST", "").strip()
+    database = os.getenv("SQL_SERVER_DATABASE", "").strip()
+    preferred_driver = os.getenv("SQL_ODBC_DRIVER", "").strip() or None
+
+    sa_url = os.getenv("HOTELBOOKING_SQLALCHEMY_URL", "").strip()
+    if sa_url and (not server or not database):
+        parsed = urlparse(sa_url)
+        if not server and parsed.hostname:
+            host = unquote(parsed.hostname)
+            if parsed.port:
+                host = f"{host},{parsed.port}"
+            server = host
+        if not database and parsed.path:
+            database = unquote(parsed.path.lstrip("/"))
+        qs = parse_qs(parsed.query)
+        if not preferred_driver and qs.get("driver"):
+            preferred_driver = unquote(qs["driver"][0]).replace("+", " ")
+
+    return server or r".\SQLEXPRESS", database or "HotelBooking_DW", preferred_driver
 
 
 def get_connection() -> pyodbc.Connection:
-    # Auto-detect available SQL Server ODBC driver (18, 17, or SQL Server)
+    explicit_conn = os.getenv("HOTELBOOKING_ODBC_CONN_STR", "").strip()
+    if explicit_conn:
+        return pyodbc.connect(explicit_conn, timeout=15)
+
+    server, database, env_driver = _resolve_server_and_db()
     drivers = [d for d in pyodbc.drivers() if "SQL Server" in d]
-    for preferred in ("ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server", "SQL Server"):
+    candidates = [
+        d for d in (env_driver, "ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server", "SQL Server")
+        if d
+    ]
+    for preferred in dict.fromkeys(candidates):
         if preferred in drivers:
-            extra = "Encrypt=no;" if "18" in preferred else ""
+            extra = "Encrypt=no;TrustServerCertificate=yes;" if "18" in preferred else ""
             conn_str = (
                 f"DRIVER={{{preferred}}};"
-                r"SERVER=localhost\SQLEXPRESS;"
-                "DATABASE=HotelBooking_DW;"
+                f"SERVER={server};"
+                f"DATABASE={database};"
                 f"Trusted_Connection=yes;{extra}"
             )
             return pyodbc.connect(conn_str, timeout=15)
@@ -116,6 +158,7 @@ def load_dw_dataset(conn: pyodbc.Connection) -> pd.DataFrame:
     JOIN dw.Dim_Room_Type rt_res ON f.reserved_room_type_key = rt_res.room_type_key
     JOIN dw.Dim_Booking_Profile bp ON f.booking_profile_key = bp.booking_profile_key
     JOIN dw.Dim_Reservation_Status rs ON f.reservation_status_key = rs.reservation_status_key
+    ORDER BY f.booking_source_id, f.booking_sk
     """
     df = pd.read_sql(query, conn)
     print(f"[1/5] Loaded {len(df):,} records from SQL Server HotelBooking_DW (dw.*)")
@@ -125,10 +168,10 @@ def load_dw_dataset(conn: pyodbc.Connection) -> pd.DataFrame:
 # ==============================================================================
 # TASK 1: CLASSIFICATION — CANCELLATION PREDICTION (is_canceled)
 # ==============================================================================
-def run_classification(df: pd.DataFrame):
-    print("[2/5] Running Task 1: Classification (Cancellation Prediction)...")
-    # Avoid target leakage: exclude reservation_status, actual_revenue, lost_revenue
-    num_features = [
+def _build_classification_features(feature_set: str) -> tuple[list[str], list[str]]:
+    # Always exclude explicit target-leakage columns:
+    # reservation_status, reservation_status_date, actual_revenue, lost_revenue, estimated_revenue
+    booking_time_num = [
         "lead_time",
         "stays_in_weekend_nights",
         "stays_in_week_nights",
@@ -137,14 +180,12 @@ def run_classification(df: pd.DataFrame):
         "children",
         "babies",
         "adr",
-        "booking_changes",
         "days_in_waiting_list",
-        "required_car_parking_spaces",
         "total_of_special_requests",
         "previous_cancellations",
         "previous_bookings_not_canceled",
         "is_repeated_guest",
-        "is_room_changed",
+        "is_portugal",
     ]
     cat_features = [
         "hotel_name",
@@ -156,12 +197,17 @@ def run_classification(df: pd.DataFrame):
         "meal_code",
         "reserved_room_type",
     ]
+    if feature_set == "operational":
+        return booking_time_num + POST_BOOKING_FEATURES, cat_features
+    return booking_time_num, cat_features
 
-    # Top-10 country flag + is_portugal feature (domain-meaningful, compact)
+
+def run_classification(df: pd.DataFrame, feature_set: str = "booking-time"):
+    print(f"[2/5] Running Task 1: Classification (Cancellation Prediction · mode={feature_set})...")
     df_clf = df.copy()
     df_clf["is_portugal"] = (df_clf["country_iso3"] == "PRT").astype(int)
-    num_features = num_features + ["is_portugal"]
 
+    num_features, cat_features = _build_classification_features(feature_set)
     X = df_clf[num_features + cat_features]
     y = df_clf["is_canceled"]
 
@@ -302,7 +348,41 @@ def run_classification(df: pd.DataFrame):
         labels=["Low Risk", "Medium Risk", "High Risk"],
     ).astype(str)
 
-    return metrics_df, fi_df, pred_df, best_model_name
+    # Temporal-leakage sensitivity benchmark on the exact same train/test split:
+    # Compare strictly Booking-Time features vs Operational (+3 post-booking columns)
+    ablation_rows = []
+    for scenario_key, scenario_label in (
+        ("booking-time", "Booking-Time (Leakage-Free)"),
+        ("operational", "Pre-Arrival Operational (+parking, room_changed, booking_changes)"),
+    ):
+        sc_num, sc_cat = _build_classification_features(scenario_key)
+        sc_prep = ColumnTransformer(
+            transformers=[
+                ("num", StandardScaler(), sc_num),
+                ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), sc_cat),
+            ]
+        )
+        sc_pipe = Pipeline([
+            ("prep", sc_prep),
+            ("clf", RandomForestClassifier(
+                n_estimators=150, max_depth=16, min_samples_leaf=5, n_jobs=-1, random_state=42
+            )),
+        ])
+        sc_pipe.fit(df_clf.loc[idx_train, sc_num + sc_cat], y_train)
+        sc_pred = sc_pipe.predict(df_clf.loc[idx_test, sc_num + sc_cat])
+        sc_prob = sc_pipe.predict_proba(df_clf.loc[idx_test, sc_num + sc_cat])[:, 1]
+        ablation_rows.append({
+            "scenario": scenario_label,
+            "feature_count": len(sc_num) + len(sc_cat),
+            "accuracy": round(accuracy_score(y_test, sc_pred), 4),
+            "f1_score": round(f1_score(y_test, sc_pred), 4),
+            "roc_auc": round(roc_auc_score(y_test, sc_prob), 4),
+        })
+    ablation_df = pd.DataFrame(ablation_rows)
+    print("      --- Leakage Sensitivity Benchmark (Random Forest, identical split) ---")
+    print(ablation_df.to_string(index=False))
+
+    return metrics_df, fi_df, pred_df, best_model_name, ablation_df
 
 
 # ==============================================================================
@@ -423,15 +503,13 @@ def run_clustering(df: pd.DataFrame):
 
 
 # ==============================================================================
-# TASK 3: ASSOCIATION RULES — APRIORI (FACTORS DRIVING CANCELLATION)
+# TASK 3: ASSOCIATION RULES — FP-GROWTH (FACTORS DRIVING CANCELLATION)
 # ==============================================================================
-def run_association_rules(df: pd.DataFrame):
-    print("[4/5] Running Task 3: Association Rules (Apriori Pattern Mining)...")
-    b = pd.DataFrame(index=df.index)
-    b["Hotel=" + df["hotel_name"]] = True
+def run_association_rules(df: pd.DataFrame, feature_set: str = "booking-time"):
+    print(f"[4/5] Running Task 3: Association Rules (FP-Growth · min_support={MIN_SUPPORT:.0%}, mode={feature_set})...")
 
     # Build clean binary transaction matrix directly
-    items = pd.DataFrame({
+    item_cols = {
         "hotel": "Hotel:" + df["hotel_name"],
         "deposit": "Deposit:" + df["deposit_type"],
         "segment": "Segment:" + df["segment_group"],
@@ -442,13 +520,17 @@ def run_association_rules(df: pd.DataFrame):
             labels=["Lead:Short(<=14d)", "Lead:Medium(15-90d)", "Lead:Long(>90d)"],
         ).astype(str),
         "special_req": np.where(df["total_of_special_requests"] == 0, "SpecialReq:None", "SpecialReq:HasReq"),
-        "room_change": np.where(df["is_room_changed"] == 1, "Room:Changed", "Room:Same"),
         "status": np.where(df["is_canceled"] == 1, "Outcome:Canceled", "Outcome:Check-Out"),
-    })
+    }
+    if feature_set == "operational":
+        # Note: room reassignment often occurs at check-in, so it is excluded in strict booking-time mode
+        item_cols["room_change"] = np.where(df["is_room_changed"] == 1, "Room:Changed", "Room:Same")
+
+    items = pd.DataFrame(item_cols)
 
     ohe = pd.get_dummies(items, prefix="", prefix_sep="").astype(bool)
-    freq = fpgrowth(ohe, min_support=0.05, use_colnames=True, max_len=4)
-    rules = association_rules(freq, metric="lift", min_threshold=1.15)
+    freq = fpgrowth(ohe, min_support=MIN_SUPPORT, use_colnames=True, max_len=4)
+    rules = association_rules(freq, metric="lift", min_threshold=MIN_LIFT)
 
     # Filter rules whose consequent is strictly a single outcome (Outcome:Canceled or Outcome:Check-Out)
     rules["consequent_str"] = rules["consequents"].apply(lambda s: ", ".join(sorted(list(s))))
@@ -602,6 +684,8 @@ def write_summary_report(
     sil_scores: dict,
     rules_df: pd.DataFrame,
     best_model_name: str,
+    ablation_df: pd.DataFrame,
+    feature_set: str,
 ):
     def df_to_md(df: pd.DataFrame) -> str:
         cols = list(df.columns)
@@ -610,18 +694,31 @@ def write_summary_report(
             lines.append("| " + " | ".join(str(row[c]) for c in cols) + " |")
         return "\n".join(lines)
 
+    excluded_note = (
+        "loại bỏ hoàn toàn các cột rò rỉ đích (`reservation_status`, `actual_revenue`, `lost_revenue`) "
+        "và 3 cột hậu-đặt phòng (`booking_changes`, `required_car_parking_spaces`, `is_room_changed` — chế độ **`booking-time`**)"
+        if feature_set == "booking-time"
+        else "loại bỏ các cột rò rỉ đích (`reservation_status`, `actual_revenue`, `lost_revenue`), giữ 3 cột giám sát tiền nhận phòng (chế độ **`operational`**)"
+    )
+
     report = f"""# Báo cáo Kết quả Data Mining — Hotel Booking Demand (`mining/`)
 
-Dữ liệu đầu vào được trích xuất trực tiếp từ kho dữ liệu **SQL Server `HotelBooking_DW` (`dw.Fact_Hotel_Booking` JOIN `dw.Dim_*`, `119,389` giao dịch)** và kết quả khai phá được lưu ngược về schema **`[mining]`** trên SQL Server.
+Dữ liệu đầu vào được trích xuất trực tiếp từ kho dữ liệu **SQL Server `HotelBooking_DW` (`dw.Fact_Hotel_Booking` JOIN `dw.Dim_*`, `ORDER BY f.booking_source_id, f.booking_sk`, `119,389` giao dịch)** và kết quả khai phá được lưu ngược về schema **`[mining]`** trên SQL Server.
 
 ---
 
 ## 1. Classification — Dự đoán Hủy phòng (`is_canceled`)
 
-* **Tập dữ liệu:** 80% Train (`95,511` dòng) / 20% Test (`23,878` dòng), chia tầng (Stratified) theo `is_canceled`, loại bỏ hoàn toàn các cột rò rỉ dữ liệu (`reservation_status`, `actual_revenue`, `lost_revenue`).
+* **Tập dữ liệu:** 80% Train (`95,511` dòng) / 20% Test (`23,878` dòng), chia tầng (Stratified, `random_state=42`) theo `is_canceled`, {excluded_note}.
 * **Mô hình tốt nhất:** **`{best_model_name}`**
 
 {df_to_md(metrics_df)}
+
+### Kiểm định độ nhạy Rò rỉ Thời điểm (`Booking-Time` vs `Pre-Arrival Operational`)
+
+Do `required_car_parking_spaces` (`0/7,416` đơn hủy), `is_room_changed` (thường gán khi check-in) và `booking_changes` có thể phát sinh sau thời điểm đặt phòng, bảng dưới đối chiếu trực tiếp Random Forest trên cùng tập Train/Test:
+
+{df_to_md(ablation_df)}
 
 ### Top 10 yếu tố quyết định khả năng hủy phòng (Feature Importance)
 
@@ -645,7 +742,7 @@ Dữ liệu đầu vào được trích xuất trực tiếp từ kho dữ liệ
 
 ## 3. Association Rules — Khai phá Luật kết hợp (`FP-Growth`)
 
-Tìm các tổ hợp thuộc tính có mối liên hệ mạnh (`Lift > 1.15`, `Min Support >= 4%`) dẫn đến kết cục `Outcome:Canceled` hoặc `Outcome:Check-Out`:
+Tìm các tổ hợp thuộc tính có mối liên hệ mạnh (`Lift > {MIN_LIFT:.2f}`, `Min Support >= {int(MIN_SUPPORT * 100)}%`) dẫn đến kết cục `Outcome:Canceled` hoặc `Outcome:Check-Out`:
 
 {df_to_md(rules_df)}
 
@@ -656,22 +753,40 @@ Tìm các tổ hợp thuộc tính có mối liên hệ mạnh (`Lift > 1.15`, `
 
 ## Cách chạy lại toàn bộ pipeline
 ```bash
+# Mặc định: chuẩn Booking-Time (không rò rỉ thời điểm hậu-đặt phòng)
 python mining/run_data_mining.py
+
+# Tùy chọn: chế độ giám sát tiền nhận phòng (gồm booking_changes, required_car_parking_spaces, is_room_changed)
+python mining/run_data_mining.py --feature-set operational
 ```
 """
     (ROOT / "README.md").write_text(report, encoding="utf-8", newline="\n")
     print("[OK] Wrote report ->", ROOT / "README.md")
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Hotel Booking Demand CRISP-DM Data Mining Pipeline")
+    parser.add_argument(
+        "--feature-set",
+        choices=("booking-time", "operational"),
+        default="booking-time",
+        help="Feature scope: 'booking-time' (default, leakage-free at booking creation) or 'operational' (includes pre-arrival updates).",
+    )
+    return parser.parse_args()
+
+
 if __name__ == "__main__":
+    args = parse_args()
     conn = get_connection()
     try:
         df = load_dw_dataset(conn)
-        metrics_df, fi_df, pred_df, best_model_name = run_classification(df)
+        metrics_df, fi_df, pred_df, best_model_name, ablation_df = run_classification(df, feature_set=args.feature_set)
         clusters_df, sil_scores = run_clustering(df)
-        rules_df = run_association_rules(df)
+        rules_df = run_association_rules(df, feature_set=args.feature_set)
         save_to_sql_server(conn, metrics_df, fi_df, pred_df, clusters_df, rules_df)
-        write_summary_report(metrics_df, fi_df, clusters_df, sil_scores, rules_df, best_model_name)
+        write_summary_report(
+            metrics_df, fi_df, clusters_df, sil_scores, rules_df, best_model_name, ablation_df, args.feature_set
+        )
     finally:
         conn.close()
     print("\n=== DATA MINING PIPELINE COMPLETED SUCCESSFULLY ===")

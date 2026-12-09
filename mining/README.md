@@ -6,7 +6,8 @@ Dữ liệu đầu vào được trích xuất trực tiếp từ kho dữ liệ
 
 ## 1. Classification — Dự đoán Hủy phòng (`is_canceled`)
 
-* **Tập dữ liệu:** 80% Train (`95,511` dòng) / 20% Test (`23,878` dòng), chia tầng (Stratified) theo `is_canceled`, loại bỏ hoàn toàn các cột rò rỉ dữ liệu (`reservation_status`, `actual_revenue`, `lost_revenue`).
+* **Tập dữ liệu:** 80% Train (`95,511` dòng) / 20% Test (`23,878` dòng), chia tầng (Stratified) theo `is_canceled`, loại bỏ các cột rò rỉ đích (`reservation_status`, `actual_revenue`, `lost_revenue`).
+* **Ghi chú kiểm toán rò rỉ thời điểm:** Bảng kết quả bên dưới ghi nhận từ đợt chạy `operational` trước khi tách 3 biến hậu-đặt phòng (`booking_changes`, `required_car_parking_spaces`, `is_room_changed`). Mã nguồn `mining/run_data_mining.py` đã bổ sung `ORDER BY f.booking_source_id, f.booking_sk` và mặc định chế độ **`--feature-set booking-time`** (loại 3 biến hậu-đặt phòng) kèm bảng kiểm định độ nhạy *Booking-Time vs Operational* — hãy chạy lại `python mining/run_data_mining.py` trên máy Windows có SQL Server để làm mới đồng bộ `[mining].*`, `mining/outputs/*.png` và tệp báo cáo này.
 * **Mô hình tốt nhất:** **`Random Forest (150 trees)`**
 
 | model_name | accuracy | precision | recall | f1_score | roc_auc | train_rows | test_rows |
@@ -53,7 +54,7 @@ Dữ liệu đầu vào được trích xuất trực tiếp từ kho dữ liệ
 
 ## 3. Association Rules — Khai phá Luật kết hợp (`FP-Growth`)
 
-Tìm các tổ hợp thuộc tính có mối liên hệ mạnh (`Lift > 1.15`, `Min Support >= 4%`) dẫn đến kết cục `Outcome:Canceled` hoặc `Outcome:Check-Out`:
+Tìm các tổ hợp thuộc tính có mối liên hệ mạnh (`Lift > 1.15`, `Min Support >= 5%`) dẫn đến kết cục `Outcome:Canceled` hoặc `Outcome:Check-Out`:
 
 | antecedent_str | consequent_str | support | confidence | lift |
 | --- | --- | --- | --- | --- |
@@ -85,5 +86,9 @@ Tìm các tổ hợp thuộc tính có mối liên hệ mạnh (`Lift > 1.15`, `
 
 ## Cách chạy lại toàn bộ pipeline
 ```bash
+# Mặc định: chuẩn Booking-Time (không rò rỉ thời điểm hậu-đặt phòng) + bảng đối chiếu độ nhạy
 python mining/run_data_mining.py
+
+# Tùy chọn: chế độ giám sát tiền nhận phòng (giữ booking_changes, required_car_parking_spaces, is_room_changed)
+python mining/run_data_mining.py --feature-set operational
 ```
