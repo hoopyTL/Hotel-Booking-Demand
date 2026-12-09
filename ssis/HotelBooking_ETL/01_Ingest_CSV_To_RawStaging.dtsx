@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" DTS:refId="Package" DTS:CreationDate="11/17/2026 10:52:59 AM" DTS:CreationName="Microsoft.Package" DTS:CreatorComputerName="DESKTOP-29LD447" DTS:CreatorName="DESKTOP-29LD447\ADMIN" DTS:DTSID="{8B40AF91-2355-4673-BD37-E727F248A543}" DTS:ExecutableType="Microsoft.Package" DTS:LastModifiedProductVersion="17.0.1016.0" DTS:LocaleID="1033" DTS:ObjectName="01_Ingest_CSV_To_RawStaging" DTS:PackageType="5" DTS:VersionGUID="{F1CA1BA6-F732-49D0-A8B3-FEA3C29EAD19}" DTS:DelayValidation="True" DTS:MaxErrorCount="1">
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" DTS:refId="Package" DTS:CreationDate="11/17/2026 10:52:59 AM" DTS:CreationName="Microsoft.Package" DTS:CreatorComputerName="DESKTOP-29LD447" DTS:CreatorName="DESKTOP-29LD447\ADMIN" DTS:DTSID="{8B40AF91-2355-4673-BD37-E727F248A543}" DTS:ExecutableType="Microsoft.Package" DTS:LastModifiedProductVersion="17.0.1016.0" DTS:LocaleID="1033" DTS:ObjectName="01_Ingest_CSV_To_RawStaging" DTS:PackageType="5" DTS:VersionGUID="{F1CA1BA6-F732-49D0-A8B3-FEA3C29EAD19}" DTS:DelayValidation="True" DTS:MaxErrorCount="1" DTS:ProtectionLevel="0">
   <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:PackageParameters>
     <DTS:PackageParameter DTS:CreationName="" DTS:DataType="8" DTS:DTSID="{3AF2C7B8-01D9-45FF-AA56-C931614EF88C}" DTS:ObjectName="SourceFile">
-      <DTS:Property DTS:Name="ParameterValue" DTS:DataType="8">..\..\data\raw\hotel_bookings.csv</DTS:Property>
+      <DTS:Property DTS:Name="ParameterValue" DTS:DataType="8">C:\Users\ADMIN\Desktop\Hotel-Booking-Demand\data\raw\hotel_bookings.csv</DTS:Property>
     </DTS:PackageParameter>
     <DTS:PackageParameter DTS:CreationName="" DTS:DataType="8" DTS:DTSID="{43BCFA20-A65B-401A-921B-7514CC57E93A}" DTS:ObjectName="LoadType">
       <DTS:Property DTS:Name="ParameterValue" DTS:DataType="8">FULL</DTS:Property>
@@ -30,7 +30,7 @@
     <DTS:ConnectionManager DTS:refId="Package.ConnectionManagers[CSV File Connection]" DTS:CreationName="FLATFILE" DTS:DTSID="{921F0FE8-AF68-4D28-A8CB-2649B7658C11}" DTS:ObjectName="CSV File Connection">
       <DTS:PropertyExpression DTS:Name="ConnectionString">@[$Package::SourceFile]</DTS:PropertyExpression>
       <DTS:ObjectData>
-        <DTS:ConnectionManager DTS:Format="Delimited" DTS:LocaleID="1033" DTS:HeaderRowDelimiter="_x000A_" DTS:ColumnNamesInFirstDataRow="True" DTS:RowDelimiter="" DTS:TextQualifier="_x0022_" DTS:CodePage="1252" DTS:ConnectionString="..\..\data\raw\hotel_bookings.csv">
+        <DTS:ConnectionManager DTS:Format="Delimited" DTS:LocaleID="1033" DTS:HeaderRowDelimiter="_x000A_" DTS:ColumnNamesInFirstDataRow="True" DTS:RowDelimiter="" DTS:TextQualifier="_x0022_" DTS:CodePage="1252" DTS:ConnectionString="C:\Users\ADMIN\Desktop\Hotel-Booking-Demand\data\raw\hotel_bookings.csv">
           <DTS:FlatFileColumns>
             <DTS:FlatFileColumn DTS:ColumnType="Delimited" DTS:ColumnDelimiter="_x002C_" DTS:MaximumWidth="100" DTS:DataType="129" DTS:TextQualified="True" DTS:ObjectName="hotel" DTS:DTSID="{49946D75-4A84-4D4A-B67D-E039C18B1AEF}" DTS:CreationName=""/>
             <DTS:FlatFileColumn DTS:ColumnType="Delimited" DTS:ColumnDelimiter="_x002C_" DTS:MaximumWidth="50" DTS:DataType="129" DTS:TextQualified="True" DTS:ObjectName="is_canceled" DTS:DTSID="{E8E7EAF1-468D-44B1-9DD9-6F90BBD264E0}" DTS:CreationName=""/>

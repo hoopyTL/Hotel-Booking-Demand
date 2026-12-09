@@ -13,7 +13,7 @@ table Mining_Model_Metrics
 		dataType: double
 		formatString: 0.00%
 		lineageTag: 023b11cf-4b46-5465-a021-d8b8fc0f3d6b
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: accuracy
 
 		annotation SummarizationSetBy = Automatic
@@ -22,7 +22,7 @@ table Mining_Model_Metrics
 		dataType: double
 		formatString: 0.00%
 		lineageTag: 9a6835c0-8631-5d14-88e1-90a17928ab25
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: precision
 
 		annotation SummarizationSetBy = Automatic
@@ -31,7 +31,7 @@ table Mining_Model_Metrics
 		dataType: double
 		formatString: 0.00%
 		lineageTag: b919164a-3634-5a04-aadf-34d2eb533125
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: recall
 
 		annotation SummarizationSetBy = Automatic
@@ -40,7 +40,7 @@ table Mining_Model_Metrics
 		dataType: double
 		formatString: 0.00%
 		lineageTag: d0e2e2f0-c4d0-52d0-af51-f08a703c1799
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: f1_score
 
 		annotation SummarizationSetBy = Automatic
@@ -49,7 +49,7 @@ table Mining_Model_Metrics
 		dataType: double
 		formatString: 0.0000
 		lineageTag: ce917481-3f32-5a8d-8e4c-71f115ea4fc1
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: roc_auc
 
 		annotation SummarizationSetBy = Automatic
@@ -58,7 +58,7 @@ table Mining_Model_Metrics
 		dataType: int64
 		formatString: #,0
 		lineageTag: 6c37e58c-1d5e-5d2f-815d-4b9075afca93
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: train_rows
 
 		annotation SummarizationSetBy = Automatic
@@ -67,7 +67,7 @@ table Mining_Model_Metrics
 		dataType: int64
 		formatString: #,0
 		lineageTag: b94dd698-efbd-50f4-a50a-d35b71853074
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: test_rows
 
 		annotation SummarizationSetBy = Automatic
@@ -80,6 +80,11 @@ table Mining_Model_Metrics
 		summarizeBy: none
 		sourceColumn: evaluated_at
 
+		variation Variation
+			isDefault
+			relationship: 753497ab-7c96-4fd4-8788-ffbb61eb9359
+			defaultHierarchy: LocalDateTable_7577260e-6e03-4326-9870-c5ec18a7e867.'Date Hierarchy'
+
 		annotation SummarizationSetBy = Automatic
 
 	partition Mining_Model_Metrics = m
@@ -90,3 +95,4 @@ table Mining_Model_Metrics
 				    TargetTable = Source{[Schema="mining",Item="model_evaluation_metrics"]}[Data]
 				in
 				    TargetTable
+

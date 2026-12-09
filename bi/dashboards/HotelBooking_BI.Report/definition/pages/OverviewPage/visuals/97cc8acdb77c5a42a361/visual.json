@@ -1,17 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "97cc8acdb77c5a42a361",
   "position": {
     "x": 636,
-    "y": 56,
+    "y": 58,
     "z": 102,
-    "height": 48,
+    "height": 60,
     "width": 306,
     "tabOrder": 102
   },
   "visual": {
     "visualType": "slicer",
-    "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
         "Values": {
@@ -28,7 +27,8 @@
                 }
               },
               "queryRef": "Dim_Hotel.hotel_name",
-              "nativeQueryRef": "hotel_name"
+              "nativeQueryRef": "hotel_name",
+              "active": true
             }
           ]
         }
@@ -202,6 +202,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

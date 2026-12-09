@@ -1,17 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ff758ddf5d385a5394b8",
   "position": {
     "x": 608,
-    "y": 504,
+    "y": 566,
     "z": 401,
-    "height": 204,
+    "height": 224,
     "width": 656,
     "tabOrder": 401
   },
   "visual": {
     "visualType": "pivotTable",
-    "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
         "Rows": {
@@ -29,6 +28,7 @@
               },
               "queryRef": "Dim_Hotel.hotel_name",
               "nativeQueryRef": "hotel_name",
+              "active": true,
               "displayName": "Khách sạn"
             },
             {
@@ -44,6 +44,7 @@
               },
               "queryRef": "Dim_Date.year",
               "nativeQueryRef": "year",
+              "active": false,
               "displayName": "Năm"
             }
           ]
@@ -289,6 +290,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

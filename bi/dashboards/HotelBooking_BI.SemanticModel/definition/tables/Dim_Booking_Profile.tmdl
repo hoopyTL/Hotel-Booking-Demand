@@ -73,3 +73,4 @@ table Dim_Booking_Profile
 				    TargetTable = Source{[Schema="dw",Item="Dim_Booking_Profile"]}[Data]
 				in
 				    TargetTable
+

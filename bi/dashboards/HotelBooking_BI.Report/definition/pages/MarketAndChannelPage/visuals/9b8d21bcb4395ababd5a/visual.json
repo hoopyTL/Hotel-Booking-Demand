@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "9b8d21bcb4395ababd5a",
   "position": {
     "x": 662,
@@ -11,7 +11,6 @@
   },
   "visual": {
     "visualType": "pivotTable",
-    "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
         "Rows": {
@@ -29,6 +28,7 @@
               },
               "queryRef": "Dim_Country.region",
               "nativeQueryRef": "region",
+              "active": true,
               "displayName": "Khu vực"
             },
             {
@@ -44,6 +44,7 @@
               },
               "queryRef": "Dim_Country.country_name",
               "nativeQueryRef": "country_name",
+              "active": false,
               "displayName": "Quốc gia"
             }
           ]
@@ -289,6 +290,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

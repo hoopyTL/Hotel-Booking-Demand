@@ -1,17 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "ffd23bd39ed35d67b0b8",
   "position": {
     "x": 824,
-    "y": 294,
+    "y": 330,
     "z": 301,
-    "height": 202,
+    "height": 228,
     "width": 440,
     "tabOrder": 301
   },
   "visual": {
     "visualType": "lineClusteredColumnComboChart",
-    "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
         "Category": {
@@ -29,6 +28,7 @@
               },
               "queryRef": "Dim_Date.Mùa (VN)",
               "nativeQueryRef": "Mùa (VN)",
+              "active": true,
               "displayName": "Mùa du lịch"
             }
           ]
@@ -270,6 +270,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

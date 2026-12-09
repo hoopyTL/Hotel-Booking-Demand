@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "9001721c6fdc5ac6a189",
   "position": {
     "x": 16,
@@ -11,7 +11,6 @@
   },
   "visual": {
     "visualType": "lineClusteredColumnComboChart",
-    "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
         "Category": {
@@ -29,6 +28,7 @@
               },
               "queryRef": "Dim_Market_Segment.market_segment_name",
               "nativeQueryRef": "market_segment_name",
+              "active": true,
               "displayName": "Phân khúc thị trường"
             },
             {
@@ -44,6 +44,7 @@
               },
               "queryRef": "Dim_Market_Segment.segment_group",
               "nativeQueryRef": "segment_group",
+              "active": false,
               "displayName": "Nhóm phân khúc"
             }
           ]
@@ -117,8 +118,7 @@
             },
             "direction": "Descending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {
@@ -303,6 +303,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" DTS:refId="Package" DTS:CreationDate="11/17/2026 10:52:29 AM" DTS:CreationName="Microsoft.Package" DTS:CreatorComputerName="DESKTOP-29LD447" DTS:CreatorName="DESKTOP-29LD447\ADMIN" DTS:DTSID="{26561123-F988-4C8F-8825-98B1CC110C67}" DTS:ExecutableType="Microsoft.Package" DTS:LastModifiedProductVersion="17.0.1016.0" DTS:LocaleID="1033" DTS:ObjectName="00_Master_Orchestrator" DTS:PackageType="5" DTS:VersionGUID="{03167BDA-D81F-4AAD-9E42-99E9D37AA2EB}" DTS:DelayValidation="True">
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" DTS:refId="Package" DTS:CreationDate="11/17/2026 10:52:29 AM" DTS:CreationName="Microsoft.Package" DTS:CreatorComputerName="DESKTOP-29LD447" DTS:CreatorName="DESKTOP-29LD447\ADMIN" DTS:DTSID="{26561123-F988-4C8F-8825-98B1CC110C67}" DTS:ExecutableType="Microsoft.Package" DTS:LastModifiedProductVersion="17.0.1016.0" DTS:LocaleID="1033" DTS:ObjectName="00_Master_Orchestrator" DTS:PackageType="5" DTS:VersionGUID="{03167BDA-D81F-4AAD-9E42-99E9D37AA2EB}" DTS:DelayValidation="True" DTS:ProtectionLevel="0">
   <DTS:Property DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:PackageParameters>
     <DTS:PackageParameter DTS:CreationName="" DTS:DataType="8" DTS:DTSID="{E99C9C87-17A0-4BD9-A4F0-ABDEF73FAD37}" DTS:ObjectName="SourceFile">
-      <DTS:Property DTS:Name="ParameterValue" DTS:DataType="8">..\..\data\raw\hotel_bookings.csv</DTS:Property>
+      <DTS:Property DTS:Name="ParameterValue" DTS:DataType="8">C:\Users\ADMIN\Desktop\Hotel-Booking-Demand\data\raw\hotel_bookings.csv</DTS:Property>
     </DTS:PackageParameter>
     <DTS:PackageParameter DTS:CreationName="" DTS:DataType="8" DTS:DTSID="{3755077C-7D62-4D6F-B9FE-8D95F465D32A}" DTS:ObjectName="LoadType">
       <DTS:Property DTS:Name="ParameterValue" DTS:DataType="8">FULL</DTS:Property>

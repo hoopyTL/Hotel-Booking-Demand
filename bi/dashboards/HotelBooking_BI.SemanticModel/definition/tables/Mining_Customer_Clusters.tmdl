@@ -116,3 +116,4 @@ table Mining_Customer_Clusters
 				    TargetTable = Source{[Schema="mining",Item="customer_clusters_summary"]}[Data]
 				in
 				    TargetTable
+

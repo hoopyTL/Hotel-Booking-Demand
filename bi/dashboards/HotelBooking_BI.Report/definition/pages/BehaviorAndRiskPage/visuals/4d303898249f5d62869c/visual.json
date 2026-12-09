@@ -1,5 +1,5 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "4d303898249f5d62869c",
   "position": {
     "x": 792,
@@ -11,7 +11,6 @@
   },
   "visual": {
     "visualType": "donutChart",
-    "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
         "Category": {
@@ -29,6 +28,7 @@
               },
               "queryRef": "Mining_Cancellation_Predictions.Mức nguy cơ (VN)",
               "nativeQueryRef": "Mức nguy cơ (VN)",
+              "active": true,
               "displayName": "Phân tầng nguy cơ"
             }
           ]
@@ -236,6 +236,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

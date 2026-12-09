@@ -28,8 +28,8 @@ table Dim_Hotel
 
 	column city
 		dataType: string
-		dataCategory: City
 		lineageTag: 98334075-5767-516e-86a9-d04e5943a775
+		dataCategory: City
 		summarizeBy: none
 		sourceColumn: city
 
@@ -37,8 +37,8 @@ table Dim_Hotel
 
 	column country
 		dataType: string
-		dataCategory: Country
 		lineageTag: d49ed406-cd1e-585b-aa81-f087b108fb52
+		dataCategory: Country
 		summarizeBy: none
 		sourceColumn: country
 
@@ -67,3 +67,4 @@ table Dim_Hotel
 				    TargetTable = Source{[Schema="dw",Item="Dim_Hotel"]}[Data]
 				in
 				    TargetTable
+

@@ -17,7 +17,11 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 import warnings
 
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    def load_dotenv(*_args, **_kwargs):  # type: ignore[misc]
+        return False
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -62,14 +66,16 @@ POST_BOOKING_FEATURES = [
 ]
 
 
-def _resolve_server_and_db() -> tuple[str, str, str | None]:
-    """Resolve SQL Server host/database from environment variables or .env SQLAlchemy URL."""
+def _resolve_server_and_db() -> tuple[str, str, str | None, str | None, str | None]:
+    """Resolve SQL Server connection parts from environment variables or .env SQLAlchemy URL."""
     server = os.getenv("SQL_SERVER_HOST", "").strip()
     database = os.getenv("SQL_SERVER_DATABASE", "").strip()
     preferred_driver = os.getenv("SQL_ODBC_DRIVER", "").strip() or None
+    username = os.getenv("SQL_SERVER_USER", "").strip() or None
+    password = os.getenv("SQL_SERVER_PASSWORD", "").strip() or None
 
     sa_url = os.getenv("HOTELBOOKING_SQLALCHEMY_URL", "").strip()
-    if sa_url and (not server or not database):
+    if sa_url:
         parsed = urlparse(sa_url)
         if not server and parsed.hostname:
             host = unquote(parsed.hostname)
@@ -78,11 +84,15 @@ def _resolve_server_and_db() -> tuple[str, str, str | None]:
             server = host
         if not database and parsed.path:
             database = unquote(parsed.path.lstrip("/"))
+        if not username and parsed.username:
+            username = unquote(parsed.username)
+        if not password and parsed.password:
+            password = unquote(parsed.password)
         qs = parse_qs(parsed.query)
         if not preferred_driver and qs.get("driver"):
             preferred_driver = unquote(qs["driver"][0]).replace("+", " ")
 
-    return server or r".\SQLEXPRESS", database or "HotelBooking_DW", preferred_driver
+    return server or r".\SQLEXPRESS", database or "HotelBooking_DW", preferred_driver, username, password
 
 
 def get_connection() -> pyodbc.Connection:
@@ -90,7 +100,7 @@ def get_connection() -> pyodbc.Connection:
     if explicit_conn:
         return pyodbc.connect(explicit_conn, timeout=15)
 
-    server, database, env_driver = _resolve_server_and_db()
+    server, database, env_driver, username, password = _resolve_server_and_db()
     drivers = [d for d in pyodbc.drivers() if "SQL Server" in d]
     candidates = [
         d for d in (env_driver, "ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server", "SQL Server")
@@ -99,11 +109,12 @@ def get_connection() -> pyodbc.Connection:
     for preferred in dict.fromkeys(candidates):
         if preferred in drivers:
             extra = "Encrypt=no;TrustServerCertificate=yes;" if "18" in preferred else ""
+            auth = f"UID={username};PWD={password};" if (username and password) else "Trusted_Connection=yes;"
             conn_str = (
                 f"DRIVER={{{preferred}}};"
                 f"SERVER={server};"
                 f"DATABASE={database};"
-                f"Trusted_Connection=yes;{extra}"
+                f"{auth}{extra}"
             )
             return pyodbc.connect(conn_str, timeout=15)
     raise RuntimeError(f"No SQL Server ODBC driver found. Installed drivers: {drivers}")

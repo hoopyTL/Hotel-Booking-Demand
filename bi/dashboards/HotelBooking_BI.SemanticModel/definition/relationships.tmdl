@@ -68,3 +68,14 @@ relationship 1b3295cb-8340-5857-ba33-84cc16a803d7
 relationship b27a738e-ef36-52b7-aec3-1a673b81dc4f
 	fromColumn: Fact_Daily_Stay_Snapshot.booking_profile_key
 	toColumn: Dim_Booking_Profile.booking_profile_key
+
+relationship 753497ab-7c96-4fd4-8788-ffbb61eb9359
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Mining_Model_Metrics.evaluated_at
+	toColumn: LocalDateTable_7577260e-6e03-4326-9870-c5ec18a7e867.Date
+
+relationship b63aa691-51a3-4f57-913c-9b15223ceec2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: AI_Executive_Summary.generated_at
+	toColumn: LocalDateTable_f2fc0fd3-720b-4fea-ba84-3742da01ff2c.Date
+

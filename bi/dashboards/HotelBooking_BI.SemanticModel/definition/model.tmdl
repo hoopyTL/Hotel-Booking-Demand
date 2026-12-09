@@ -8,6 +8,10 @@ model Model
 
 annotation PBI_QueryOrder = ["SqlServerName", "DatabaseName", "_Measures", "Dim_Date", "Dim_Hotel", "Dim_Country", "Dim_Market_Segment", "Dim_Distribution_Channel", "Dim_Room_Type", "Dim_Booking_Profile", "Dim_Reservation_Status", "Dim_Agent_Company", "Fact_Hotel_Booking", "Fact_Daily_Stay_Snapshot", "Mining_Customer_Clusters", "Mining_Cancellation_Predictions", "Mining_Feature_Importance", "Mining_Association_Rules", "Mining_Model_Metrics", "AI_Executive_Summary"]
 
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
 ref table _Measures
 ref table Dim_Date
 ref table Dim_Hotel
@@ -26,5 +30,9 @@ ref table Mining_Feature_Importance
 ref table Mining_Association_Rules
 ref table Mining_Model_Metrics
 ref table AI_Executive_Summary
+ref table DateTableTemplate_76cbc55e-9b6d-414e-aa87-11e4a02471b0
+ref table LocalDateTable_7577260e-6e03-4326-9870-c5ec18a7e867
+ref table LocalDateTable_f2fc0fd3-720b-4fea-ba84-3742da01ff2c
 
 ref cultureInfo en-US
+

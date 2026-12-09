@@ -89,3 +89,4 @@ table Mining_Cancellation_Predictions
 				    TargetTable = Source{[Schema="mining",Item="booking_cancellation_predictions"]}[Data]
 				in
 				    TargetTable
+

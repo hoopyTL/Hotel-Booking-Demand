@@ -35,3 +35,4 @@ table Mining_Feature_Importance
 				    TargetTable = Source{[Schema="mining",Item="feature_importance"]}[Data]
 				in
 				    TargetTable
+

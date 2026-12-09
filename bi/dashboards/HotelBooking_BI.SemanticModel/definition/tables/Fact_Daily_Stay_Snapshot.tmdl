@@ -117,3 +117,4 @@ table Fact_Daily_Stay_Snapshot
 				    TargetTable = Source{[Schema="dw",Item="Fact_Daily_Stay_Snapshot"]}[Data]
 				in
 				    TargetTable
+

@@ -45,3 +45,4 @@ table Dim_Market_Segment
 				    TargetTable = Source{[Schema="dw",Item="Dim_Market_Segment"]}[Data]
 				in
 				    TargetTable
+

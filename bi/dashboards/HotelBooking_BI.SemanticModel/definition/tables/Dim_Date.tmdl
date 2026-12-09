@@ -21,6 +21,8 @@ table Dim_Date
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column day_of_month
 		dataType: int64
 		formatString: 0
@@ -43,8 +45,8 @@ table Dim_Date
 		dataType: string
 		lineageTag: 4eb80daf-eb2e-56c6-8a01-84d53251ff5e
 		summarizeBy: none
-		sortByColumn: day_of_week
 		sourceColumn: day_name
+		sortByColumn: day_of_week
 
 		annotation SummarizationSetBy = Automatic
 
@@ -78,8 +80,8 @@ table Dim_Date
 		dataType: string
 		lineageTag: 38c11220-7506-5292-9288-5fa4d1a02899
 		summarizeBy: none
-		sortByColumn: month_number
 		sourceColumn: month_name
+		sortByColumn: month_number
 
 		annotation SummarizationSetBy = Automatic
 
@@ -105,8 +107,8 @@ table Dim_Date
 		dataType: string
 		lineageTag: 4b6c8acc-4c61-5e2d-af1f-9e454b34b90d
 		summarizeBy: none
-		sortByColumn: 'Season Sort'
 		sourceColumn: season
+		sortByColumn: 'Season Sort'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -118,7 +120,7 @@ table Dim_Date
 
 		annotation SummarizationSetBy = Automatic
 
-	column 'Year-Month' = FORMAT('Dim_Date'[full_date], "yyyy-MM")
+	column Year-Month = FORMAT('Dim_Date'[full_date], "yyyy-MM")
 		dataType: string
 		lineageTag: e66f7541-e2d1-5d8d-b1ba-641a4e567c7f
 		summarizeBy: none
@@ -192,3 +194,4 @@ table Dim_Date
 				    TargetTable = Source{[Schema="dw",Item="Dim_Date"]}[Data]
 				in
 				    TargetTable
+

@@ -26,3 +26,4 @@ table Dim_Distribution_Channel
 				    TargetTable = Source{[Schema="dw",Item="Dim_Distribution_Channel"]}[Data]
 				in
 				    TargetTable
+

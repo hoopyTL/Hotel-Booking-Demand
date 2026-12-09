@@ -1,17 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "126f8d4bf3b95c35b349",
   "position": {
     "x": 16,
-    "y": 294,
+    "y": 330,
     "z": 300,
-    "height": 202,
+    "height": 228,
     "width": 796,
     "tabOrder": 300
   },
   "visual": {
     "visualType": "lineClusteredColumnComboChart",
-    "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
         "Category": {
@@ -29,6 +28,7 @@
               },
               "queryRef": "Dim_Date.Year-Month",
               "nativeQueryRef": "Year-Month",
+              "active": true,
               "displayName": "Tháng–Năm"
             },
             {
@@ -44,6 +44,7 @@
               },
               "queryRef": "Dim_Date.Quarter Label",
               "nativeQueryRef": "Quarter Label",
+              "active": false,
               "displayName": "Quý"
             },
             {
@@ -59,6 +60,7 @@
               },
               "queryRef": "Dim_Date.year",
               "nativeQueryRef": "year",
+              "active": false,
               "displayName": "Năm"
             }
           ]
@@ -132,8 +134,7 @@
             },
             "direction": "Ascending"
           }
-        ],
-        "isDefaultSort": false
+        ]
       }
     },
     "objects": {
@@ -318,6 +319,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

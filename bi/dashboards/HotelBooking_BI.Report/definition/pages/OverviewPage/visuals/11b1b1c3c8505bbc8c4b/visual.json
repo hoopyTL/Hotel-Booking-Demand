@@ -1,17 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "11b1b1c3c8505bbc8c4b",
   "position": {
     "x": 326,
-    "y": 56,
+    "y": 58,
     "z": 101,
-    "height": 48,
+    "height": 60,
     "width": 298,
     "tabOrder": 101
   },
   "visual": {
     "visualType": "slicer",
-    "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
         "Values": {
@@ -28,7 +27,8 @@
                 }
               },
               "queryRef": "Dim_Date.Mùa (VN)",
-              "nativeQueryRef": "Mùa (VN)"
+              "nativeQueryRef": "Mùa (VN)",
+              "active": true
             }
           ]
         }
@@ -202,6 +202,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

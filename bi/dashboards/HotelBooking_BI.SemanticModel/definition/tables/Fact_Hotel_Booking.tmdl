@@ -369,3 +369,4 @@ table Fact_Hotel_Booking
 				    TargetTable = Source{[Schema="dw",Item="Fact_Hotel_Booking"]}[Data]
 				in
 				    TargetTable
+

@@ -1,17 +1,16 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.5.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "03ae19e4ef395a1aa27e",
   "position": {
     "x": 16,
-    "y": 504,
+    "y": 566,
     "z": 400,
-    "height": 204,
+    "height": 224,
     "width": 580,
     "tabOrder": 400
   },
   "visual": {
     "visualType": "lineClusteredColumnComboChart",
-    "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
         "Category": {
@@ -29,6 +28,7 @@
               },
               "queryRef": "Dim_Hotel.hotel_name",
               "nativeQueryRef": "hotel_name",
+              "active": true,
               "displayName": "Khách sạn"
             }
           ]
@@ -283,6 +283,7 @@
           }
         }
       ]
-    }
+    },
+    "drillFilterOtherVisuals": true
   }
 }

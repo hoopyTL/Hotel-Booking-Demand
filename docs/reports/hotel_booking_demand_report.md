@@ -14,9 +14,9 @@
 
 Đề tài xây dựng hệ thống Business Intelligence phục vụ phân tích nhu cầu đặt phòng, tình trạng hủy phòng và doanh thu quy ước của hai khách sạn tại Bồ Đào Nha trên bộ dữ liệu Hotel Booking Demand. Hệ thống sử dụng SQL Server Integration Services (SSIS) với 5 package Pure SSIS Data Flow (`00`–`04`) kết hợp lập lịch tự động Windows Task Scheduler để thu thập, kiểm định chất lượng và nạp dữ liệu trực tiếp từ Staging vào kho dữ liệu đa chiều DDS trên SQL Server. Power BI đảm nhiệm đồng thời vai trò Semantic Model Tabular OLAP (VertiPaq) và trực quan hóa 4 trang thuần nghiệp vụ (`Q1`–`Q6`), kết hợp bộ 8 truy vấn SQL Extension for OLAP, pipeline Python Data Mining (CRISP-DM) và ứng dụng Generative AI (`Streamlit + Gemini`) diễn giải KPI tổng hợp trực tiếp từ schema `dw`.
 
-Trên 119.390 dòng dữ liệu nguồn, thiết kế kho dữ liệu gồm 9 Dimension và 2 Fact (Galaxy Schema) nhằm bảo toàn grain giao dịch đặt phòng, đồng thời hỗ trợ phân bổ doanh thu và công suất phòng theo từng đêm lưu trú thực tế. Kết quả SQL OLAP và đối soát DW đã xác nhận 119.389 booking hợp lệ (cách ly 1 dòng ADR âm), 44.224 booking bị hủy hoặc No-Show (`37,04%`), 255.030 đêm lưu trú thực tế, doanh thu quy ước `25.996.324,21 EUR` và giá trị kỳ vọng của booking hủy `16.727.237,12 EUR`. Trên đợt chạy Data Mining đã lưu, Random Forest đạt Accuracy `86,10%` và ROC-AUC `0,9374`; đồng thời mã nguồn đã được chuẩn hóa thêm kiểm định độ nhạy rò rỉ thời điểm (`booking-time` vs `operational`) và thứ tự truy vấn tất định.
+Trên 119.390 dòng dữ liệu nguồn, thiết kế kho dữ liệu gồm 9 Dimension và 2 Fact (Galaxy Schema) nhằm bảo toàn grain giao dịch đặt phòng, đồng thời hỗ trợ phân bổ doanh thu và công suất phòng theo từng đêm lưu trú thực tế. Kết quả SQL OLAP và đối soát DW đã xác nhận 119.389 booking hợp lệ (cách ly 1 dòng ADR âm), 44.224 booking bị hủy hoặc No-Show (`37,04%`), 255.030 đêm lưu trú thực tế, doanh thu quy ước `25.996.324,21 EUR` và giá trị kỳ vọng của booking hủy `16.727.237,12 EUR`. Trên đợt chạy Data Mining thực tế ở chế độ chuẩn không rò rỉ thời điểm (`booking-time`, 22 đặc trưng), Random Forest đạt Accuracy `84,76%` và ROC-AUC `0,9227` (đối chiếu kiểm định độ nhạy chế độ `operational` 25 đặc trưng đạt `85,84%` và `0,9354`).
 
-Báo cáo trình bày đầy đủ quá trình khảo sát dữ liệu, thiết kế kho dữ liệu, triển khai 5 package SSIS, lập lịch nạp tự động, phân tích Power BI Tabular OLAP / SQL OLAP, Data Mining và Generative AI. Phần kiểm chứng thực thi cuối trên môi trường Windows đích (tái chạy `booking-time` mining, làm mới `.pbix` và lưu ảnh giao diện Streamlit/Gemini) được phân định rõ ràng trong Chương 9 và Phụ lục D.
+Báo cáo trình bày đầy đủ quá trình khảo sát dữ liệu, thiết kế kho dữ liệu, triển khai 5 package SSIS, lập lịch nạp tự động, phân tích Power BI Tabular OLAP / SQL OLAP, Data Mining và Generative AI. Toàn bộ pipeline 5 package SSIS (biên dịch `.ispac` 0 lỗi), kiểm định Data Mining `booking-time`, nạp bảng `dw.AI_Executive_Summary` và 4 trang Power BI đã được chạy kiểm chứng thực tế trên Windows; phần còn lại trước khi nộp (chạy live Streamlit với `GEMINI_API_KEY`, điền bìa và video demo) được tổng hợp rõ ở Chương 9 và Phụ lục D.
 
 **Từ khóa:** Business Intelligence, SSIS, SQL Server, Data Warehouse, Galaxy Schema, Power BI, Tabular OLAP, SQL OLAP, Data Mining, Generative AI, Hotel Booking Demand.
 
@@ -70,14 +70,15 @@ Báo cáo trình bày đầy đủ quá trình khảo sát dữ liệu, thiết 
 - [Bảng 6.2. Kết quả theo năm nhận phòng](#bang-6-2)
 - [Bảng 6.3. So sánh hai khách sạn](#bang-6-3)
 - [Bảng 6.4. So sánh các kênh phân phối toàn tập](#bang-6-4)
-- [Bảng 7.1. Kết quả các mô hình phân lớp](#bang-7-1)
-- [Bảng 7.2. Mười đặc trưng có importance cao trong Random Forest](#bang-7-2)
-- [Bảng 7.3. Đặc trưng bốn cụm booking](#bang-7-3)
-- [Bảng 7.4. Một số luật kết hợp tiêu biểu đã lưu](#bang-7-4)
+- [Bảng 7.1. Kết quả các mô hình phân lớp (chế độ chuẩn `booking-time`, 22 đặc trưng không rò rỉ)](#bang-7-1)
+- [Bảng 7.2. Mười đặc trưng có importance cao trong Random Forest (chế độ `booking-time` không rò rỉ)](#bang-7-2)
+- [Bảng 7.2b. Kiểm định độ nhạy rò rỉ thời điểm (`Booking-Time` vs `Pre-Arrival Operational`)](#bang-7-2b)
+- [Bảng 7.3. Đặc trưng bốn cụm booking (`K = 4`, `119.388` dòng)](#bang-7-3)
+- [Bảng 7.4. Một số luật kết hợp tiêu biểu đã lưu (`Min Support >= 5%`, `Lift > 1.15`)](#bang-7-4)
 - [Bảng 8.1. Tiêu chí cho chức năng Generative AI](#bang-8-1)
 - [Bảng 9.1. Phạm vi đánh giá các thành phần](#bang-9-1)
 - [Bảng B.1. Danh mục 42 DAX measures](#bang-b-1)
-- [Bảng D.1. Minh chứng và vị trí bổ sung](#bang-d-1)
+- [Bảng D.1. Minh chứng và vị trí đối chiếu](#bang-d-1)
 
 ## Danh mục hình
 
@@ -527,7 +528,7 @@ flowchart LR
 
 ### 4.3. Tổ chức project SSIS và điều phối
 
-Master (`00_Master_Orchestrator.dtsx`) gọi tuần tự bốn package con (`01`–`04`) bằng `Execute Package Task` (`UseProjectReference = True`). Project `HotelBooking_ETL.dtproj` được chuẩn hóa ở mức `ProtectionLevel = DontSaveSensitive` và `TargetServerVersion = SQLServer2022` (tương thích `DTExec 16.0`) để mở và biên dịch an toàn trên nhiều máy khác nhau.
+Master (`00_Master_Orchestrator.dtsx`) gọi tuần tự bốn package con (`01`–`04`) bằng `Execute Package Task` (`UseProjectReference = True`). Project `HotelBooking_ETL.dtproj` và toàn bộ 5 file `.dtsx` được đồng bộ ở mức `ProtectionLevel = DontSaveSensitive` (`0`) cùng `TargetServerVersion = SQLServer2022` (tương thích `DTExec 16.0`) và đã biên dịch kiểm chứng sạch bằng Visual Studio (`0 failed`).
 
 <a id="bang-4-1"></a>
 
@@ -561,7 +562,7 @@ flowchart LR
     FACT -. "OnError" .-> FAIL
 ```
 
-Master và Ingest dùng package parameters `SourceFile` (mặc định tương đối `..\..\data\raw\hotel_bookings.csv`), `LoadType`, `SqlConnectionString`; các package `02`–`04` nhận `SourceBatchId` và `SqlConnectionString` từ Master qua parameter binding.
+Master và Ingest dùng package parameters `SourceFile` (đường dẫn đầy đủ mặc định trên môi trường triển khai và nhận truyền động qua `/SET` từ script PowerShell theo `$PSScriptRoot` để tránh lệch thư mục làm việc của `DTExec`), `LoadType`, `SqlConnectionString`; các package `02`–`04` nhận `SourceBatchId` và `SqlConnectionString` từ Master qua parameter binding.
 
 ### 4.4. Full Load và Incremental Load
 
@@ -657,7 +658,7 @@ Bookings by Booking Date =
     )
 ```
 
-Các đoạn DAX minh họa definitions đã có trong model, không phải lệnh tạo measure hàng loạt. Danh sách đầy đủ **40 measures** được tổng hợp tại Phụ lục B và [bi/dax_measures.md](../../bi/dax_measures.md).
+Các đoạn DAX minh họa definitions đã có trong model, không phải lệnh tạo measure hàng loạt. Danh sách đầy đủ **42 measures** được tổng hợp tại Phụ lục B và [bi/dax_measures.md](../../bi/dax_measures.md).
 
 <a id="bang-5-1"></a>
 
@@ -674,7 +675,7 @@ Các đoạn DAX minh họa definitions đã có trong model, không phải lệ
 
 ### 5.3. Trang 1 — Tổng quan & Chi nhánh (`Q1`, `Q2`)
 
-Trang **1. Tổng quan & Chi nhánh** (`OverviewPage`) gồm **15 visual definitions** (4 bộ lọc, 5 thẻ KPI điều hành, 1 khung **Tóm tắt Điều hành AI** động đọc `AI Executive Summary` từ Gemini qua `LOOKUPVALUE` + fallback DAX, 3 biểu đồ và 1 bảng ma trận chi tiết kèm tiêu đề). Nội dung tập trung trả lời **Q1** (xu hướng đặt phòng, doanh thu thực tế, doanh thu thất thoát và tỷ lệ hủy theo thời gian/mùa du lịch) và **Q2** (so sánh trực tiếp Resort Hotel với City Hotel về sản lượng, ADR, doanh thu, tỷ lệ hủy và số đêm lưu trú trung bình).
+Trang **1. Tổng quan & Chi nhánh** (`OverviewPage`, khung `1280×800` chống cắt mép slicer và mở rộng vùng hiển thị văn bản) gồm **15 visual definitions** (4 bộ lọc cao `60px`, 5 thẻ KPI điều hành cao `80px`, 1 khung **Tóm tắt Điều hành AI** cao `112px` đọc `AI Executive Summary` qua `LOOKUPVALUE` + fallback DAX, 3 biểu đồ và 1 bảng ma trận chi tiết kèm tiêu đề). Nội dung tập trung trả lời **Q1** (xu hướng đặt phòng, doanh thu thực tế, doanh thu thất thoát và tỷ lệ hủy theo thời gian/mùa du lịch) và **Q2** (so sánh trực tiếp Resort Hotel với City Hotel về sản lượng, ADR, doanh thu, tỷ lệ hủy và số đêm lưu trú trung bình).
 
 <a id="hinh-5-1"></a>
 
@@ -682,7 +683,7 @@ Trang **1. Tổng quan & Chi nhánh** (`OverviewPage`) gồm **15 visual definit
 
 ![Power BI Trang 1 Tổng quan và So sánh chi nhánh](figures/powerbi_01_overview_branch.jpg)
 
-Ảnh chụp thực tế (Hình 5.1) thể hiện 4 bộ lọc đa chiều (`Năm nhận phòng`, `Mùa du lịch`, `Khách sạn`, `Trạng thái đặt phòng`) và **5 thẻ KPI điều hành**: `119K` tổng đơn đặt phòng, `€26M` doanh thu thực tế, `€17M` thất thoát do hủy, `37,0%` tỷ lệ hủy phòng và `€101,93` giá phòng bình quân đêm (Weighted ADR). K và M là đơn vị rút gọn trên thẻ KPI; bảng đối chiếu chi tiết phía dưới bên phải hiển thị số chính xác đến đơn vị EUR và hỗ trợ Drill-down từ Khách sạn xuống từng Năm:
+Ảnh chụp thực tế sau khi làm mới (Hình 5.1) thể hiện 4 bộ lọc đa chiều (`Năm nhận phòng`, `Mùa du lịch`, `Khách sạn`, `Trạng thái đặt phòng`), khung **Tóm tắt Điều hành AI** hiển thị trực tiếp ngay dưới dải KPI (trích đầy đủ `119.389` đơn, doanh thu thực tế `€25.996.324`, tỷ lệ hủy `37,0%`, thất thoát `€16.727.237`, đỉnh doanh thu `2017-08` đạt `€1.970.182` và phân khúc dẫn đầu `Online TA` đạt `€13.714.401`) cùng **5 thẻ KPI điều hành**: `119K` tổng đơn đặt phòng, `€26M` doanh thu thực tế, `€17M` thất thoát do hủy, `37,0%` tỷ lệ hủy phòng và `€101,93` giá phòng bình quân đêm (Weighted ADR). K và M là đơn vị rút gọn trên thẻ KPI; bảng đối chiếu chi tiết phía dưới bên phải hiển thị số chính xác đến đơn vị EUR và hỗ trợ Drill-down từ Khách sạn xuống từng Năm:
 
 - **City Hotel:** `79.330` đơn | ADR TB `€106,50` | Doanh thu thực tế `€14.394.410` (thất thoát `€11M` trên biểu đồ cột) | Tỷ lệ hủy `41,7%` | Đêm lưu trú TB `2,92` đêm.
 - **Resort Hotel:** `40.059` đơn | ADR TB `€96,78` | Doanh thu thực tế `€11.601.914` (thất thoát `€6M`) | Tỷ lệ hủy `27,8%` | Đêm lưu trú TB `4,14` đêm.
@@ -705,7 +706,7 @@ Các phát hiện định lượng nổi bật trên Hình 5.2:
 - **Theo phân khúc thị trường:** `Online TA` dẫn đầu tuyệt đối cả doanh thu thực tế lẫn giá trị thất thoát do hủy; `Offline TA/TO` đứng thứ hai về doanh thu thực tế. Đáng chú ý, phân khúc **`Groups`** có giá trị thất thoát vượt doanh thu thực tế với tỷ lệ hủy vượt mức `60%`; ngược lại `Direct` và `Corporate` có tỷ lệ hủy thấp hơn rõ rệt (`Unknown` có tỷ lệ hủy `100%` nhưng quy mô rất nhỏ).
 - **Theo kênh phân phối:** `TA/TO` chiếm tỷ trọng áp đảo (~`58K` đơn hoàn tất và ~`40K` đơn hủy), trong khi `Direct` và `Corporate` duy trì tỷ lệ hủy thấp hơn nhiều so với trung bình chung.
 - **Top 10 quốc gia dẫn đầu (DAX `RANKX` động):** Bồ Đào Nha (`PRT`) đứng đầu về doanh thu thực tế (`€5,5M`) nhưng có giá trị thất thoát do hủy lên tới **`€8,6M`** — cao gấp hơn 1,5 lần doanh thu thực thu; các thị trường quốc tế trọng điểm tiếp theo gồm Anh (`GBR`: `€4,1M` thực tế vs `€1,2M` thất thoát), Pháp (`FRA`: `€3,1M` vs `€0,9M`), Tây Ban Nha (`ESP`: `€2,2M` vs `€1,1M`), Đức (`DEU`: `€2,1M` vs `€0,6M`), Ireland (`IRL`: `€1,2M` vs `€0,4M`) và Ý (`ITA`: `€0,9M`).
-- **Ma trận Thị trường Địa lý (`Khu vực → Quốc gia`):** Tổng hợp chính xác `119.389` đơn, `€25.996.324` doanh thu thực tế, `€16.727.237` thất thoát, tỷ lệ hủy `37,0%` và ADR TB `€101,93`. Trên ảnh chụp Hình 5.2 (chụp trước đợt cập nhật `03_Load_DDS_Dimensions.dtsx`), cấp Khu vực còn hiển thị nhóm `Unclassified`; ở mã nguồn hiện hành cột `region` đã được ánh xạ châu lục (`Europe`, `Americas`, `Asia-Pacific`, `Africa`, `Unknown`, `Other`, phủ `99,31%` dòng) và sẽ hiển thị đầy đủ khi **Refresh** Power BI và chụp lại Hình 5.2 trên Windows.
+- **Ma trận Thị trường Địa lý (`Khu vực → Quốc gia`):** Tổng hợp chính xác `119.389` đơn, `€25.996.324` doanh thu thực tế, `€16.727.237` thất thoát, tỷ lệ hủy `37,0%` và ADR TB `€101,93`. Ảnh chụp thực tế sau khi làm mới (Hình 5.2) hiển thị đầy đủ 6 nhóm Khu vực đã được làm giàu từ `03_Load_DDS_Dimensions.dtsx` (không còn `Unclassified`): **`Europe`** (`107.690` đơn, `€23.435.136`, hủy `37,7%`), **`Americas`** (`4.870` đơn, `€1.098.290`, hủy `30,2%`, ADR `€112,44`), **`Asia-Pacific`** (`4.517` đơn, `€967.746`, hủy `30,8%`), **`Africa`** (`1.006` đơn, `€223.026`, hủy `44,7%`), **`Other`** (`818` đơn, `€184.831`) và **`Unknown`** (`488` đơn, `€87.296`).
 
 ### 5.5. Trang 3 — Chẩn đoán Hủy & Lưu trú ngày (`Q4`, `Q5`)
 
@@ -738,18 +739,18 @@ Trang **4. Nhóm hành vi & Nguy cơ hủy** (`BehaviorAndRiskPage`) gồm **9 v
 
 ![Power BI Trang 4 Nhóm hành vi khách hàng và Dự báo nguy cơ hủy Data Mining](figures/powerbi_04_behavior_risk.jpg)
 
-Cấu trúc hiển thị trên Trang 4 gồm bốn khối phân tích khai phá dữ liệu (tiêu đề trang trong PBIP đã bỏ con số cứng để toàn bộ chỉ số đọc động từ `[mining].*`; ảnh Hình 5.4 ghi nhận bố cục thực tế trước khi làm mới `.pbix` theo đợt chạy mining mới nhất):
+Ảnh chụp thực tế Trang 4 sau khi làm mới theo đợt chạy Data Mining `booking-time` mới nhất (Hình 5.4) hiển thị đồng bộ bốn khối phân tích đọc động hoàn toàn từ `[mining].*`:
 
-- **4 thẻ KPI khai phá động:** `Mining Cluster Count` (`4` nhóm hành vi K-Means), `Mining Best Accuracy` (`86,10%` trên đợt chạy lưu gần nhất), `Mining Best ROC-AUC` (`0,9374`) và `Mining High Risk Bookings` trên `23.878` đơn tập kiểm thử.
-- **4 Nhóm hành vi tiêu biểu (K-Means — `119.388` đơn, tỷ lệ hủy gia quyền `Cluster Cancel Rate`):** `Short-Stay & Last-Minute` (`59.313` đơn, hủy `31,53%`), `Premium & Leisure Long-Stay` (`30.496` đơn, hủy `29,95%`), `Early-Bird & Group Planners` (`29.399` đơn, hủy `55,21%`) và `High-Risk Repeat Cancellers` (`180` đơn, hủy `85,56%`).
-- **Phân bố theo mức nguy cơ hủy (Random Forest — Donut chart):** Chia `23.878` đơn tập Test thành ba phân tầng `Low Risk` (`< 0,30`), `Medium Risk` (`0,30–0,65`) và `High Risk` (`> 0,65`).
-- **Feature Importance & Luật kết hợp FP-Growth:** Biểu đồ cột ngang xếp hạng các yếu tố chi phối mạnh nhất (đứng đầu là `deposit_type`, `is_portugal`, `lead_time`, `total_of_special_requests`, `previous_cancellations`); bảng góc dưới phải liệt kê các tổ hợp rủi ro cao nhất dẫn tới `Outcome:Canceled` (ví dụ `Customer:Transient + Deposit:Non Refund` với Support `10,81%`, Confidence `100,00%`, Lift `2,70`).
+- **4 thẻ KPI khai phá động:** `Mining Cluster Count` (`4` nhóm hành vi K-Means), `Mining Best Accuracy` (`84,76%`), `Mining Best ROC-AUC` (`0,9227` — chế độ `booking-time` không rò rỉ hậu-đặt phòng) và `Mining High Risk Bookings` (**`4.357`** đơn nguy cơ cao trong `23.878` đơn tập kiểm thử).
+- **4 Nhóm hành vi tiêu biểu (K-Means — `119.388` đơn, tỷ lệ hủy gia quyền `Cluster Cancel Rate`):** `Short-Stay & Last-Minute` (`59.345` đơn, hủy `31,5%`), `Premium & Leisure Long-Stay` (`30.494` đơn, hủy `30,0%`), `Early-Bird & Group Planners` (`29.404` đơn, hủy `55,2%`) và `High-Risk Repeat Cancellers` (`145` đơn, hủy `99,3%`).
+- **Phân bố theo mức nguy cơ hủy (Random Forest — Donut chart):** Chia `23.878` đơn tập Test thành **`Nguy cơ thấp`** (`13K` đơn, `53,57%`), **`Nguy cơ trung bình`** (`7K` đơn, `28,18%`) và **`Nguy cơ cao`** (`4.357` đơn, `18,25%`).
+- **Feature Importance & Luật kết hợp FP-Growth:** Biểu đồ cột ngang xếp hạng các yếu tố hợp lệ ngay tại thời điểm đặt phòng: `deposit_type_No Deposit` (`17,1%`), `is_portugal` (`11,9%`), `deposit_type_Non Refund` (`11,7%`), `lead_time` (`10,7%`), `total_of_special_requests` (`7,7%`), `previous_cancellations` (`6,3%`), `adr` (`4,2%`) và `market_segment_name_Online TA` (`4,1%`); bảng góc dưới phải liệt kê các tổ hợp rủi ro cao nhất dẫn tới `Outcome:Canceled` (ví dụ `Customer:Transient + Deposit:Non Refund` với Support `10,81%`, Confidence `100,00%`, Lift `2,70`).
 
 ### 5.7. Trình tự khai thác và kiểm tra
 
 Tổng cộng **4 trang Power BI** gồm **44 visual definitions** (`15 + 9 + 11 + 9`), ánh xạ 1–1 vào 6 câu hỏi nghiệp vụ (`Q1`–`Q6`). Người dùng bắt đầu từ Trang 1 (`Tổng quan & Chi nhánh`) để theo dõi KPI, khung Tóm tắt Điều hành AI và mùa vụ, sang Trang 2 (`Thị trường & Kênh bán`) để khoanh vùng kênh/quốc gia trọng điểm, chuột phải **Drill-Through** sang Trang 3 (`Chẩn đoán Hủy & Lưu trú ngày`) để phân tích hành vi hủy và công suất theo ngày, sau đó xem Trang 4 (`Nhóm hành vi & Nguy cơ hủy`) để ưu tiên nhóm đơn rủi ro cao.
 
-Các số liệu tổng hợp (`119.389` booking, `€25.996.324` doanh thu thực tế, `€16.727.237` thất thoát, `37,0%` hủy, `255.030` đêm phòng) đối chiếu khớp tuyệt đối với kết quả SQL OLAP (Chương 6). Sau khi tái chạy `mining/run_data_mining.py` và `ai/generate_executive_summaries.py` trên Windows, cần thực hiện **Refresh** trên `HotelBooking_BI.pbip`, lưu cập nhật `HotelBooking_BI.pbix` và chụp lại Hình 5.1 (có khung Tóm tắt AI), Hình 5.2 (hiển thị phân nhóm Khu vực đã làm giàu) cùng Hình 5.4 để đồng bộ tuyệt đối con số Trang 4.
+Các số liệu tổng hợp (`119.389` booking, `€25.996.324` doanh thu thực tế, `€16.727.237` thất thoát, `37,0%` hủy, `255.030` đêm phòng) đối chiếu khớp tuyệt đối với kết quả SQL OLAP (Chương 6). Toàn bộ 4 ảnh chụp Hình 5.1–5.4 đều đã được làm mới trực tiếp từ Power BI Desktop sau khi chạy xong `mining/run_data_mining.py` (chế độ `booking-time`) và `ai/generate_executive_summaries.py`, hiển thị đồng bộ khung Tóm tắt Điều hành AI (Trang 1), 6 nhóm Khu vực đã làm giàu (Trang 2) và các chỉ số khai phá không rò rỉ (Trang 4).
 
 <a id="chuong-6"></a>
 
@@ -855,7 +856,7 @@ Các kết quả OLAP hỗ trợ khoanh vùng vấn đề và kiểm chứng s�
 
 Script [run_data_mining.py](../../mining/run_data_mining.py) đọc trực tiếp từ `HotelBooking_DW` (`dw.Fact_Hotel_Booking` JOIN 8 bảng `dw.Dim_*`, sắp xếp tất định `ORDER BY f.booking_source_id, f.booking_sk`), sử dụng đường dẫn tương đối theo `Path(__file__).resolve().parent` và cấu hình kết nối đọc từ `.env`. Pipeline thực hiện ba bài toán theo quy trình CRISP-DM: dự đoán hủy phòng, phân cụm hồ sơ booking và khai phá luật kết hợp, lưu kết quả vào 5 bảng schema `mining` và xuất 4 biểu đồ tại [thư mục đầu ra mining](../../mining/outputs/).
 
-Các bảng đầu ra gồm `model_evaluation_metrics`, `feature_importance`, `booking_cancellation_predictions`, `customer_clusters_summary` và `association_rules`. Các bảng số liệu bên dưới trích từ [báo cáo kết quả mining đã lưu](../../mining/README.md) (đợt chạy chế độ `operational` mới nhất trên SQL Server); đồng thời mã nguồn đã được nâng cấp mặc định chế độ `--feature-set booking-time` chống rò rỉ thời điểm kèm bảng đối chiếu độ nhạy để tái chạy đồng bộ trên Windows.
+Các bảng đầu ra gồm `model_evaluation_metrics`, `feature_importance`, `booking_cancellation_predictions`, `customer_clusters_summary` và `association_rules`. Toàn bộ bảng số liệu và biểu đồ bên dưới trích trực tiếp từ đợt chạy kiểm chứng thực tế trên SQL Server theo chế độ mặc định **`--feature-set booking-time`** ([mining/README.md](../../mining/README.md), loại bỏ hoàn toàn 3 biến hậu-đặt phòng) kèm bảng kiểm định độ nhạy đối chiếu trực tiếp với chế độ `operational` trên cùng tập Train/Test.
 
 ### 7.2. Phân lớp dự đoán hủy phòng
 
@@ -865,13 +866,13 @@ Ba mô hình được so sánh gồm Logistic Regression, Decision Tree (`max_de
 
 <a id="bang-7-1"></a>
 
-**Bảng 7.1. Kết quả các mô hình phân lớp (đợt chạy `operational` đã lưu)**
+**Bảng 7.1. Kết quả các mô hình phân lớp (chế độ chuẩn `booking-time`, 22 đặc trưng không rò rỉ)**
 
 | Mô hình | Accuracy | Precision | Recall | F1 | ROC-AUC |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Logistic Regression | 0.8160 | 0.8171 | 0.6484 | 0.7230 | 0.8953 |
-| Decision Tree (max_depth=10) | 0.8402 | 0.8083 | 0.7454 | 0.7756 | 0.9190 |
-| Random Forest (150 trees) | 0.8610 | 0.8663 | 0.7387 | 0.7975 | 0.9374 |
+| Logistic Regression | 0.7937 | 0.8005 | 0.5902 | 0.6794 | 0.8648 |
+| Decision Tree (max_depth=10) | 0.8236 | 0.7801 | 0.7295 | 0.7539 | 0.9009 |
+| Random Forest (150 trees) | 0.8476 | 0.8602 | 0.7029 | 0.7736 | 0.9227 |
 
 <a id="hinh-7-1"></a>
 
@@ -879,26 +880,35 @@ Ba mô hình được so sánh gồm Logistic Regression, Decision Tree (`max_de
 
 ![ROC và confusion matrix đã lưu](../../mining/outputs/01_classification_roc_and_cm.png)
 
-Random Forest đạt kết quả cao nhất với Accuracy `86,10%`, Precision `86,63%`, Recall `73,87%`, F1 `0,7975` và ROC-AUC `0,9374`. Mức Recall khoảng `73,9%` cho thấy mô hình vẫn bỏ sót một phần đơn hủy; khi triển khai vận hành cần hiệu chỉnh ngưỡng xác suất dựa trên chi phí giữa bỏ sót đơn hủy và tác động nhầm tới khách không hủy.
+Ở chế độ không rò rỉ `booking-time`, Random Forest đạt kết quả cao nhất với Accuracy `84,76%`, Precision `86,02%`, Recall `70,29%`, F1 `0,7736` và ROC-AUC `0,9227` (`4.357` đơn `High Risk`, `18,25%` tập Test). Mức Recall `70,3%` cho thấy mô hình vẫn bỏ sót một phần đơn hủy; khi triển khai vận hành cần hiệu chỉnh ngưỡng xác suất dựa trên chi phí giữa bỏ sót đơn hủy và tác động nhầm tới khách không hủy.
 
 <a id="bang-7-2"></a>
 
-**Bảng 7.2. Mười đặc trưng có importance cao trong Random Forest (đợt chạy `operational` đã lưu)**
+**Bảng 7.2. Mười đặc trưng có importance cao trong Random Forest (chế độ `booking-time` không rò rỉ)**
 
 | Thứ hạng | Đặc trưng | Importance |
 | --- | --- | ---: |
-| 1 | `deposit_type_No Deposit` | 0.1423 |
-| 2 | `deposit_type_Non Refund` | 0.1354 |
-| 3 | `is_portugal` | 0.1113 |
-| 4 | `lead_time` | 0.0958 |
-| 5 | `total_of_special_requests` | 0.0676 |
-| 6 | `is_room_changed` | 0.0563 |
-| 7 | `previous_cancellations` | 0.0510 |
-| 8 | `market_segment_name_Online TA` | 0.0459 |
-| 9 | `required_car_parking_spaces` | 0.0332 |
-| 10 | `adr` | 0.0311 |
+| 1 | `deposit_type_No Deposit` | 0.1710 |
+| 2 | `is_portugal` | 0.1191 |
+| 3 | `deposit_type_Non Refund` | 0.1169 |
+| 4 | `lead_time` | 0.1065 |
+| 5 | `total_of_special_requests` | 0.0774 |
+| 6 | `previous_cancellations` | 0.0627 |
+| 7 | `adr` | 0.0421 |
+| 8 | `market_segment_name_Online TA` | 0.0409 |
+| 9 | `customer_type_Transient` | 0.0272 |
+| 10 | `market_segment_name_Groups` | 0.0265 |
 
-**Phân tích rò rỉ thời điểm (Temporal Leakage Audit):** Kiểm tra trực tiếp trên `119.389` dòng sạch cho thấy ba biến hậu-đặt phòng mang tính rò rỉ thời điểm nếu dùng để dự đoán ngay lúc tạo đơn: `required_car_parking_spaces > 0` có **`0 / 7.416` (`0,00%`)** đơn hủy, `is_room_changed = 1` chỉ có **`5,38%`** đơn hủy (`802 / 14.916`) do đổi hạng phòng thường diễn ra tại quầy check-in, và `booking_changes` tích lũy trong suốt thời gian chờ đến ngày nhận phòng. Vì vậy, mã nguồn `mining/run_data_mining.py` đã tách mặc định sang chế độ **`--feature-set booking-time`** (loại bỏ hoàn toàn 3 biến này) đồng thời tự động in bảng đối chiếu độ nhạy *Booking-Time vs Pre-Arrival Operational* trên cùng tập Train/Test khi tái thực thi trên Windows.
+**Phân tích rò rỉ thời điểm (Temporal Leakage Audit):** Kiểm tra trực tiếp trên `119.389` dòng sạch cho thấy ba biến hậu-đặt phòng mang tính rò rỉ thời điểm nếu dùng để dự đoán ngay lúc tạo đơn: `required_car_parking_spaces > 0` có **`0 / 7.416` (`0,00%`)** đơn hủy, `is_room_changed = 1` chỉ có **`5,38%`** đơn hủy (`802 / 14.916`) do đổi hạng phòng thường diễn ra tại quầy check-in, và `booking_changes` tích lũy trong suốt thời gian chờ đến ngày nhận phòng. Vì vậy, `mining/run_data_mining.py` sử dụng mặc định chế độ **`--feature-set booking-time`** (22 đặc trưng) và chạy kiểm định độ nhạy trực tiếp với chế độ `Pre-Arrival Operational` (25 đặc trưng) trên cùng tập Train/Test:
+
+<a id="bang-7-2b"></a>
+
+**Bảng 7.2b. Kiểm định độ nhạy rò rỉ thời điểm (`Booking-Time` vs `Pre-Arrival Operational`)**
+
+| Kịch bản đặc trưng (Random Forest — cùng tập Train/Test) | Số đặc trưng | Accuracy | F1 | ROC-AUC |
+| --- | ---: | ---: | ---: | ---: |
+| **Booking-Time (Leakage-Free — Mặc định)** | 22 | 0.8476 | 0.7736 | 0.9227 |
+| Pre-Arrival Operational (+parking, room_changed, booking_changes) | 25 | 0.8584 | 0.7932 | 0.9354 |
 
 Đồng thời, do tập dữ liệu gốc có `31.994` dòng trùng lặp đặt đoàn/đại lý (khiến khoảng `31,98%` tập kiểm thử ngẫu nhiên có bản sao trùng 32 cột trong tập huấn luyện), hướng mở rộng tiếp theo là tách tập validation độc lập để chọn siêu tham số và đánh giá theo lát cắt thời gian (temporal split: huấn luyện 2015–2016, kiểm thử 2017 — nơi tỷ lệ trùng hoàn toàn liên tập bằng `0%`) nhằm kiểm soát hoàn toàn độ ổn định ngoài mẫu.
 
@@ -906,7 +916,7 @@ Random Forest đạt kết quả cao nhất với Accuracy `86,10%`, Precision `
 
 K-Means sử dụng 7 đặc trưng đã chuẩn hóa (`lead_time`, `total_nights`, `adr`, `total_guests`, `total_of_special_requests`, `booking_changes`, `previous_cancellations`), loại `1` booking ngoại lai ADR (`adr = 5400`) còn `119.388` dòng. Thuật toán phân nhóm theo hồ sơ booking (không phải định danh khách hàng duy nhất).
 
-Các giá trị Silhouette đã lưu cho `K = 3, 4, 5, 6` lần lượt là **`0.2277`, `0.2015`, `0.2151`, `0.2165`** (tính trên mẫu `6.000` dòng). Hệ thống chọn `K = 4` để đạt bốn chân dung nghiệp vụ rõ nghĩa phục vụ quản trị doanh thu.
+Các giá trị Silhouette thực tế (trên thứ tự truy vấn tất định `ORDER BY`) cho `K = 3, 4, 5, 6` lần lượt là **`0.2287`, `0.1989`, `0.1984`, `0.2122`** (tính trên mẫu `6.000` dòng). Hệ thống chọn `K = 4` để đạt bốn chân dung nghiệp vụ rõ nghĩa phục vụ quản trị doanh thu.
 
 <a id="bang-7-3"></a>
 
@@ -914,10 +924,10 @@ Các giá trị Silhouette đã lưu cho `K = 3, 4, 5, 6` lần lượt là **`0
 
 | Cụm | Nhãn diễn giải | Booking | Lead time TB (ngày) | Số đêm TB | ADR TB (EUR) | Tỷ lệ hủy | Doanh thu thực (EUR) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 0 | Early-Bird & Group Planners | 29.399 | 245,99 | 4,66 | 86,87 | 55,21% | 5.939.844,15 |
-| 1 | Short-Stay & Last-Minute | 59.313 | 46,73 | 2,59 | 83,57 | 31,53% | 8.223.692,32 |
-| 2 | High-Risk Repeat Cancellers | 180 | 193,96 | 3,47 | 62,05 | 85,56% | 4.385,65 |
-| 3 | Premium & Leisure Long-Stay | 30.496 | 78,03 | 3,87 | 151,84 | 29,95% | 11.828.402,09 |
+| 0 | Premium & Leisure Long-Stay | 30.494 | 78,05 | 3,87 | 151,84 | 29,95% | 11.827.761,30 |
+| 1 | Short-Stay & Last-Minute | 59.345 | 46,71 | 2,59 | 83,57 | 31,52% | 8.229.574,00 |
+| 2 | Early-Bird & Group Planners | 29.404 | 245,97 | 4,66 | 86,86 | 55,23% | 5.938.514,79 |
+| 3 | High-Risk Repeat Cancellers | 145 | 229,70 | 3,87 | 58,15 | 99,31% | 474,12 |
 
 <a id="hinh-7-2"></a>
 
@@ -925,7 +935,7 @@ Các giá trị Silhouette đã lưu cho `K = 3, 4, 5, 6` lần lượt là **`0
 
 ![Phân cụm K-Means và tỷ lệ hủy đã lưu](../../mining/outputs/03_customer_clusters.png)
 
-Cụm `Early-Bird & Group Planners` có thời gian đặt trước rất dài (`245,99` ngày) và tỷ lệ hủy cao (`55,21%`), chiếm `5,82` triệu EUR thất thoát kỳ vọng. Cụm `Premium & Leisure Long-Stay` mang lại doanh thu thực lớn nhất (`11,83` triệu EUR, ADR `151,84` EUR) với tỷ lệ hủy thấp nhất (`29,95%`). Cụm `High-Risk Repeat Cancellers` có tỷ lệ hủy `85,56%` trên quy mô nhỏ (`180` đơn), nên được xem là phân khúc cảnh báo đặc thù thay vì khái quát hóa cho toàn bộ khách quay lại.
+Cụm `Early-Bird & Group Planners` có thời gian đặt trước rất dài (`245,97` ngày) và tỷ lệ hủy cao (`55,23%`), chiếm `5,81` triệu EUR thất thoát kỳ vọng. Cụm `Premium & Leisure Long-Stay` mang lại doanh thu thực lớn nhất (`11,83` triệu EUR, ADR `151,84` EUR) với tỷ lệ hủy thấp nhất (`29,95%`). Cụm `High-Risk Repeat Cancellers` có tỷ lệ hủy `99,31%` trên quy mô nhỏ (`145` đơn), nên được xem là phân khúc cảnh báo đặc thù thay vì khái quát hóa cho toàn bộ khách quay lại.
 
 ### 7.4. Luật kết hợp
 
@@ -941,10 +951,11 @@ Support là tỷ lệ booking chứa cả vế trái và vế phải; Confidence
 | --- | --- | ---: | ---: | ---: |
 | `Customer:Transient + Deposit:Non Refund` | `Outcome:Canceled` | 0.1081 | 1.0000 | 2.6996 |
 | `Deposit:Non Refund + Hotel:City Hotel` | `Outcome:Canceled` | 0.1076 | 0.9981 | 2.6946 |
-| `Deposit:Non Refund + Lead:Long(>90d) + Room:Same` | `Outcome:Canceled` | 0.0961 | 0.9957 | 2.6882 |
-| `Deposit:No Deposit + Room:Changed + SpecialReq:HasReq` | `Outcome:Check-Out` | 0.0522 | 0.9605 | 1.5256 |
+| `Deposit:Non Refund + Lead:Long(>90d) + SpecialReq:None` | `Outcome:Canceled` | 0.0964 | 0.9957 | 2.6880 |
+| `Customer:Transient-Party + Deposit:No Deposit + SpecialReq:HasReq` | `Outcome:Check-Out` | 0.0516 | 0.9404 | 1.4937 |
+| `Deposit:No Deposit + Hotel:Resort Hotel + Lead:Short(<=14d)` | `Outcome:Check-Out` | 0.0868 | 0.9161 | 1.4551 |
 
-Các luật `Non Refund → Canceled` phản ánh đặc thù tập dữ liệu Bồ Đào Nha (đặt cọc không hoàn tiền gắn chặt với khối đặt đoàn/đại lý đặt rất sớm rồi hủy hàng loạt), trong khi nhóm luật `Room:Changed → Check-Out` phản ánh tương quan thời điểm check-in và không được diễn giải thành tác động nhân quả.
+Các luật `Non Refund → Canceled` phản ánh đặc thù tập dữ liệu Bồ Đào Nha (đặt cọc không hoàn tiền gắn chặt với khối đặt đoàn/đại lý đặt rất sớm rồi hủy hàng loạt), trong khi nhóm luật `No Deposit + SpecialReq:HasReq` và `Resort Hotel + Lead:Short(<=14d) → Check-Out` (Confidence `91,6%–94,0%`, Lift `1,46–1,49`) phản ánh mức độ cam kết thực tế của khách đặt gần ngày và có yêu cầu cụ thể ngay từ lúc đặt phòng (đã loại bỏ hoàn toàn `Room:Changed` ở chế độ `booking-time`).
 
 ### 7.5. Khả năng ứng dụng và giới hạn
 
@@ -1032,11 +1043,11 @@ Kiểm chứng trực tiếp trên dữ liệu nguồn `119.390` dòng xác nh�
 | Thành phần | Bằng chứng hiện có | Việc kiểm chứng cuối trên máy Windows |
 | --- | --- | --- |
 | Nguồn và Profiling | CSV local (`119.390` dòng), script profiling/tách batch và Chương 2 | Đã hoàn tất 100% |
-| Staging, DDS & 5-Package SSIS | DDL (`01`–`04`), 5 `.dtsx` + `.dtproj` (`DontSaveSensitive`, `SQLServer2022`), duplicate guard theo đường dẫn & basename, `10` log `SUCCESS` đã ghi nhận | Rebuild `.ispac` trên SSDT 2022, chạy lại `FULL`/`INCREMENTAL` & chụp ảnh Control Flow / `meta.etl_batch_log` |
+| Staging, DDS & 5-Package SSIS | DDL (`01`–`04`), 5 `.dtsx` + `.dtproj` (`DontSaveSensitive`, `SQLServer2022`), duplicate guard theo đường dẫn & basename, `10` log `SUCCESS` đã ghi nhận | Đã đồng bộ `ProtectionLevel = 0` cả 5 `.dtsx`, build sạch `.ispac` (`0 failed`) & xác nhận `16/16` log `SUCCESS`; chỉ cần chụp bổ sung ảnh Visual Studio nếu muốn đưa thêm vào phụ lục |
 | Lập lịch tự động | `run_scheduled_ssis.ps1` & `manage_ssis_schedule.ps1` dùng `$PSScriptRoot` và truyền đủ `-ProjectRoot` | Cài thử task và chụp ảnh trạng thái `Status` / thư mục `archive` |
-| Power BI Tabular OLAP & 4 Trang | `.pbip`/`.pbix` (18 bảng, 42 DAX, 7 folders, 44 visuals, có khung Tóm tắt Điều hành AI), 4 ảnh thực tế (Hình 5.1–5.4); đã gỡ số cứng trên banner Trang 4 và sửa `Cluster Cancel Rate` gia quyền | Mở `.pbip` → Refresh (sau khi chạy Mining & `generate_executive_summaries.py`) → Save As `.pbix` và chụp lại Hình 5.1, 5.2 & 5.4 |
+| Power BI Tabular OLAP & 4 Trang | `.pbip`/`.pbix` (18 bảng, 42 DAX, 7 folders, 44 visuals, có khung Tóm tắt Điều hành AI), 4 ảnh thực tế (Hình 5.1–5.4); đã gỡ số cứng trên banner Trang 4 và sửa `Cluster Cancel Rate` gia quyền | Đã hoàn tất: chỉnh Trang 1 `1280×800` (slicer `60px`, khung AI `112px`), Refresh thành công với `dw.AI_Executive_Summary` & `booking-time` mining, đã cập nhật đủ 4 ảnh mới (Hình 5.1–5.4) |
 | SQL Extension for OLAP | `01_sql_olap_queries.sql` và `sql_olap_output.txt` (`8/8` truy vấn đạt, khớp từng cent) | Đã hoàn tất 100% |
-| Data Mining (CRISP-DM) | `run_data_mining.py` (portable, `ORDER BY` tất định, mặc định `booking-time` + bảng kiểm định rò rỉ, `FP-Growth` `5%`), `requirements.txt` đủ 10/10 thư viện | Chạy lại `python mining/run_data_mining.py` trên Windows để cập nhật `[mining].*`, biểu đồ và `mining/README.md` |
+| Data Mining (CRISP-DM) | `run_data_mining.py` (portable, `ORDER BY` tất định, mặc định `booking-time` + bảng kiểm định rò rỉ, `FP-Growth` `5%`), `requirements.txt` đủ 10/10 thư viện | Đã hoàn tất trên Windows: Random Forest `booking-time` đạt `84,76%` / `AUC 0,9227` (khớp `23.878/23.878` khóa `booking_sk`), đã cập nhật biểu đồ & Chương 7 |
 | Generative AI (`Streamlit + Gemini`) | `ai/app.py` (`BI_SCHEMA=dw`, `gemini-2.5-flash`, `All years`, biểu đồ tháng theo thứ tự thời gian) | Chạy với `GEMINI_API_KEY`, kiểm tra bám số liệu JSON và chụp ảnh giao diện |
 
 ### 9.3. Hạn chế
@@ -1047,7 +1058,7 @@ Kiểm chứng trực tiếp trên dữ liệu nguồn `119.390` dòng xác nh�
 
 ### 9.4. Hướng hoàn thiện
 
-Trong bước đóng gói nộp bài trên môi trường Windows, nhóm thực hiện lần lượt: (1) rebuild `.ispac` và lưu ảnh minh chứng 5 package SSIS + `meta.etl_batch_log` + Scheduled Task; (2) chạy `python mining/run_data_mining.py` để chốt bản `booking-time` tất định và `python ai/generate_executive_summaries.py` để nạp bảng `dw.AI_Executive_Summary`; (3) Refresh và xuất lại `HotelBooking_BI.pbix` kèm ảnh chụp Trang 1 (khung Tóm tắt AI), Trang 2 (khu vực đã làm giàu) & Trang 4 mới; (4) chạy `streamlit run ai/app.py` để thu thập ảnh và mẫu Q&A đã đối chiếu; và (5) hoàn thiện bìa, xuất PDF kiểm tra bố cục cùng quay Video Demo toàn luồng.
+Các hạng mục kỹ thuật cốt lõi trên Windows đã hoàn tất 100% (biên dịch `.ispac` 0 lỗi, chạy lại Data Mining `booking-time`, nạp đủ 12 lát cắt `dw.AI_Executive_Summary`, Refresh Power BI và cập nhật đủ 4 ảnh chụp Hình 5.1–5.4). Các bước đóng gói cuối trước khi nộp gồm: (1) nạp `GEMINI_API_KEY` vào `.env` để sinh văn bản Gemini live cho bảng `AI_Executive_Summary` và chụp giao diện `streamlit run ai/app.py`; (2) điền thông tin trang bìa, xuất bản Word/PDF hoàn chỉnh; và (3) quay Video Demo toàn luồng.
 
 ### 9.5. Kết luận
 
@@ -1242,10 +1253,10 @@ Trên mỗi batch nguồn, hệ thống yêu cầu `Raw = Clean + Error` và `Cl
 | Control Flow và Data Flow SSIS (5 packages) | Đầy đủ 5 `.dtsx` + `.dtproj` chuẩn `SQLServer2022` và sơ đồ `figures/ssis_control_data_flow.png`; bổ sung ảnh chụp Visual Studio sau rebuild | Chương 4 |
 | Log Full, Incremental, Duplicate Guard & DQ | Đã xác nhận `10` log `SUCCESS`, watermark `2017-08-31`; bổ sung ảnh trích xuất bảng `meta.etl_batch_log` mới nhất | Chương 4 và Phụ lục C |
 | Lịch nạp tự động Windows Task Scheduler | Đầy đủ 2 script PowerShell di động (`$PSScriptRoot`); bổ sung ảnh trạng thái `Status` và thư mục `archive` | Mục 4.7 và Phụ lục A |
-| Power BI 4 trang thuần nghiệp vụ (`Q1`–`Q6`) | Đầy đủ `.pbip`/`.pbix` (18 bảng, 42 DAX, 7 folders, 44 visuals, có khung Tóm tắt AI) và 4 ảnh chụp (Hình 5.1–5.4); chụp lại Hình 5.1, 5.2 & 5.4 sau Refresh | Chương 5 (Hình 5.1–5.4) |
+| Power BI 4 trang thuần nghiệp vụ (`Q1`–`Q6`) | Đã hoàn tất: `.pbip`/`.pbix` (18 bảng, 42 DAX, 7 folders, 44 visuals, khung Tóm tắt AI `112px`) và đủ 4 ảnh chụp mới nhất sau Refresh (Hình 5.1–5.4) | Chương 5 (Hình 5.1–5.4) |
 | SQL Extension for OLAP (`8/8` truy vấn) | Đầy đủ mã nguồn và file kết quả thực thi khớp từng cent (`sql_olap_output.txt`) | Chương 6 |
-| Data Mining (CRISP-DM & kiểm định rò rỉ) | Đầy đủ mã nguồn `booking-time` + bảng đối chiếu và 4 biểu đồ `mining/outputs/*.png`; tái chạy trên Windows để chốt bản cuối | Chương 7 |
+| Data Mining (CRISP-DM & kiểm định rò rỉ) | Đã chạy chốt trên Windows: `booking-time` đạt `84,76% / AUC 0,9227`, bảng đối chiếu `operational` (`85,84% / 0,9354`), 5 bảng SQL & 4 biểu đồ mới nhất | Chương 7 |
 | Ứng dụng Generative AI (`Streamlit + Gemini`) | Đầy đủ mã nguồn (`BI_SCHEMA=dw`, `gemini-2.5-flash`, `All years`); bổ sung ảnh chạy thực tế kèm mẫu đối chiếu JSON | Chương 8 |
 | Video demo toàn luồng | Quay hoàn thiện sau khi thực thi các bước trên Windows | Bộ sản phẩm nộp kèm |
 
-Khi đóng gói nộp bài, cần điền đầy đủ thông tin trang bìa, bổ sung các ảnh chạy thực tế trên Windows (SSIS 5 packages, Scheduled Task, Trang 1, Trang 2 & Trang 4 sau Refresh và Streamlit Gemini), sau đó xuất PDF và kiểm tra mục lục, danh mục bảng/hình cùng đánh số trang.
+Báo cáo đã tích hợp đủ 4 ảnh chụp Power BI mới nhất (Hình 5.1–5.4) và biểu đồ Data Mining `booking-time` mới nhất (Hình 7.1–7.2). Khi hoàn thiện bản nộp cuối, chỉ cần điền thông tin trang bìa, bổ sung ảnh chạy live `Streamlit + Gemini` (nếu có `GEMINI_API_KEY`), rồi xuất Word/PDF kiểm tra đánh số trang.
