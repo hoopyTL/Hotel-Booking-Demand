@@ -47,7 +47,7 @@ def _filter_options(engine, schema: str) -> tuple[list[int], list[str]]:
     return years, hotels
 
 
-def _load_kpis(engine, schema: str, year: int, hotel: str | None) -> pd.DataFrame:
+def _load_kpis(engine, schema: str, year: int | None, hotel: str | None) -> pd.DataFrame:
     query = f"""
         SELECT
             COUNT_BIG(*) AS total_bookings,
@@ -67,15 +67,16 @@ def _load_kpis(engine, schema: str, year: int, hotel: str | None) -> pd.DataFram
             ON arrival_date.date_key=booking.arrival_date_key
         INNER JOIN [{schema}].[Dim_Hotel] AS hotel
             ON hotel.hotel_key=booking.hotel_key
-        WHERE arrival_date.[year]=:year
+        WHERE (:year IS NULL OR arrival_date.[year]=:year)
           AND (:hotel IS NULL OR hotel.hotel_name=:hotel)
     """
     return _read_frame(engine, query, {"year": year, "hotel": hotel})
 
 
-def _load_monthly(engine, schema: str, year: int, hotel: str | None) -> pd.DataFrame:
+def _load_monthly(engine, schema: str, year: int | None, hotel: str | None) -> pd.DataFrame:
     query = f"""
         SELECT
+            arrival_date.[year] AS arrival_year,
             arrival_date.month_number,
             arrival_date.month_name,
             COUNT_BIG(*) AS total_bookings,
@@ -89,10 +90,10 @@ def _load_monthly(engine, schema: str, year: int, hotel: str | None) -> pd.DataF
             ON arrival_date.date_key=booking.arrival_date_key
         INNER JOIN [{schema}].[Dim_Hotel] AS hotel
             ON hotel.hotel_key=booking.hotel_key
-        WHERE arrival_date.[year]=:year
+        WHERE (:year IS NULL OR arrival_date.[year]=:year)
           AND (:hotel IS NULL OR hotel.hotel_name=:hotel)
-        GROUP BY arrival_date.month_number, arrival_date.month_name
-        ORDER BY arrival_date.month_number
+        GROUP BY arrival_date.[year], arrival_date.month_number, arrival_date.month_name
+        ORDER BY arrival_date.[year], arrival_date.month_number
     """
     return _read_frame(engine, query, {"year": year, "hotel": hotel})
 
@@ -102,7 +103,7 @@ def _generate_insight(question: str, context: dict[str, Any]) -> str:
     if not api_key:
         raise RuntimeError("Set GEMINI_API_KEY in .env to enable AI insights.")
 
-    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     prompt = (
         "Dữ liệu KPI dưới đây được truy vấn trực tiếp từ data warehouse. "
         "Trả lời bằng tiếng Việt, chỉ nêu điều được số liệu hỗ trợ, trích số liệu cụ thể, "
@@ -136,7 +137,7 @@ try:
     years, hotels = _filter_options(engine, schema)
 except Exception as error:
     st.error(f"Chưa kết nối được BI mart: {error}")
-    st.info("Chạy SQL setup, SSIS master package, dbt build và cấu hình HOTELBOOKING_SQLALCHEMY_URL trong .env trước.")
+    st.info("Chạy SQL setup (sql/ddl/01..04), SSIS master package (00_Master_Orchestrator.dtsx) và cấu hình HOTELBOOKING_SQLALCHEMY_URL trong .env trước.")
     st.stop()
 
 if not years or not hotels:
@@ -144,13 +145,15 @@ if not years or not hotels:
     st.stop()
 
 filter_col1, filter_col2 = st.columns(2)
-selected_year = filter_col1.selectbox("Năm nhận phòng", years, index=len(years) - 1)
+year_options: list[str | int] = ["All years", *years]
+selected_year = filter_col1.selectbox("Năm nhận phòng", year_options, index=0)
+year_filter = None if selected_year == "All years" else int(selected_year)
 selected_hotel = filter_col2.selectbox("Khách sạn", ["All hotels", *hotels])
 hotel_filter = None if selected_hotel == "All hotels" else selected_hotel
 
 try:
-    kpi_frame = _load_kpis(engine, schema, selected_year, hotel_filter)
-    monthly = _load_monthly(engine, schema, selected_year, hotel_filter)
+    kpi_frame = _load_kpis(engine, schema, year_filter, hotel_filter)
+    monthly = _load_monthly(engine, schema, year_filter, hotel_filter)
 except Exception as error:
     st.error(f"Không đọc được KPI từ schema [{schema}]: {error}")
     st.stop()
@@ -183,7 +186,20 @@ left, right = st.columns([1, 1])
 with left:
     st.subheader("Booking outcomes by arrival month")
     if not monthly.empty:
-        trend = monthly.set_index("month_name")[["canceled_bookings", "no_show_bookings"]]
+        # Prefix with sortable YYYY-MM or MM key so Streamlit renders months chronologically
+        if year_filter is None:
+            period_label = monthly.apply(
+                lambda r: f"{int(r['arrival_year'])}-{int(r['month_number']):02d}",
+                axis=1,
+            )
+        else:
+            period_label = monthly.apply(
+                lambda r: f"{int(r['month_number']):02d} - {r['month_name']}",
+                axis=1,
+            )
+        trend = monthly.assign(period_label=period_label).set_index("period_label")[
+            ["canceled_bookings", "no_show_bookings"]
+        ]
         trend.columns = ["Canceled", "No-show"]
         st.bar_chart(trend)
     else:

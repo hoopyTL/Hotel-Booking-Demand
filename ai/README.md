@@ -5,9 +5,9 @@
 ## Run
 
 1. Install the root requirements (`pip install -r requirements.txt`) and copy `.env.example` to `.env`.
-2. Configure `HOTELBOOKING_SQLALCHEMY_URL`, `GEMINI_API_KEY`, and `GEMINI_MODEL` in `.env` (`BI_SCHEMA` defaults to `dw`).
+2. Configure `HOTELBOOKING_SQLALCHEMY_URL`, `GEMINI_API_KEY`, and `GEMINI_MODEL` in `.env` (`BI_SCHEMA` defaults to `dw`; `GEMINI_MODEL` defaults to `gemini-2.5-flash`).
 3. Ensure the SSIS pipeline (`00_Master_Orchestrator.dtsx`) has loaded the `dw` schema in `HotelBooking_DW`.
-4. Start the app from the repository root:
+4. Start the app from the repository root (supports `"All years"` or single-year filtering and chronological monthly charts):
 
    ```powershell
    streamlit run ai/app.py
