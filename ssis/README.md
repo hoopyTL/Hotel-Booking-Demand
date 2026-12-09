@@ -18,8 +18,8 @@ Thư mục này chứa project **SQL Server Integration Services (SSIS)** (`Hote
    * **Event Handler (`OnError`):** Tự động ghi `status = 'FAILED'` và giữ nguyên thông điệp lỗi gốc đầu tiên (`CASE WHEN error_message IS NULL THEN @Message ELSE error_message END`).
 
 2. **`01_Ingest_CSV_To_RawStaging.dtsx`** — *Nạp dữ liệu thô CSV $\rightarrow$ Staging Raw*
-   * **Start Batch:** Kiểm tra `LoadType` (`50001`), `SourceFile` (`50003`), chặn nạp trùng file `INCREMENTAL` (`50002`), tạo `BatchId` (`RUNNING`).
-   * **Prepare Staging:** Nếu `LoadType = 'FULL'`, xóa `stg.hotel_bookings_raw`.
+   * **Start Batch:** Kiểm tra `LoadType` (`50001`), `SourceFile` (`50003`), chặn nạp trùng file `INCREMENTAL` theo cả đường dẫn lẫn tên file gốc (`50002`), tạo `BatchId` (`RUNNING`).
+   * **Prepare Staging:** Nếu `LoadType = 'FULL'`, xóa `stg.hotel_bookings_raw`. *(Lưu ý: Luôn chạy chế độ `FULL` thông qua `00_Master_Orchestrator.dtsx` để xóa đồng bộ `dw.Fact_*` và `stg.*_clean`; không chạy lẻ `01` ở chế độ `FULL` khi bảng hạ nguồn đang có dữ liệu.)*
    * **Data Flow Task (`Load CSV to Staging`):**
      `Flat File Source (Read CSV — 32 cột VARCHAR)` $\rightarrow$ `Derived Column (Add Batch Info: batch_id, source_file_name)` $\rightarrow$ `Row Count (User::RowsRead)` $\rightarrow$ `OLE DB Destination FastLoad ([stg].[hotel_bookings_raw], TABLOCK, CHECK_CONSTRAINTS)`.
    * **End Batch:** Đối soát `rows_inserted > 0` (`50004`) và `rows_inserted = RowsRead` (`50005`) trước khi đóng batch `SUCCESS`.
@@ -59,20 +59,21 @@ python scripts\split_incremental_batches.py
 # và     data\batches\batch_02_incremental_2017.csv (40,687 dòng)
 ```
 
-### Bước 2: Chạy bằng `DTExec.exe` (SQL Server 2022 Integration Services 16.0)
+### Bước 2: Chạy bằng `DTExec.exe` (SQL Server 2022 Integration Services 16.0 — chạy từ thư mục gốc repo)
 ```powershell
+$repo   = (Get-Location).Path
 $dtexec = 'C:\Program Files\Microsoft SQL Server\160\DTS\Binn\DTExec.exe'
-$ispac  = 'C:\Users\ADMIN\Desktop\Hotel-Booking-Demand\ssis\HotelBooking_ETL\bin\Development\HotelBooking_ETL.ispac'
+$ispac  = Join-Path $repo 'ssis\HotelBooking_ETL\bin\Development\HotelBooking_ETL.ispac'
 
 # 1. Chạy FULL Load với batch 2015-2016
 & $dtexec /Project $ispac /Package '00_Master_Orchestrator.dtsx' `
   /SET '\Package.Variables[$Package::LoadType];FULL' `
-  /SET '\Package.Variables[$Package::SourceFile];C:\Users\ADMIN\Desktop\Hotel-Booking-Demand\data\batches\batch_01_initial_2015_2016.csv'
+  /SET ("\Package.Variables[`$Package::SourceFile];" + (Join-Path $repo 'data\batches\batch_01_initial_2015_2016.csv'))
 
 # 2. Chạy INCREMENTAL Load với batch 2017 (nối tiếp vào DW & cập nhật Watermark)
 & $dtexec /Project $ispac /Package '00_Master_Orchestrator.dtsx' `
   /SET '\Package.Variables[$Package::LoadType];INCREMENTAL' `
-  /SET '\Package.Variables[$Package::SourceFile];C:\Users\ADMIN\Desktop\Hotel-Booking-Demand\data\batches\batch_02_incremental_2017.csv'
+  /SET ("\Package.Variables[`$Package::SourceFile];" + (Join-Path $repo 'data\batches\batch_02_incremental_2017.csv'))
 ```
 
 ### Mở trong Visual Studio (chụp sơ đồ báo cáo)

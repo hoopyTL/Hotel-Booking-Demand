@@ -12,7 +12,7 @@
   <DataSourceViews/>
   <DeploymentModelSpecificContent>
     <Manifest>
-      <SSIS:Project xmlns:SSIS="www.microsoft.com/SqlServer/SSIS" SSIS:ProtectionLevel="EncryptSensitiveWithUserKey">
+      <SSIS:Project xmlns:SSIS="www.microsoft.com/SqlServer/SSIS" SSIS:ProtectionLevel="DontSaveSensitive">
         <SSIS:Properties>
           <SSIS:Property SSIS:Name="ID">{22a0eefb-3e68-44d9-8088-b9a20fa4a3d1}</SSIS:Property>
           <SSIS:Property SSIS:Name="Name">HotelBooking_ETL</SSIS:Property>
@@ -26,7 +26,6 @@
           <SSIS:Property SSIS:Name="CreatorComputerName">DESKTOP-29LD447</SSIS:Property>
           <SSIS:Property SSIS:Name="Description">
           </SSIS:Property>
-          <SSIS:Property SSIS:Name="PasswordVerifier" SSIS:Sensitive="1">AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAFq46W5LUP021tuebdFNwGAAAAAACAAAAAAAQZgAAAAEAACAAAADBbkoV+XE3fv3gRDQUkPVVRl5xwackiB9P1kJBa0L2ZQAAAAAOgAAAAAIAACAAAAC9iK5e/AKSKmmYqpgiFFkH1VfACZ2etJOQJl564c3dSZAAAABKYHYJpPbA1/QD4nLKHdXnwipv0sMM5kOFa+/UvP5IGEn6OUEHCAnmFJLH84hScbPSrsQECGVonnpTZHtIfVIYYU9Nc6Cnsadno8dtPIZ0JttMeaA1krJE0HD3CpFSI624Z5eWt17ItrkDAsRwJ3MWUooKg1m+LDR1O3Rrbghqz7qxJHnz/bIspyyBMiKESuVAAAAArbRziX2k0yegomLAy19XcWYNVlVuV8HuRdN4E7ufNOwkmXGMmFd/oiwOAzCnn4SnsLnp8qNG61J0mirQ3X01hA==</SSIS:Property>
           <SSIS:Property SSIS:Name="FormatVersion">1</SSIS:Property>
         </SSIS:Properties>
         <SSIS:Packages>
@@ -53,7 +52,7 @@
                 <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
                 <SSIS:Property SSIS:Name="Description">
                 </SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">1</SSIS:Property>
+                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
               </SSIS:Properties>
               <SSIS:Parameters/>
             </SSIS:PackageMetaData>
@@ -70,7 +69,7 @@
                 <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
                 <SSIS:Property SSIS:Name="Description">
                 </SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">1</SSIS:Property>
+                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
               </SSIS:Properties>
               <SSIS:Parameters>
                 <SSIS:Parameter SSIS:Name="LoadType">
@@ -97,7 +96,7 @@
                     <SSIS:Property SSIS:Name="IncludeInDebugDump">0</SSIS:Property>
                     <SSIS:Property SSIS:Name="Required">0</SSIS:Property>
                     <SSIS:Property SSIS:Name="Sensitive">0</SSIS:Property>
-                    <SSIS:Property SSIS:Name="Value">C:\Users\ADMIN\Desktop\Hotel-Booking-Demand\data\raw\hotel_bookings.csv</SSIS:Property>
+                    <SSIS:Property SSIS:Name="Value">..\..\data\raw\hotel_bookings.csv</SSIS:Property>
                     <SSIS:Property SSIS:Name="DataType">18</SSIS:Property>
                   </SSIS:Properties>
                 </SSIS:Parameter>
@@ -445,7 +444,7 @@
                 <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
                 <SSIS:Property SSIS:Name="Description">
                 </SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">1</SSIS:Property>
+                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
               </SSIS:Properties>
               <SSIS:Parameters>
                 <SSIS:Parameter SSIS:Name="SourceBatchId">
@@ -614,7 +613,7 @@
             <SSIS:PackageMetaData SSIS:Name="03_Load_DDS_Dimensions.dtsx">
               <SSIS:Properties>
                 <SSIS:Property SSIS:Name="ID">{898A19CC-0A20-47CE-8A45-50F01DDB1C15}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">Package2</SSIS:Property>
+                <SSIS:Property SSIS:Name="Name">03_Load_DDS_Dimensions</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionBuild">0</SSIS:Property>
@@ -624,14 +623,14 @@
                 <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
                 <SSIS:Property SSIS:Name="Description">
                 </SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">1</SSIS:Property>
+                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
               </SSIS:Properties>
               <SSIS:Parameters/>
             </SSIS:PackageMetaData>
             <SSIS:PackageMetaData SSIS:Name="04_Load_DDS_Fact.dtsx">
               <SSIS:Properties>
                 <SSIS:Property SSIS:Name="ID">{8FC05A90-2AC9-495A-91D9-C810D2E19848}</SSIS:Property>
-                <SSIS:Property SSIS:Name="Name">Package3</SSIS:Property>
+                <SSIS:Property SSIS:Name="Name">04_Load_DDS_Fact</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionMajor">1</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionMinor">0</SSIS:Property>
                 <SSIS:Property SSIS:Name="VersionBuild">0</SSIS:Property>
@@ -641,7 +640,7 @@
                 <SSIS:Property SSIS:Name="PackageFormatVersion">8</SSIS:Property>
                 <SSIS:Property SSIS:Name="Description">
                 </SSIS:Property>
-                <SSIS:Property SSIS:Name="ProtectionLevel">1</SSIS:Property>
+                <SSIS:Property SSIS:Name="ProtectionLevel">0</SSIS:Property>
               </SSIS:Properties>
               <SSIS:Parameters/>
             </SSIS:PackageMetaData>
@@ -661,7 +660,7 @@
         <ConnectionProviderMappings/>
         <ConnectionSecurityMappings/>
         <DatabaseStorageLocations/>
-        <TargetServerVersion>SQLServer2025</TargetServerVersion>
+        <TargetServerVersion>SQLServer2022</TargetServerVersion>
         <AzureMode>false</AzureMode>
         <LinkedAzureTenantId/>
         <LinkedAzureAccountId/>

@@ -14,7 +14,7 @@ param(
     [int]$IntervalMinutes = 1,
     [string]$DailyTime = "02:00",
     [string]$TaskName = "HotelBooking_SSIS_AutoETL",
-    [string]$ProjectRoot = "C:\Users\ADMIN\Desktop\Hotel-Booking-Demand"
+    [string]$ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 )
 
 $ErrorActionPreference = "Stop"
@@ -49,7 +49,7 @@ switch ($Action) {
             Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
         }
 
-        $argString = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$runnerScript`""
+        $argString = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$runnerScript`" -ProjectRoot `"$ProjectRoot`""
         $taskAction = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $argString -WorkingDirectory $ProjectRoot
 
         if ($ScheduleType -eq "Demo") {

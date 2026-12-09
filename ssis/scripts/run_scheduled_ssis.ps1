@@ -6,7 +6,7 @@
 # - Moves processed files to data/archive/ (or data/failed/ on error).
 # ==============================================================================
 param(
-    [string]$ProjectRoot = "C:\Users\ADMIN\Desktop\Hotel-Booking-Demand",
+    [string]$ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path,
     [string]$DtexecPath = "C:\Program Files\Microsoft SQL Server\160\DTS\Binn\DTExec.exe"
 )
 

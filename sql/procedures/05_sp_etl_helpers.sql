@@ -1,6 +1,8 @@
 -- ============================================================================
--- 05_sp_etl_helpers.sql
--- Các Stored Procedures hỗ trợ SSIS: Khởi tạo Dim_Date, Logging Batch, Clean Staging
+-- 05_sp_etl_helpers.sql (Tùy chọn / Reference T-SQL Helpers)
+-- Lưu ý: Pipeline chính thức chạy bằng 5 package Pure SSIS Data Flow (00 -> 04)
+-- không phụ thuộc các SP này. Script này cung cấp Stored Procedures tham khảo
+-- / dự phòng đã đồng bộ logic với SSIS (HASHBYTES bỏ CR, Dim_Date join, watermark đơn điệu).
 -- ============================================================================
 
 USE [HotelBooking_DW];
@@ -170,7 +172,7 @@ BEGIN
                 r.[reserved_room_type], r.[assigned_room_type], r.[booking_changes], r.[deposit_type],
                 r.[agent], r.[company], r.[days_in_waiting_list], r.[customer_type], r.[adr],
                 r.[required_car_parking_spaces], r.[total_of_special_requests],
-                r.[reservation_status], r.[reservation_status_date]
+                r.[reservation_status], REPLACE(r.[reservation_status_date], CHAR(13), '')
             )) AS [row_hash],
             LTRIM(RTRIM(r.[hotel])) AS [hotel],
             CAST(TRY_CAST(r.[is_canceled] AS INT) AS BIT) AS [is_canceled],
@@ -516,14 +518,10 @@ BEGIN
       );
 
     -- 5.9b. Insert Fact_Daily_Stay_Snapshot (Phân rã từng đêm lưu trú cho các booking Check-Out có total_nights > 0)
+    -- Đồng bộ với SSIS 04_Load_DDS_Fact: join trực tiếp dải ngày dw.Dim_Date (không giới hạn số đêm tối đa)
     SET LANGUAGE us_english;
     SET DATEFIRST 1;
 
-    ;WITH Numbers AS (
-        SELECT 0 AS n
-        UNION ALL
-        SELECT n + 1 FROM Numbers WHERE n < 100
-    )
     INSERT INTO [dw].[Fact_Daily_Stay_Snapshot] (
         [booking_source_id], [batch_id],
         [stay_date_key], [hotel_key], [assigned_room_type_key],
@@ -533,18 +531,19 @@ BEGIN
     SELECT
         c.[staging_row_id] AS [booking_source_id],
         c.[batch_id],
-        CONVERT(INT, CONVERT(CHAR(8), DATEADD(DAY, num.n, c.[arrival_date]), 112)) AS [stay_date_key],
+        dd.[date_key] AS [stay_date_key],
         dh.[hotel_key],
         dr_ass.[room_type_key] AS [assigned_room_type_key],
         dms.[market_segment_key],
         dbp.[booking_profile_key],
-        num.n + 1 AS [night_index],
+        DATEDIFF(DAY, c.[arrival_date], dd.[full_date]) + 1 AS [night_index],
         1 AS [night_count],
-        CASE WHEN DATEPART(WEEKDAY, DATEADD(DAY, num.n, c.[arrival_date])) IN (6, 7) THEN 1 ELSE 0 END AS [is_weekend_night],
+        CASE WHEN DATEPART(WEEKDAY, dd.[full_date]) IN (6, 7) THEN 1 ELSE 0 END AS [is_weekend_night],
         c.[adr] AS [daily_revenue]
     FROM [stg].[hotel_bookings_clean] c
-    INNER JOIN Numbers num
-        ON num.n < c.[total_nights]
+    INNER JOIN [dw].[Dim_Date] dd
+        ON dd.[full_date] >= c.[arrival_date]
+       AND dd.[full_date] < DATEADD(DAY, c.[total_nights], c.[arrival_date])
     INNER JOIN [dw].[Dim_Hotel] dh ON dh.[hotel_name] = c.[hotel]
     INNER JOIN [dw].[Dim_Room_Type] dr_ass ON dr_ass.[room_type_code] = c.[assigned_room_type]
     INNER JOIN [dw].[Dim_Market_Segment] dms ON dms.[market_segment_name] = c.[market_segment]
@@ -559,10 +558,9 @@ BEGIN
       AND NOT EXISTS (
           SELECT 1 FROM [dw].[Fact_Daily_Stay_Snapshot] fd
           WHERE fd.[booking_source_id] = c.[staging_row_id]
-      )
-    OPTION (MAXRECURSION 0);
+      );
 
-    -- 5.10. Cập nhật Watermark
+    -- 5.10. Cập nhật Watermark (chỉ tiến lên đơn điệu, đồng bộ với SSIS 04_Load_DDS_Fact)
     DECLARE @MaxArrivalDate VARCHAR(20);
     SELECT @MaxArrivalDate = CONVERT(VARCHAR(20), MAX([arrival_date]), 23)
     FROM [stg].[hotel_bookings_clean]
@@ -574,7 +572,11 @@ BEGIN
         SET [last_watermark_value] = @MaxArrivalDate,
             [last_batch_id]        = @BatchId,
             [updated_at]           = SYSDATETIME()
-        WHERE [entity_name] = 'hotel_bookings';
+        WHERE [entity_name] = 'hotel_bookings'
+          AND (
+              TRY_CONVERT(DATE, [last_watermark_value], 23) IS NULL
+              OR TRY_CONVERT(DATE, [last_watermark_value], 23) <= TRY_CONVERT(DATE, @MaxArrivalDate, 23)
+          );
     END
 END
 GO
