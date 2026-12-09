@@ -28,6 +28,18 @@ SQL Server (HotelBooking_DW):
    └──► Streamlit + Gemini AI Analytics App (ai/app.py ──► reads [dw].*)
 ```
 
+## Technology Stack Alignment (Pure SSIS vs Original PDF Brief)
+
+While the original project handout (`docs/requirements/2627. Yêu cầu_unlocked.pdf`) suggested Mage.ai and dbt for Sections 3.1–3.2, this implementation intentionally standardizes on a cohesive **Microsoft BI Pure SSIS** stack covering every functional requirement 1-to-1:
+
+| Original Brief Requirement | Implemented Equivalent in This Repository |
+|---|---|
+| **3.1 Ingestion, Full/Incremental & Logging (Mage.ai)** | `00_Master_Orchestrator.dtsx` + `01_Ingest_CSV_To_RawStaging.dtsx` + Windows Task Scheduler (`ssis/scripts/`) + `meta.etl_batch_log` / `meta.etl_watermark` + duplicate-file guard (`50062` / `50002`, checks full path & filename) |
+| **3.2 Cleaning, Lineage & Data Quality Tests (dbt)** | `02_Validate_And_Clean_Staging.dtsx` (5-rule Conditional Split Quarantine + `meta.data_quality_log`) → `03_Load_DDS_Dimensions.dtsx` → `04_Load_DDS_Fact.dtsx` + automated SQL audit gates (`50004–50055`) reconciling `Raw = Clean + Error` and cent-exact Fact totals |
+| **3.3 SQL Server Data Warehouse** | `HotelBooking_DW` (`[stg]`, `[dw]` 9 Dims + 2 Facts Galaxy Schema, `[meta]`, `[mining]`) |
+| **3.4 Power BI Semantic Model & Dashboards** | `HotelBooking_BI.pbip` / `.pbix` (VertiPaq Tabular OLAP: 17 tables, 17 relationships, 6 hierarchies, 40 DAX, 4 pages `Q1`–`Q6` + Drill-Through) |
+| **3.5 Generative AI Analytics** | `ai/app.py` (Streamlit + Gemini `gemini-2.5-flash` grounded on read-only parameterized SQL from `[dw].*`, zero LLM SQL generation) |
+
 ## Repository layout
 
 | Path | Contents |
@@ -55,14 +67,15 @@ SQL Server (HotelBooking_DW):
 
 1. Download `hotel_bookings.csv` from the [Kaggle dataset page](https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand) and place it in `data/raw/`.
 
-2. In SQL Server Management Studio (against `.\SQLEXPRESS`), execute the DDL & helper scripts in order:
+2. In SQL Server Management Studio (against `.\SQLEXPRESS`), execute the DDL scripts in order (`05_sp_etl_helpers.sql` is an optional T-SQL reference/fallback — Pure SSIS packages `00`–`04` do not depend on it):
 
    ```text
    sql/ddl/01_init_databases_and_schemas.sql
    sql/ddl/02_ddl_metadata.sql
    sql/ddl/03_ddl_staging.sql
    sql/ddl/04_ddl_dds_dw.sql
-   sql/procedures/05_sp_etl_helpers.sql
+   # Optional reference stored procedures:
+   # sql/procedures/05_sp_etl_helpers.sql
    ```
 
 3. Install Python dependencies:
@@ -85,18 +98,19 @@ python scripts/split_incremental_batches.py --input data/raw/hotel_bookings.csv 
 Run `00_Master_Orchestrator.dtsx` (`01_Ingest_CSV_To_RawStaging` → `02_Validate_And_Clean_Staging` → `03_Load_DDS_Dimensions` → `04_Load_DDS_Fact`) via Visual Studio or `DTExec.exe`:
 
 ```powershell
+$repo   = (Get-Location).Path
 $dtexec = 'C:\Program Files\Microsoft SQL Server\160\DTS\Binn\DTExec.exe'
-$ispac  = '.\ssis\HotelBooking_ETL\bin\Development\HotelBooking_ETL.ispac'
+$ispac  = Join-Path $repo 'ssis\HotelBooking_ETL\bin\Development\HotelBooking_ETL.ispac'
 
 # 1. FULL load (2015–2016)
 & $dtexec /Proj $ispac /Pack '00_Master_Orchestrator.dtsx' `
   /SET '\Package.Variables[$Package::LoadType];FULL' `
-  /SET '\Package.Variables[$Package::SourceFile];C:\Users\ADMIN\Desktop\Hotel-Booking-Demand\data\batches\batch_01_initial_2015_2016.csv'
+  /SET ("\Package.Variables[`$Package::SourceFile];" + (Join-Path $repo 'data\batches\batch_01_initial_2015_2016.csv'))
 
 # 2. INCREMENTAL load (2017) — or drop into data/incoming/ for automatic scheduled loading
 & $dtexec /Proj $ispac /Pack '00_Master_Orchestrator.dtsx' `
   /SET '\Package.Variables[$Package::LoadType];INCREMENTAL' `
-  /SET '\Package.Variables[$Package::SourceFile];C:\Users\ADMIN\Desktop\Hotel-Booking-Demand\data\batches\batch_02_incremental_2017.csv'
+  /SET ("\Package.Variables[`$Package::SourceFile];" + (Join-Path $repo 'data\batches\batch_02_incremental_2017.csv'))
 ```
 
 Manage the Windows Task Scheduler job (`HotelBooking_SSIS_AutoETL` — polls `data/incoming/*.csv`, runs `INCREMENTAL` SSIS, moves files to `data/archive/` or `data/failed/`):

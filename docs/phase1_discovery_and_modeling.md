@@ -18,7 +18,7 @@
 
 ### 1.2. Quy mô & Mô tả sơ lược 32 thuộc tính của Dataset
 - **Quy mô:** **`119,390` bản ghi** × **`32` cột**, ghi nhận các đơn đặt phòng có ngày đến dự kiến (`arrival_date`) từ **01/07/2015 đến 31/08/2017**.
-- **Phân nhóm 32 thuộc tính nguồn ([hotel_bookings.csv](Hotel-Booking-Demand/data/raw/hotel_bookings.csv)):**
+- **Phân nhóm 32 thuộc tính nguồn ([hotel_bookings.csv](../data/raw/hotel_bookings.csv)):**
 
 | Nhóm thông tin | Các cột thuộc tính trong Dataset | Ý nghĩa nghiệp vụ sơ lược |
 | :--- | :--- | :--- |
@@ -39,7 +39,7 @@
 
 ## II. DATA PROFILING: CÁC TÌNH HUỐNG CẦN XỬ LÝ KHI ĐƯA VÀO DW
 
-Kết quả chạy script [data_profiling.py](Hotel-Booking-Demand/scripts/data_profiling.py) trực tiếp trên `119,390` bản ghi của file `data/raw/hotel_bookings.csv` cho thấy **9 tình huống dữ liệu thực tế** cần xử lý trong quá trình ETL bằng SSIS:
+Kết quả chạy script [data_profiling.py](../scripts/data_profiling.py) trực tiếp trên `119,390` bản ghi của file `data/raw/hotel_bookings.csv` cho thấy **9 tình huống dữ liệu thực tế** cần xử lý trong quá trình ETL bằng SSIS:
 
 ### 2.1. Bảng tổng hợp các tình huống xử lý dữ liệu (Data Quality & Profiling Matrix)
 
@@ -279,7 +279,7 @@ Giả sử đơn đặt phòng `BK001` tại `Resort Hotel` (trạng thái `Chec
 
 ## IV. THIẾT KẾ STAGING DB & CÁC BẢNG METADATA (PHỤC VỤ SSIS)
 
-Toàn bộ mã lệnh khởi tạo đã được viết sẵn tại thư mục [sql/ddl/](Hotel-Booking-Demand/sql/ddl/) và [sql/procedures/05_sp_etl_helpers.sql](Hotel-Booking-Demand/sql/procedures/05_sp_etl_helpers.sql).
+Toàn bộ mã lệnh khởi tạo đã được viết sẵn tại thư mục [sql/ddl/](../sql/ddl/) và [sql/procedures/05_sp_etl_helpers.sql](../sql/procedures/05_sp_etl_helpers.sql).
 
 ```mermaid
 flowchart LR
@@ -293,18 +293,18 @@ flowchart LR
 ```
 
 ### 4.1. Thiết kế Staging Schema (`[stg]`)
-1. **`stg.hotel_bookings_raw`** ([03_ddl_staging.sql](Hotel-Booking-Demand/sql/ddl/03_ddl_staging.sql#L9-L51)):
+1. **`stg.hotel_bookings_raw`** ([03_ddl_staging.sql](../sql/ddl/03_ddl_staging.sql#L9-L51)):
    - Lưu nguyên trạng 32 cột từ CSV dưới kiểu `VARCHAR(50..100)` để SSIS Flat File Source không bao giờ bị lỗi dừng đột ngột khi gặp chuỗi `'NA'` hoặc `'NULL'`.
    - Cột kỹ thuật: `staging_row_id` (`BIGINT IDENTITY PK`), `batch_id`, `source_file_name`, `loaded_at`, `row_hash` (`VARBINARY(32)`).
-2. **`stg.hotel_bookings_clean`** ([03_ddl_staging.sql](Hotel-Booking-Demand/sql/ddl/03_ddl_staging.sql#L54-L103)):
+2. **`stg.hotel_bookings_clean`** ([03_ddl_staging.sql](../sql/ddl/03_ddl_staging.sql#L54-L103)):
    - Dữ liệu đã ép kiểu chuẩn (`DATE`, `INT`, `DECIMAL(12,2)`, `BIT`), đã chuyển `'NA'`/`'NULL'` $\rightarrow$ `0`/`'UNK'`, `'Undefined'` $\rightarrow$ `'SC'`/`'Unknown'`, đã ghép `arrival_date`, suy xuất `booking_date`, tính `total_nights`, `total_guests`, `estimated_revenue`, `actual_revenue`, `lost_revenue` và 4 cờ chất lượng (`is_room_changed`, `is_adr_outlier`, `is_zero_guest`, `is_exact_duplicate`).
-3. **`stg.hotel_bookings_error`** ([03_ddl_staging.sql](Hotel-Booking-Demand/sql/ddl/03_ddl_staging.sql#L106-L125)):
+3. **`stg.hotel_bookings_error`** ([03_ddl_staging.sql](../sql/ddl/03_ddl_staging.sql#L106-L125)):
    - Bảng Quarantine lưu các bản ghi vi phạm lỗi nghiêm trọng (như dòng `14,970` có `adr = -6.38`) kèm `error_code`, `error_reason` và `logged_at`.
 
 ### 4.2. Thiết kế Metadata Schema (`[meta]`)
-1. **`meta.etl_batch_log`** ([02_ddl_metadata.sql](Hotel-Booking-Demand/sql/ddl/02_ddl_metadata.sql#L10-L26)):
+1. **`meta.etl_batch_log`** ([02_ddl_metadata.sql](../sql/ddl/02_ddl_metadata.sql#L10-L26)):
    - Theo dõi từng lần thực thi SSIS Package: `batch_id` (`PK`), `package_name`, `load_type` (`'FULL'` / `'INCREMENTAL'`), `source_file`, `start_time`, `end_time`, `status` (`'RUNNING'`, `'SUCCESS'`, `'FAILED'`), `rows_extracted`, `rows_inserted`, `rows_updated`, `rows_rejected`, `error_message`.
-2. **`meta.etl_watermark`** ([02_ddl_metadata.sql](Hotel-Booking-Demand/sql/ddl/02_ddl_metadata.sql#L29-L42)):
-   - Quản lý mốc dữ liệu đã nạp (`entity_name = 'hotel_bookings'`, `watermark_column = 'arrival_date'`, `last_watermark_value`, `last_batch_id`) để hỗ trợ chạy Incremental Load (mô phỏng qua 2 batch [batch_01_initial_2015_2016.csv](Hotel-Booking-Demand/data/batches/batch_01_initial_2015_2016.csv) và [batch_02_incremental_2017.csv](Hotel-Booking-Demand/data/batches/batch_02_incremental_2017.csv)).
-3. **`meta.data_quality_log`** ([02_ddl_metadata.sql](Hotel-Booking-Demand/sql/ddl/02_ddl_metadata.sql#L45-L58)):
+2. **`meta.etl_watermark`** ([02_ddl_metadata.sql](../sql/ddl/02_ddl_metadata.sql#L29-L42)):
+   - Quản lý mốc dữ liệu đã nạp (`entity_name = 'hotel_bookings'`, `watermark_column = 'arrival_date'`, `last_watermark_value`, `last_batch_id`) để hỗ trợ chạy Incremental Load (mô phỏng qua 2 batch [batch_01_initial_2015_2016.csv](../data/batches/batch_01_initial_2015_2016.csv) và [batch_02_incremental_2017.csv](../data/batches/batch_02_incremental_2017.csv)).
+3. **`meta.data_quality_log`** ([02_ddl_metadata.sql](../sql/ddl/02_ddl_metadata.sql#L45-L58)):
    - Ghi nhận tự động số lượng bản ghi vi phạm từng quy tắc chất lượng dữ liệu (`ERR_NEGATIVE_ADR`, `WARN_ADR_OUTLIER`, `WARN_ZERO_GUESTS`, `INFO_EXACT_DUPLICATE`) trong mỗi `batch_id`.
