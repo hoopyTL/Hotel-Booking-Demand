@@ -396,6 +396,163 @@ table _Measures
 		displayFolder: 07. Tóm tắt AI điều hành
 		lineageTag: 9c3e8f6d-4e7a-4f1b-d6c5-3a2f1e0d9b86
 
+	measure 'AI Summary Page 2 (Market)' =
+			VAR _HasExtraFilter =
+			    ISFILTERED('Dim_Date'[Mùa (VN)])
+			        || ISFILTERED('Dim_Date'[season])
+			        || ISFILTERED('Dim_Date'[Quarter Label])
+			        || ISFILTERED('Dim_Date'[quarter])
+			        || ISFILTERED('Dim_Date'[Year-Month])
+			        || ISFILTERED('Dim_Date'[month_name])
+			        || ISFILTERED('Dim_Date'[month_number])
+			        || ISFILTERED('Dim_Date'[week_of_year])
+			        || ISFILTERED('Dim_Date'[day_of_month])
+			        || ISFILTERED('Dim_Date'[day_of_week])
+			        || ISFILTERED('Dim_Date'[day_name])
+			        || ISFILTERED('Dim_Date'[is_weekend])
+			        || ISFILTERED('Dim_Date'[full_date])
+			        || ISFILTERED('Dim_Reservation_Status')
+			        || ISFILTERED('Dim_Country')
+			        || ISFILTERED('Dim_Market_Segment')
+			        || ISFILTERED('Dim_Distribution_Channel')
+			        || ISFILTERED('Dim_Room_Type')
+			        || ISFILTERED('Dim_Booking_Profile')
+			        || ISFILTERED('Dim_Agent_Company')
+			VAR _YearCount = COUNTROWS(VALUES('Dim_Date'[year]))
+			VAR _HotelCount = COUNTROWS(VALUES('Dim_Hotel'[hotel_name]))
+			VAR _CanUseGemini =
+			    NOT _HasExtraFilter
+			        && NOT (ISFILTERED('Dim_Date'[year]) && _YearCount > 1)
+			        && NOT (ISFILTERED('Dim_Hotel'[hotel_name]) && _HotelCount > 1)
+			VAR _YearKey = IF(ISFILTERED('Dim_Date'[year]) && _YearCount = 1, FORMAT(SELECTEDVALUE('Dim_Date'[year]), "0"), "ALL")
+			VAR _HotelKey = IF(ISFILTERED('Dim_Hotel'[hotel_name]) && _HotelCount = 1, SELECTEDVALUE('Dim_Hotel'[hotel_name]), "ALL")
+			VAR _SummaryKey = "P2|" & _YearKey & "|" & _HotelKey
+			VAR _GeminiText =
+			    IF(
+			        _CanUseGemini,
+			        LOOKUPVALUE('AI_Executive_Summary'[ai_summary], 'AI_Executive_Summary'[summary_key], _SummaryKey),
+			        BLANK()
+			    )
+			VAR _Mode = IF(_CanUseGemini, LOOKUPVALUE('AI_Executive_Summary'[source_mode], 'AI_Executive_Summary'[summary_key], _SummaryKey), BLANK())
+			VAR _Model = IF(_CanUseGemini, LOOKUPVALUE('AI_Executive_Summary'[model_name], 'AI_Executive_Summary'[summary_key], _SummaryKey), BLANK())
+			VAR _Badge = IF(_Mode = "GEMINI", "Gemini AI (" & _Model & ")", "Tóm tắt chuẩn hóa (" & _Model & ")")
+			VAR _Total = [Total Bookings]
+			VAR _CancelRate = [Cancellation Rate (%)]
+			VAR _ActualRev = [Total Actual Revenue]
+			VAR _LostRev = [Total Lost Revenue]
+			VAR _WAdr = [Weighted ADR]
+			VAR _DaxFallback =
+			    IF(
+			        ISBLANK(_Total) || _Total = 0,
+			        "Không có dữ liệu thị trường/kênh bán phù hợp với tổ hợp bộ lọc hiện tại.",
+			        "Lát cắt thị trường đang lọc ghi nhận "
+			            & FORMAT(_Total, "#,0") & " đơn đặt phòng, doanh thu thực tế "
+			            & FORMAT(_ActualRev, "€#,0") & " (Weighted ADR "
+			            & FORMAT(_WAdr, "€#,0.00") & "), tỷ lệ hủy "
+			            & FORMAT(_CancelRate, "0.0%") & " và giá trị thất thoát "
+			            & FORMAT(_LostRev, "€#,0") & "."
+			    )
+			RETURN
+			    IF(
+			        NOT ISBLANK(_GeminiText),
+			        "[" & _Badge & "] " & _GeminiText,
+			        "[Tóm tắt động DAX] " & _DaxFallback
+			    )
+		displayFolder: 07. Tóm tắt AI điều hành
+		lineageTag: 4a9e1c2b-7d3f-4b8a-9c5e-1f2a3b4c5d02
+
+	measure 'AI Summary Page 3 (Diagnostic)' =
+			VAR _HasExtraFilter =
+			    ISFILTERED('Dim_Date')
+			        || ISFILTERED('Dim_Reservation_Status')
+			        || ISFILTERED('Dim_Country')
+			        || ISFILTERED('Dim_Market_Segment')
+			        || ISFILTERED('Dim_Distribution_Channel')
+			        || ISFILTERED('Dim_Room_Type')
+			        || ISFILTERED('Dim_Booking_Profile')
+			        || ISFILTERED('Dim_Agent_Company')
+			VAR _HotelCount = COUNTROWS(VALUES('Dim_Hotel'[hotel_name]))
+			VAR _CanUseGemini =
+			    NOT _HasExtraFilter
+			        && NOT (ISFILTERED('Dim_Hotel'[hotel_name]) && _HotelCount > 1)
+			VAR _HotelKey = IF(ISFILTERED('Dim_Hotel'[hotel_name]) && _HotelCount = 1, SELECTEDVALUE('Dim_Hotel'[hotel_name]), "ALL")
+			VAR _SummaryKey = "P3|ALL|" & _HotelKey
+			VAR _GeminiText =
+			    IF(
+			        _CanUseGemini,
+			        LOOKUPVALUE('AI_Executive_Summary'[ai_summary], 'AI_Executive_Summary'[summary_key], _SummaryKey),
+			        BLANK()
+			    )
+			VAR _Mode = IF(_CanUseGemini, LOOKUPVALUE('AI_Executive_Summary'[source_mode], 'AI_Executive_Summary'[summary_key], _SummaryKey), BLANK())
+			VAR _Model = IF(_CanUseGemini, LOOKUPVALUE('AI_Executive_Summary'[model_name], 'AI_Executive_Summary'[summary_key], _SummaryKey), BLANK())
+			VAR _Badge = IF(_Mode = "GEMINI", "Gemini AI (" & _Model & ")", "Tóm tắt chuẩn hóa (" & _Model & ")")
+			VAR _Total = [Total Bookings]
+			VAR _LeadCancel = [Avg Lead Time (Canceled)]
+			VAR _LeadOk = [Avg Lead Time (Check-Out)]
+			VAR _RoomChg = [Room Change Rate (%)]
+			VAR _DailyNights = [Daily Room Nights Occupied]
+			VAR _DailyRev = [Daily Allocated Revenue]
+			VAR _DaxFallback =
+			    IF(
+			        ISBLANK(_Total) || _Total = 0,
+			        "Không có dữ liệu chẩn đoán & lưu trú phù hợp với bộ lọc hiện tại.",
+			        "Phạm vi đang lọc: Lead Time trung bình đơn hủy đạt "
+			            & FORMAT(_LeadCancel, "#,0.0") & " ngày so với "
+			            & FORMAT(_LeadOk, "#,0.0") & " ngày ở đơn Check-Out; tỷ lệ đổi phòng "
+			            & FORMAT(_RoomChg, "0.0%") & ". Công suất lưu trú thực tế đạt "
+			            & FORMAT(_DailyNights, "#,0") & " đêm phòng với doanh thu phân bổ "
+			            & FORMAT(_DailyRev, "€#,0") & "."
+			    )
+			RETURN
+			    IF(
+			        NOT ISBLANK(_GeminiText),
+			        "[" & _Badge & "] " & _GeminiText,
+			        "[Tóm tắt động DAX] " & _DaxFallback
+			    )
+		displayFolder: 07. Tóm tắt AI điều hành
+		lineageTag: 5b0f2d3c-8e4a-4c9b-ad6f-2a3b4c5d6e03
+
+	measure 'AI Summary Page 4 (Mining)' =
+			VAR _HasMiningFilter =
+			    ISFILTERED('Mining_Customer_Clusters')
+			        || ISFILTERED('Mining_Cancellation_Predictions')
+			        || ISFILTERED('Mining_Feature_Importance')
+			        || ISFILTERED('Mining_Model_Metrics')
+			        || ISFILTERED('Mining_Association_Rules')
+			VAR _SummaryKey = "P4|ALL|ALL"
+			VAR _GeminiText =
+			    IF(
+			        NOT _HasMiningFilter,
+			        LOOKUPVALUE('AI_Executive_Summary'[ai_summary], 'AI_Executive_Summary'[summary_key], _SummaryKey),
+			        BLANK()
+			    )
+			VAR _Mode = IF(NOT _HasMiningFilter, LOOKUPVALUE('AI_Executive_Summary'[source_mode], 'AI_Executive_Summary'[summary_key], _SummaryKey), BLANK())
+			VAR _Model = IF(NOT _HasMiningFilter, LOOKUPVALUE('AI_Executive_Summary'[model_name], 'AI_Executive_Summary'[summary_key], _SummaryKey), BLANK())
+			VAR _Badge = IF(_Mode = "GEMINI", "Gemini AI (" & _Model & ")", "Tóm tắt chuẩn hóa (" & _Model & ")")
+			VAR _Acc = [Mining Best Accuracy]
+			VAR _Auc = [Mining Best ROC-AUC]
+			VAR _Pred = [Mining Predicted Bookings]
+			VAR _HighRisk = [Mining High Risk Bookings]
+			VAR _ClusBook = [Cluster Bookings]
+			VAR _ClusCancel = [Cluster Cancel Rate]
+			VAR _ClusRev = [Cluster Actual Revenue]
+			VAR _DaxFallback =
+			    "Phạm vi khai phá đang lọc: mô hình tốt nhất đạt Accuracy "
+			        & FORMAT(_Acc, "0.00%") & " (ROC-AUC " & FORMAT(_Auc, "0.0000") & "), ghi nhận "
+			        & FORMAT(_HighRisk, "#,0") & " / " & FORMAT(_Pred, "#,0")
+			        & " đơn High Risk; nhóm phân cụm đang chọn gồm "
+			        & FORMAT(_ClusBook, "#,0") & " đơn (tỷ lệ hủy "
+			        & FORMAT(_ClusCancel, "0.0%") & ", doanh thu thực tế "
+			        & FORMAT(_ClusRev, "€#,0") & ")."
+			RETURN
+			    IF(
+			        NOT ISBLANK(_GeminiText),
+			        "[" & _Badge & "] " & _GeminiText,
+			        "[Tóm tắt động DAX] " & _DaxFallback
+			    )
+		displayFolder: 07. Tóm tắt AI điều hành
+		lineageTag: 6c1a3e4d-9f5b-4dac-be70-3b4c5d6e7f04
+
 	column Placeholder
 		dataType: string
 		isHidden

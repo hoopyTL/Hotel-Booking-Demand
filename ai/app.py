@@ -1,5 +1,6 @@
 import json
 import os
+import time
 from typing import Any
 
 import pandas as pd
@@ -100,37 +101,176 @@ def _load_monthly(engine, schema: str, year: int | None, hotel: str | None) -> p
     return _read_frame(engine, query, {"year": year, "hotel": hotel})
 
 
+def _load_breakdowns(
+    engine, schema: str, year: int | None, hotel: str | None
+) -> dict[str, list[dict[str, Any]]]:
+    params = {"year": year, "hotel": hotel}
+
+    by_hotel_df = _read_frame(
+        engine,
+        f"""
+        SELECT
+            hotel.hotel_name,
+            COUNT_BIG(*) AS total_bookings,
+            SUM(CASE WHEN status.reservation_status='Check-Out' THEN 1 ELSE 0 END) AS completed_bookings,
+            SUM(CASE WHEN status.is_canceled=1 THEN 1 ELSE 0 END) AS canceled_bookings,
+            CAST(100.0 * SUM(CASE WHEN status.is_canceled=1 THEN 1 ELSE 0 END) / COUNT_BIG(*) AS DECIMAL(6,2)) AS cancel_rate_pct,
+            CAST(SUM(CASE WHEN status.reservation_status='Check-Out' THEN booking.actual_revenue ELSE 0 END) AS DECIMAL(16,2)) AS actual_revenue_eur,
+            CAST(SUM(CASE WHEN status.is_canceled=1 THEN booking.lost_revenue ELSE 0 END) AS DECIMAL(16,2)) AS lost_revenue_eur,
+            CAST(
+                SUM(CASE WHEN status.reservation_status='Check-Out' AND booking.is_adr_outlier=0 THEN booking.actual_revenue ELSE 0 END)
+                / NULLIF(SUM(CASE WHEN status.reservation_status='Check-Out' AND booking.is_adr_outlier=0 THEN booking.total_nights ELSE 0 END), 0)
+            AS DECIMAL(10,2)) AS weighted_adr_eur,
+            CAST(AVG(CAST(booking.lead_time AS FLOAT)) AS DECIMAL(8,1)) AS avg_lead_time_days
+        FROM [{schema}].[Fact_Hotel_Booking] AS booking
+        INNER JOIN [{schema}].[Dim_Reservation_Status] AS status ON status.reservation_status_key=booking.reservation_status_key
+        INNER JOIN [{schema}].[Dim_Date] AS arrival_date ON arrival_date.date_key=booking.arrival_date_key
+        INNER JOIN [{schema}].[Dim_Hotel] AS hotel ON hotel.hotel_key=booking.hotel_key
+        WHERE (:year IS NULL OR arrival_date.[year]=:year)
+          AND (:hotel IS NULL OR hotel.hotel_name=:hotel)
+        GROUP BY hotel.hotel_name
+        ORDER BY hotel.hotel_name
+        """,
+        params,
+    )
+
+    by_segment_df = _read_frame(
+        engine,
+        f"""
+        SELECT
+            ms.market_segment_name,
+            COUNT_BIG(*) AS total_bookings,
+            SUM(CASE WHEN status.is_canceled=1 THEN 1 ELSE 0 END) AS canceled_bookings,
+            CAST(100.0 * SUM(CASE WHEN status.is_canceled=1 THEN 1 ELSE 0 END) / COUNT_BIG(*) AS DECIMAL(6,2)) AS cancel_rate_pct,
+            CAST(SUM(CASE WHEN status.reservation_status='Check-Out' THEN booking.actual_revenue ELSE 0 END) AS DECIMAL(16,2)) AS actual_revenue_eur,
+            CAST(SUM(CASE WHEN status.is_canceled=1 THEN booking.lost_revenue ELSE 0 END) AS DECIMAL(16,2)) AS lost_revenue_eur
+        FROM [{schema}].[Fact_Hotel_Booking] AS booking
+        INNER JOIN [{schema}].[Dim_Market_Segment] AS ms ON ms.market_segment_key=booking.market_segment_key
+        INNER JOIN [{schema}].[Dim_Reservation_Status] AS status ON status.reservation_status_key=booking.reservation_status_key
+        INNER JOIN [{schema}].[Dim_Date] AS arrival_date ON arrival_date.date_key=booking.arrival_date_key
+        INNER JOIN [{schema}].[Dim_Hotel] AS hotel ON hotel.hotel_key=booking.hotel_key
+        WHERE (:year IS NULL OR arrival_date.[year]=:year)
+          AND (:hotel IS NULL OR hotel.hotel_name=:hotel)
+        GROUP BY ms.market_segment_name
+        ORDER BY SUM(booking.actual_revenue) DESC
+        """,
+        params,
+    )
+
+    by_deposit_df = _read_frame(
+        engine,
+        f"""
+        SELECT
+            bp.deposit_type,
+            COUNT_BIG(*) AS total_bookings,
+            SUM(CASE WHEN status.is_canceled=1 THEN 1 ELSE 0 END) AS canceled_bookings,
+            CAST(100.0 * SUM(CASE WHEN status.is_canceled=1 THEN 1 ELSE 0 END) / COUNT_BIG(*) AS DECIMAL(6,2)) AS cancel_rate_pct,
+            CAST(SUM(CASE WHEN status.is_canceled=1 THEN booking.lost_revenue ELSE 0 END) AS DECIMAL(16,2)) AS lost_revenue_eur
+        FROM [{schema}].[Fact_Hotel_Booking] AS booking
+        INNER JOIN [{schema}].[Dim_Booking_Profile] AS bp ON bp.booking_profile_key=booking.booking_profile_key
+        INNER JOIN [{schema}].[Dim_Reservation_Status] AS status ON status.reservation_status_key=booking.reservation_status_key
+        INNER JOIN [{schema}].[Dim_Date] AS arrival_date ON arrival_date.date_key=booking.arrival_date_key
+        INNER JOIN [{schema}].[Dim_Hotel] AS hotel ON hotel.hotel_key=booking.hotel_key
+        WHERE (:year IS NULL OR arrival_date.[year]=:year)
+          AND (:hotel IS NULL OR hotel.hotel_name=:hotel)
+        GROUP BY bp.deposit_type
+        ORDER BY COUNT_BIG(*) DESC
+        """,
+        params,
+    )
+
+    top_countries_df = _read_frame(
+        engine,
+        f"""
+        SELECT TOP 5
+            c.country_name,
+            COUNT_BIG(*) AS total_bookings,
+            CAST(100.0 * SUM(CASE WHEN status.is_canceled=1 THEN 1 ELSE 0 END) / COUNT_BIG(*) AS DECIMAL(6,2)) AS cancel_rate_pct,
+            CAST(SUM(CASE WHEN status.reservation_status='Check-Out' THEN booking.actual_revenue ELSE 0 END) AS DECIMAL(16,2)) AS actual_revenue_eur,
+            CAST(SUM(CASE WHEN status.is_canceled=1 THEN booking.lost_revenue ELSE 0 END) AS DECIMAL(16,2)) AS lost_revenue_eur
+        FROM [{schema}].[Fact_Hotel_Booking] AS booking
+        INNER JOIN [{schema}].[Dim_Country] AS c ON c.country_key=booking.country_key
+        INNER JOIN [{schema}].[Dim_Reservation_Status] AS status ON status.reservation_status_key=booking.reservation_status_key
+        INNER JOIN [{schema}].[Dim_Date] AS arrival_date ON arrival_date.date_key=booking.arrival_date_key
+        INNER JOIN [{schema}].[Dim_Hotel] AS hotel ON hotel.hotel_key=booking.hotel_key
+        WHERE (:year IS NULL OR arrival_date.[year]=:year)
+          AND (:hotel IS NULL OR hotel.hotel_name=:hotel)
+        GROUP BY c.country_name
+        ORDER BY SUM(booking.actual_revenue) DESC
+        """,
+        params,
+    )
+
+    mining_models: list[dict[str, Any]] = []
+    mining_clusters: list[dict[str, Any]] = []
+    try:
+        mining_models = _read_frame(
+            engine,
+            "SELECT model_name, CAST(100.0 * accuracy AS DECIMAL(6,2)) AS accuracy_pct, "
+            "CAST(roc_auc AS DECIMAL(6,4)) AS roc_auc FROM [mining].[model_evaluation_metrics] ORDER BY roc_auc DESC",
+        ).to_dict(orient="records")
+        mining_clusters = _read_frame(
+            engine,
+            "SELECT cluster_label, booking_count, CAST(cancel_rate_pct AS DECIMAL(6,2)) AS cancel_rate_pct, "
+            "CAST(total_actual_revenue AS DECIMAL(16,2)) AS actual_revenue_eur "
+            "FROM [mining].[customer_clusters_summary] ORDER BY cancel_rate_pct DESC",
+        ).to_dict(orient="records")
+    except Exception:
+        pass
+
+    return {
+        "by_hotel": by_hotel_df.to_dict(orient="records"),
+        "by_market_segment": by_segment_df.to_dict(orient="records"),
+        "by_deposit_type": by_deposit_df.to_dict(orient="records"),
+        "top_5_countries": top_countries_df.to_dict(orient="records"),
+        "data_mining_models": mining_models,
+        "data_mining_clusters": mining_clusters,
+    }
+
+
 def _generate_insight(question: str, context: dict[str, Any]) -> str:
     api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
     if not api_key:
         raise RuntimeError("Set GEMINI_API_KEY in .env to enable AI insights.")
 
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     prompt = (
-        "Dữ liệu KPI dưới đây được truy vấn trực tiếp từ data warehouse. "
-        "Trả lời bằng tiếng Việt, chỉ nêu điều được số liệu hỗ trợ, trích số liệu cụ thể, "
+        "Dữ liệu KPI và bảng tổng hợp theo chiều dưới đây được truy vấn trực tiếp từ data warehouse HotelBooking_DW. "
+        "Hãy trả lời bằng tiếng Việt CÓ ĐẦY ĐỦ DẤU, trình bày mạch lạc dạng báo cáo quản trị, trích dẫn số liệu cụ thể "
+        "(dùng định dạng € gọn đẹp như €16,73 triệu hoặc €101,93 và tỷ lệ %, KHÔNG viết tên cột kỹ thuật có dấu gạch dưới), "
         "phân biệt tương quan với nguyên nhân, và nói rõ nếu dữ liệu không đủ để kết luận.\n\n"
         f"KPI_CONTEXT_JSON:\n{json.dumps(context, ensure_ascii=False, default=str)}\n\n"
         f"Câu hỏi: {question}"
     )
     config_kwargs: dict[str, Any] = {
         "temperature": 0.2,
-        "max_output_tokens": 900,
+        "max_output_tokens": 1024,
         "system_instruction": (
-            "You are a careful hotel BI analyst. Use only the provided KPI context. "
-            "Never invent data, causes, or recommendations that are not supported."
+            "You are a careful hotel BI analyst. Output natural Vietnamese with full diacritics, "
+            "strictly grounded in the provided KPI_CONTEXT_JSON. Never invent numbers not present in the JSON."
         ),
     }
     if "2.5" in model and hasattr(types, "ThinkingConfig"):
         config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_budget=0)
 
-    with genai.Client(api_key=api_key) as client:
-        response = client.models.generate_content(
-            model=model,
-            contents=prompt,
-            config=types.GenerateContentConfig(**config_kwargs),
-        )
-    return response.text or "Mô hình không trả về nội dung."
+    last_err: Exception | None = None
+    for attempt in range(1, 4):
+        try:
+            with genai.Client(api_key=api_key) as client:
+                response = client.models.generate_content(
+                    model=model,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(**config_kwargs),
+                )
+            return response.text or "Mô hình không trả về nội dung."
+        except Exception as err:
+            last_err = err
+            if attempt < 3 and any(c in str(err) for c in ("503", "429", "UNAVAILABLE")):
+                time.sleep(2.5 * attempt)
+                continue
+            raise
+    assert last_err is not None
+    raise last_err
 
 
 st.set_page_config(page_title="Hotel Booking BI + AI", page_icon="🏨", layout="wide")
@@ -160,6 +300,7 @@ hotel_filter = None if selected_hotel == "All hotels" else selected_hotel
 try:
     kpi_frame = _load_kpis(engine, schema, year_filter, hotel_filter)
     monthly = _load_monthly(engine, schema, year_filter, hotel_filter)
+    breakdowns = _load_breakdowns(engine, schema, year_filter, hotel_filter)
 except Exception as error:
     st.error(f"Không đọc được KPI từ schema [{schema}]: {error}")
     st.stop()
@@ -232,7 +373,7 @@ with right:
 st.subheader("Ask for a grounded explanation")
 question = st.text_input(
     "Câu hỏi",
-    value="Hãy tóm tắt kết quả năm này và chỉ ra biến động đáng chú ý theo tháng.",
+    value="So sánh tỷ lệ hủy giữa City Hotel và Resort Hotel và phân khúc nào gây thất thoát nhiều nhất?",
 )
 if st.button("Generate AI insight", type="primary"):
     context = {
@@ -241,21 +382,23 @@ if st.button("Generate AI insight", type="primary"):
             "total_bookings": total,
             "completed_bookings": completed,
             "total_canceled_and_no_show_bookings": total_canceled,
-            "total_cancellation_rate": total_canceled / total,
+            "total_cancellation_rate_pct": round(100.0 * total_canceled / total, 2),
             "canceled_bookings": canceled,
-            "canceled_rate": canceled / total,
+            "canceled_rate_pct": round(100.0 * canceled / total, 2),
             "no_show_bookings": no_show,
-            "no_show_rate": no_show / total,
-            "actual_revenue_eur": actual_revenue,
-            "total_lost_revenue_eur": total_lost_revenue,
-            "estimated_revenue_at_risk_excl_outlier_eur": revenue_at_risk,
+            "no_show_rate_pct": round(100.0 * no_show / total, 2),
+            "actual_revenue_eur": round(actual_revenue, 2),
+            "total_lost_revenue_eur": round(total_lost_revenue, 2),
+            "estimated_revenue_at_risk_excl_outlier_eur": round(revenue_at_risk, 2),
             "room_nights_sold": room_nights,
-            "weighted_adr_eur": weighted_adr,
+            "weighted_adr_eur": round(weighted_adr, 2),
             "room_change_bookings": int(kpi["room_changes"] or 0),
         },
+        "breakdowns": breakdowns,
         "monthly_trend": monthly.to_dict(orient="records"),
     }
     try:
-        st.markdown(_generate_insight(question, context))
+        with st.spinner("Đang phân tích dữ liệu với Gemini AI..."):
+            st.markdown(_generate_insight(question, context))
     except Exception as error:
         st.error(f"Không tạo được AI insight: {error}")

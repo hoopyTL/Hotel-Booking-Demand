@@ -3,9 +3,9 @@
   "name": "ffd23bd39ed35d67b0b8",
   "position": {
     "x": 824,
-    "y": 330,
+    "y": 212,
     "z": 301,
-    "height": 228,
+    "height": 224,
     "width": 440,
     "tabOrder": 301
   },
@@ -103,6 +103,26 @@
               "expr": {
                 "Literal": {
                   "Value": "'Top'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "titleText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Số đơn đặt phòng'"
                 }
               }
             }

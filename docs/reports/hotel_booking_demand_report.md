@@ -2,13 +2,13 @@
 
 ## Hệ thống phân tích nhu cầu đặt phòng khách sạn Hotel Booking Demand
 
-**Trường:** .................................................................  
-**Khoa:** ...................................................................  
-**Học phần:** ................................................................  
-**Giảng viên hướng dẫn:** .....................................................  
-**Nhóm thực hiện:** ...........................................................  
-**Sinh viên và MSSV:** ........................................................  
-**Thời gian:** Tháng 12 năm 2026
+**Trường:** Trường Đại học Khoa học Tự nhiên - Đại học Quốc gia TPHCM  
+**Khoa:** Khoa Công nghệ Thông tin  
+**Môn học:** Hệ thống thông tin phục vụ trí tuệ kinh doanh  
+**Giảng viên hướng dẫn:** Hồ Thị Hoàng Vy, Tiết Gia Hồng  
+**Nhóm thực hiện:** 08  
+**Sinh viên thực hiện:** 22127107 Nguyễn Thế Hiển; 23127182 Nguyễn Trường Duy; 23127192 Nguyễn Văn Hộp; 23127328 Nguyễn Quốc Bảo  
+**Thời gian:** TP. Hồ Chí Minh, tháng 11 năm 2026
 
 ## Tóm tắt
 
@@ -16,7 +16,7 @@
 
 Trên 119.390 dòng dữ liệu nguồn, thiết kế kho dữ liệu gồm 9 Dimension và 2 Fact (Galaxy Schema) nhằm bảo toàn grain giao dịch đặt phòng, đồng thời hỗ trợ phân bổ doanh thu và công suất phòng theo từng đêm lưu trú thực tế. Kết quả SQL OLAP và đối soát DW đã xác nhận 119.389 booking hợp lệ (cách ly 1 dòng ADR âm), 44.224 booking bị hủy hoặc No-Show (`37,04%`), 255.030 đêm lưu trú thực tế, doanh thu quy ước `25.996.324,21 EUR` và giá trị kỳ vọng của booking hủy `16.727.237,12 EUR`. Trên đợt chạy Data Mining thực tế ở chế độ chuẩn không rò rỉ thời điểm (`booking-time`, 22 đặc trưng), Random Forest đạt Accuracy `84,76%` và ROC-AUC `0,9227` (đối chiếu kiểm định độ nhạy chế độ `operational` 25 đặc trưng đạt `85,84%` và `0,9354`).
 
-Báo cáo trình bày đầy đủ quá trình khảo sát dữ liệu, thiết kế kho dữ liệu, triển khai 5 package SSIS, lập lịch nạp tự động, phân tích Power BI Tabular OLAP / SQL OLAP, Data Mining và Generative AI. Toàn bộ pipeline 5 package SSIS (biên dịch `.ispac` 0 lỗi), kiểm định Data Mining `booking-time`, nạp bảng `dw.AI_Executive_Summary` và 4 trang Power BI đã được chạy kiểm chứng thực tế trên Windows; phần còn lại trước khi nộp (chạy live Streamlit với `GEMINI_API_KEY`, điền bìa và video demo) được tổng hợp rõ ở Chương 9 và Phụ lục D.
+Báo cáo trình bày đầy đủ quá trình khảo sát dữ liệu, thiết kế kho dữ liệu, triển khai 5 package SSIS, lập lịch nạp tự động, phân tích Power BI Tabular OLAP / SQL OLAP, Data Mining và Generative AI. Toàn bộ pipeline 5 package SSIS (biên dịch `.ispac` 0 lỗi, xác nhận 16/16 bản ghi `SUCCESS` trong `meta.etl_batch_log`), kiểm định Data Mining `booking-time`, sinh live `12/12` tóm tắt `gemini-3.5-flash-lite` vào `dw.AI_Executive_Summary` và 4 trang Power BI (`45` visuals) đã được chạy kiểm chứng hoàn chỉnh trên môi trường Windows.
 
 **Từ khóa:** Business Intelligence, SSIS, SQL Server, Data Warehouse, Galaxy Schema, Power BI, Tabular OLAP, SQL OLAP, Data Mining, Generative AI, Hotel Booking Demand.
 
@@ -53,47 +53,57 @@ Báo cáo trình bày đầy đủ quá trình khảo sát dữ liệu, thiết 
 
 ## Danh mục bảng
 
-- [Bảng 1.1. Nhóm thuộc tính của dữ liệu nguồn](#bang-1-1)
-- [Bảng 1.2. Các câu hỏi nghiệp vụ khách sạn](#bang-1-2)
-- [Bảng 1.3. Đối chiếu phạm vi công nghệ triển khai với yêu cầu đề bài gốc](#bang-1-3)
-- [Bảng 2.1. Ma trận chất lượng dữ liệu và phương án xử lý](#bang-2-1)
-- [Bảng 3.1. Base measures và tính chất tổng hợp](#bang-3-1)
-- [Bảng 3.2. Calculated measures phục vụ phân tích](#bang-3-2)
-- [Bảng 3.3. Ví dụ booking trước khi phân bổ theo đêm](#bang-3-3)
-- [Bảng 3.4. Kết quả phân bổ một booking theo ngày](#bang-3-4)
-- [Bảng 3.5. Khóa và grain trong mô hình vật lý](#bang-3-5)
-- [Bảng 3.6. So sánh quyết định nạp trực tiếp Staging sang DDS theo kiến trúc Kimball](#bang-3-6)
-- [Bảng 4.1. Năm package SSIS và trách nhiệm](#bang-4-1)
-- [Bảng 4.2. Hai batch mô phỏng nạp dữ liệu](#bang-4-2)
-- [Bảng 5.1. Các hierarchy của Semantic Model](#bang-5-1)
-- [Bảng 6.1. Thao tác OLAP và ứng dụng trong đề tài](#bang-6-1)
-- [Bảng 6.2. Kết quả theo năm nhận phòng](#bang-6-2)
-- [Bảng 6.3. So sánh hai khách sạn](#bang-6-3)
-- [Bảng 6.4. So sánh các kênh phân phối toàn tập](#bang-6-4)
-- [Bảng 7.1. Kết quả các mô hình phân lớp (chế độ chuẩn `booking-time`, 22 đặc trưng không rò rỉ)](#bang-7-1)
-- [Bảng 7.2. Mười đặc trưng có importance cao trong Random Forest (chế độ `booking-time` không rò rỉ)](#bang-7-2)
-- [Bảng 7.2b. Kiểm định độ nhạy rò rỉ thời điểm (`Booking-Time` vs `Pre-Arrival Operational`)](#bang-7-2b)
-- [Bảng 7.3. Đặc trưng bốn cụm booking (`K = 4`, `119.388` dòng)](#bang-7-3)
-- [Bảng 7.4. Một số luật kết hợp tiêu biểu đã lưu (`Min Support >= 5%`, `Lift > 1.15`)](#bang-7-4)
-- [Bảng 8.1. Tiêu chí cho chức năng Generative AI](#bang-8-1)
-- [Bảng 9.1. Phạm vi đánh giá các thành phần](#bang-9-1)
-- [Bảng B.1. Danh mục 42 DAX measures](#bang-b-1)
-- [Bảng D.1. Minh chứng và vị trí đối chiếu](#bang-d-1)
+- Bảng 0.1. Phân công nhiệm vụ và đánh giá mức độ hoàn thành từng thành viên Nhóm 08
+- Bảng 0.2. Đánh giá tổng thể hiệu quả làm việc của toàn Nhóm 08
+- Bảng 1.1. Nhóm thuộc tính của dữ liệu nguồn
+- Bảng 1.2. Dữ liệu mẫu thực tế (5 dòng đầu tiên trích từ `hotel_bookings.csv`)
+- Bảng 1.3. Các câu hỏi nghiệp vụ khách sạn
+- Bảng 1.4. Công cụ sử dụng và phiên bản môi trường triển khai
+- Bảng 1.5. Đối chiếu phạm vi công nghệ triển khai với yêu cầu đề bài gốc
+- Bảng 2.1. Ma trận chất lượng dữ liệu và phương án xử lý
+- Bảng 3.1. Base measures và tính chất tổng hợp
+- Bảng 3.2. Calculated measures phục vụ phân tích
+- Bảng 3.3. Ví dụ booking trước khi phân bổ theo đêm
+- Bảng 3.4. Kết quả phân bổ một booking theo ngày
+- Bảng 3.5. Khóa và grain trong mô hình vật lý
+- Bảng 3.6. So sánh quyết định nạp trực tiếp Staging sang DDS theo kiến trúc Kimball
+- Bảng 4.1. Vận hành mốc Watermark (`meta.etl_watermark`) và so sánh chiến lược quản lý mốc nạp
+- Bảng 4.2. Năm package SSIS và trách nhiệm
+- Bảng 4.3. Hai batch mô phỏng nạp dữ liệu
+- Bảng 4.4. Trích xuất Nhật ký thực thi ETL thực tế (`meta.etl_batch_log`) trên SQL Server
+- Bảng 4.5. Bằng chứng kiểm soát chất lượng (`meta.data_quality_log` và `stg.hotel_bookings_error`, Batch #13)
+- Bảng 5.1. Các hierarchy của Semantic Model
+- Bảng 6.1. Thao tác OLAP và ứng dụng trong đề tài
+- Bảng 6.2. Kết quả theo năm nhận phòng
+- Bảng 6.3. So sánh hai khách sạn
+- Bảng 6.4. So sánh các kênh phân phối toàn tập
+- Bảng 7.1. Kết quả các mô hình phân lớp (chế độ chuẩn `booking-time`, 22 đặc trưng không rò rỉ)
+- Bảng 7.2. Mười đặc trưng có importance cao trong Random Forest (chế độ `booking-time` không rò rỉ)
+- Bảng 7.2b. Kiểm định độ nhạy rò rỉ thời điểm (`Booking-Time` vs `Pre-Arrival Operational`)
+- Bảng 7.3. Đặc trưng bốn cụm booking (`K = 4`, `119.388` dòng)
+- Bảng 7.4. Một số luật kết hợp tiêu biểu đã lưu (`Min Support >= 5%`, `Lift > 1.15`)
+- Bảng 8.1. Tiêu chí cho chức năng Generative AI
+- Bảng 9.1. Phạm vi đánh giá các thành phần
+- Bảng B.1. Danh mục 45 DAX measures
+- Bảng D.1. Minh chứng và vị trí đối chiếu
 
 ## Danh mục hình
 
-- [Hình 1.1. Kiến trúc hệ thống BI](#hinh-1-1)
-- [Hình 3.1. Lược đồ sao bảng dữ kiện giao dịch đặt phòng (`Fact_Hotel_Booking`)](#hinh-3-1)
-- [Hình 3.2. Lược đồ sao bảng dữ kiện phân bổ lưu trú theo ngày (`Fact_Daily_Stay_Snapshot`)](#hinh-3-2)
-- [Hình 4.1. Luồng Staging, DDS và metadata](#hinh-4-1)
-- [Hình 4.2. Trình tự thực thi 5 package SSIS](#hinh-4-2)
-- [Hình 5.1. Ảnh chụp Power BI Trang 1 — Tổng quan & So sánh chi nhánh (`Q1`, `Q2`)](#hinh-5-1)
-- [Hình 5.2. Ảnh chụp Power BI Trang 2 — Thị trường, Kênh phân phối & Quốc gia (`Q3`)](#hinh-5-2)
-- [Hình 5.3. Ảnh chụp Power BI Trang 3 — Chẩn đoán Hủy phòng & Lưu trú theo ngày (`Q4`, `Q5`)](#hinh-5-3)
-- [Hình 5.4. Ảnh chụp Power BI Trang 4 — Nhóm hành vi & Dự báo nguy cơ hủy (`Q6`)](#hinh-5-4)
-- [Hình 7.1. ROC và confusion matrix của các mô hình phân lớp](#hinh-7-1)
-- [Hình 7.2. Silhouette và tỷ lệ hủy theo cụm booking](#hinh-7-2)
-- [Hình 8.1. Luồng truy vấn KPI và sinh diễn giải bằng Gemini](#hinh-8-1)
+- Hình 1.1. Kiến trúc tổng thể hệ thống BI
+- Hình 3.1. Lược đồ sao bảng dữ kiện giao dịch đặt phòng (`Fact_Hotel_Booking`)
+- Hình 3.2. Lược đồ sao bảng dữ kiện phân bổ lưu trú theo ngày (`Fact_Daily_Stay_Snapshot`)
+- Hình 3.3. Sơ đồ quan hệ thực thể vật lý (Physical ERD) của DDS Galaxy Schema
+- Hình 4.1. Luồng tổng thể Source → Staging → DDS và trụ Metadata
+- Hình 4.2. Kiến trúc điều phối Control Flow 5 package Pure SSIS
+- Hình 4.3. Sơ đồ Control Flow và Data Flow chi tiết giai đoạn Staging & Kiểm định chất lượng (`01` → `02`)
+- Hình 4.4. Sơ đồ Data Flow chi tiết nạp 9 Dimension (`03`) và 2 bảng Fact (`04`)
+- Hình 5.1. Ảnh chụp Power BI Trang 1 — Tổng quan & So sánh chi nhánh (`Q1`, `Q2`)
+- Hình 5.2. Ảnh chụp Power BI Trang 2 — Thị trường, Kênh phân phối & Quốc gia (`Q3`)
+- Hình 5.3. Ảnh chụp Power BI Trang 3 — Chẩn đoán Hủy phòng & Lưu trú theo ngày (`Q4`, `Q5`)
+- Hình 5.4. Ảnh chụp Power BI Trang 4 — Nhóm hành vi & Dự báo nguy cơ hủy (`Q6`)
+- Hình 7.1. ROC và confusion matrix của các mô hình phân lớp
+- Hình 7.2. Silhouette và tỷ lệ hủy theo cụm booking
+- Hình 8.1. Luồng kiến trúc Generative AI hai lớp an toàn với Gemini (`gemini-3.5-flash-lite`)
 
 <a id="chuong-1"></a>
 
@@ -126,6 +136,18 @@ Báo cáo trình bày đầy đủ quá trình khảo sát dữ liệu, thiết 
 | **4. Phòng, Dịch vụ & Giá** (6 cột) | `reserved_room_type`, `assigned_room_type`, `meal`, `adr`, `required_car_parking_spaces`, `total_of_special_requests` | Mã hạng phòng khách đặt (`A`–`P`), mã hạng phòng thực tế khách sạn giao, gói bữa ăn (`BB`, `HB`, `FB`, `SC`), giá phòng bình quân mỗi đêm (`adr` - Average Daily Rate), số chỗ đậu xe và số yêu cầu đặc biệt. |
 | **5. Trạng thái, Đặt cọc & Lịch sử** (7 cột) | `is_canceled`, `reservation_status`, `reservation_status_date`, `deposit_type`, `booking_changes`, `previous_cancellations`, `previous_bookings_not_canceled` | Cờ hủy phòng (`0`/`1`), trạng thái cuối (`Check-Out`, `Canceled`, `No-Show`), ngày cập nhật trạng thái cuối, loại đặt cọc (`No Deposit`, `Non Refund`, `Refundable`), số lần sửa đổi booking và lịch sử hủy trước đó của khách. |
 
+<a id="bang-1-2"></a>
+
+**Bảng 1.2. Dữ liệu mẫu thực tế (5 dòng đầu tiên trích từ `hotel_bookings.csv`)**
+
+| Dòng | Khách sạn | Hủy | Lead Time | Ngày nhận phòng | Đêm (CT/T) | Khách (NL/TE) | Quốc gia | Phân khúc | Đặt cọc | ADR (€) | Trạng thái |
+| ---: | :--- | ---: | ---: | :--- | :---: | :---: | :---: | :--- | :--- | ---: | :--- |
+| 1 | Resort Hotel | 0 | 342 | 2015-07-01 | 0 / 0 | 2 / 0 | PRT | Direct | No Deposit | 0,00 | Check-Out |
+| 2 | Resort Hotel | 0 | 737 | 2015-07-01 | 0 / 0 | 2 / 0 | PRT | Direct | No Deposit | 0,00 | Check-Out |
+| 3 | Resort Hotel | 0 | 7 | 2015-07-01 | 0 / 1 | 1 / 0 | GBR | Direct | No Deposit | 75,00 | Check-Out |
+| 4 | Resort Hotel | 0 | 13 | 2015-07-01 | 0 / 1 | 1 / 0 | GBR | Corporate | No Deposit | 75,00 | Check-Out |
+| 5 | Resort Hotel | 0 | 14 | 2015-07-01 | 0 / 2 | 2 / 0 | GBR | Online TA | No Deposit | 98,00 | Check-Out |
+
 ### 1.3. Bối cảnh nghiệp vụ, Đối tượng sử dụng & Mục tiêu phân tích BI
 
 - **Bối cảnh bài toán:** Dữ liệu lịch sử của hai khách sạn ghi nhận **tỷ lệ hủy phòng (`37,04%` — `44.224` đơn bị hủy/No-Show)** cho thấy cần phân tích rủi ro hủy và ảnh hưởng tới doanh thu kỳ vọng, kế hoạch đêm phòng. Ngoài ra, việc phụ thuộc vào kênh đại lý trực tuyến (`Online TA` chiếm `47,3%` tổng đặt phòng) và tình trạng phải đổi hạng phòng khi khách đến (`12,49%` số đơn) đòi hỏi một hệ thống Business Intelligence tập trung.
@@ -133,6 +155,7 @@ Báo cáo trình bày đầy đủ quá trình khảo sát dữ liệu, thiết 
   - **Ban Giám đốc (General Managers):** Theo dõi KPI tổng quan (Doanh thu quy ước, Giá trị booking hủy, Số đêm phòng, ADR) giữa Resort Hotel và City Hotel.
   - **Bộ phận Quản lý Doanh thu (Revenue Management):** Phân tích chính sách giá (`ADR`), thời gian đặt trước (`lead_time`), chính sách đặt cọc (`deposit_type`) và bài toán phân bổ doanh thu theo từng ngày/mùa.
   - **Bộ phận Kinh doanh & Vận hành (Sales & Operations):** Đánh giá hiệu quả từng kênh phân phối, đại lý (`agent`), thị trường khách (`country`), nhu cầu bữa ăn/đậu xe và tỷ lệ đổi phòng.
+- **Phân biệt chỉ số theo dõi và KPI quản trị:** Trong hệ thống BI, tổng số đơn hay tổng số đêm lưu trú là các chỉ số theo dõi hoạt động (metrics); khi các chỉ số này được gắn với ngưỡng cảnh báo hoặc mục tiêu cụ thể (ví dụ giữ tỷ lệ hủy phòng dưới ngưỡng kiểm soát, tối đa hóa doanh thu phòng thực tế theo mùa và kiểm soát tỷ lệ đổi hạng phòng), chúng trở thành chỉ số hiệu suất chính (KPI) phục vụ trực tiếp việc ra quyết định của ban quản trị.
 
 ---
 
@@ -140,9 +163,9 @@ Báo cáo trình bày đầy đủ quá trình khảo sát dữ liệu, thiết 
 
 Mục tiêu của hệ thống là tạo một nguồn dữ liệu phân tích nhất quán từ dữ liệu đặt phòng lịch sử, hỗ trợ các bộ phận nghiệp vụ khách sạn theo dõi tình hình kinh doanh, phát hiện nguyên nhân thất thoát do hủy phòng và nhận diện các nhóm khách hàng trọng tâm. Các câu hỏi nghiệp vụ dưới đây tập trung thuần túy vào bài toán quản trị khách sạn, tách biệt với yêu cầu kỹ thuật vận hành hệ thống.
 
-<a id="bang-1-2"></a>
+<a id="bang-1-3"></a>
 
-**Bảng 1.2. Các câu hỏi nghiệp vụ khách sạn**
+**Bảng 1.3. Các câu hỏi nghiệp vụ khách sạn**
 
 | Mã | Câu hỏi nghiệp vụ khách sạn | Đối tượng sử dụng | Quyết định quản trị hỗ trợ |
 | :--- | :--- | :--- | :--- |
@@ -164,38 +187,36 @@ SSIS là công cụ ETL duy nhất và thống nhất toàn tuyến. Project g�
 
 Windows Task Scheduler tự động kích hoạt Incremental Load khi có tệp CSV mới thả vào `data/incoming/`. Toàn bộ các tầng khai thác — gồm **Power BI Tabular OLAP** (4 trang thuần nghiệp vụ `Q1`–`Q6`), **SQL Extension for OLAP** (8 truy vấn), **Python Data Mining** và **Streamlit + Gemini AI** — đều đọc trực tiếp từ kho dữ liệu chuẩn `HotelBooking_DW` (schema `dw` và `mining`). Các Stored Procedure trong `sql/procedures/05_sp_etl_helpers.sql` chỉ đóng vai trò tham khảo T-SQL dự phòng, không nằm trên đường chạy chính của SSIS.
 
-<a id="bang-1-3"></a>
+<a id="bang-1-4"></a>
 
-**Bảng 1.3. Đối chiếu phạm vi công nghệ triển khai với yêu cầu đề bài gốc**
+**Bảng 1.4. Công cụ sử dụng và phiên bản môi trường triển khai**
+
+| Công cụ | Phiên bản sử dụng | Vai trò và ví dụ sử dụng |
+| :--- | :--- | :--- |
+| **SQL Server và SSMS** | SQL Server Express (`2022` trở lên; chạy thử trên `2025` — `17.0.1000.7`), SSMS `22.11.2`, ODBC Driver `18.6` | Lưu trữ kho dữ liệu khách sạn (`HotelBooking_DW`), chạy các tệp SQL tạo bảng, đối soát số liệu và thực thi 8 truy vấn SQL OLAP. |
+| **SSIS và Visual Studio** | Visual Studio Community `2022/2026` (`18.11.2`), tiện ích SSIS Projects (`TargetServerVersion = SQLServer2022`), `DTExec 16.0` | Trích xuất dữ liệu từ tệp CSV, kiểm tra lọc bỏ dòng lỗi và nạp tự động vào các bảng Dimension và Fact qua 5 gói SSIS (`00–04`). |
+| **Windows Task Scheduler** | Có sẵn trên Windows 10/11 (PowerShell `5.1`) | Lập lịch tự động quét thư mục `data/incoming/` và chạy gói SSIS nạp thêm dữ liệu mới mà không cần thao tác tay. |
+| **Power BI Desktop** | Power BI Desktop `2.160.1233.0` (64-bit, hỗ trợ `.pbip` và `.pbix`) | Xây dựng mô hình dữ liệu đa chiều (Tabular OLAP), viết 45 công thức DAX và thiết kế 4 trang báo cáo tương tác (`Q1–Q6`). |
+| **Python (Khai phá dữ liệu)** | Python `3.10+` (`3.14.3`), `pandas 3.0`, `scikit-learn 1.9`, `mlxtend 0.25`, `sqlalchemy 2.1`, `pyodbc 5.5` | Khảo sát dữ liệu ban đầu, chạy 3 bài toán khai phá dữ liệu (dự đoán hủy phòng, phân nhóm khách, luật kết hợp) và lưu kết quả vào SQL Server. |
+| **Streamlit và Gemini API** | `streamlit 1.68.0`, `google-genai 3.8.0`, `python-dotenv 1.2`, model `gemini-3.5-flash-lite` | Sinh tóm tắt điều hành tiếng Việt nhúng trên Trang 1 Power BI và chạy ứng dụng web hỏi đáp tự do theo số liệu tổng hợp từ SQL Server. |
+
+<a id="bang-1-5"></a>
+
+**Bảng 1.5. Đối chiếu phạm vi công nghệ triển khai với yêu cầu đề bài gốc**
 
 | Yêu cầu theo đề bài gốc | Giải pháp tương đương đã triển khai trong hệ thống |
 | :--- | :--- |
 | **3.1. Thu thập dữ liệu, Full/Incremental & Logging** *(gợi ý Mage.ai)* | `00_Master_Orchestrator.dtsx` + `01_Ingest_CSV_To_RawStaging.dtsx` + Windows Task Scheduler (`ssis/scripts/`) + bảng `meta.etl_batch_log`, `meta.etl_watermark` và cơ chế chặn nạp trùng theo đường dẫn lẫn tên tệp (`50062`/`50002`). |
 | **3.2. Làm sạch, chuyển đổi & kiểm thử dữ liệu** *(gợi ý dbt)* | `02_Validate_And_Clean_Staging.dtsx` (5 nhóm luật Quarantine + `meta.data_quality_log`) → `03_Load_DDS_Dimensions.dtsx` → `04_Load_DDS_Fact.dtsx`, kèm cổng kiểm toán SQL tự động (`50004–50055`) đối soát `Raw = Clean + Error`, khóa ngoại và tổng doanh thu khớp từng cent. |
 | **3.3. Kho dữ liệu SQL Server** | Cơ sở dữ liệu `HotelBooking_DW` gồm 4 schema: `[stg]`, `[dw]` (Galaxy Schema: 9 Dimension + 2 Fact), `[meta]` và `[mining]`. |
-| **3.4. Semantic Model & Dashboard Power BI** | `HotelBooking_BI.pbip` / `.pbix` (mô hình Tabular OLAP VertiPaq: 18 bảng, 17 quan hệ `1:*`, 6 hierarchies, 42 DAX measures, 4 trang thuần nghiệp vụ `Q1`–`Q6` kèm khung Tóm tắt Điều hành AI & Drill-Through). |
-| **3.5. Ứng dụng Generative AI** | `ai/generate_executive_summaries.py` (sinh trước 12 tóm tắt Gemini vào `dw.AI_Executive_Summary` hiển thị trực tiếp trên Trang 1 Power BI qua `LOOKUPVALUE` + fallback DAX) kết hợp `ai/app.py` (Streamlit + Gemini `gemini-2.5-flash` hỏi đáp tự do trên `[dw]`, không cho phép LLM sinh/chạy SQL). |
+| **3.4. Semantic Model & Dashboard Power BI** | `HotelBooking_BI.pbip` / `.pbix` (mô hình Tabular OLAP VertiPaq: 18 bảng, 17 quan hệ `1:*`, 6 hierarchies, 45 DAX measures, 4 trang thuần nghiệp vụ `Q1`–`Q6` kèm khung Tóm tắt Điều hành AI & Drill-Through). |
+| **3.5. Ứng dụng Generative AI** | `ai/generate_executive_summaries.py` (sinh trước 12 tóm tắt Gemini vào `dw.AI_Executive_Summary` hiển thị trực tiếp trên Trang 1 Power BI qua `LOOKUPVALUE` + fallback DAX) kết hợp `ai/app.py` (Streamlit + Gemini `gemini-3.5-flash-lite` hỏi đáp tự do trên `[dw]`, không cho phép LLM sinh/chạy SQL). |
 
 <a id="hinh-1-1"></a>
 
-**Hình 1.1. Kiến trúc hệ thống BI**
+**Hình 1.1. Kiến trúc tổng thể hệ thống BI**
 
-```mermaid
-flowchart TB
-    CSV["CSV nguồn và batch (FULL 15–16 / INCR 17)"] --> SSIS["Pure SSIS: 5 Packages (00 → 04)"]
-    SCHED["Windows Task Scheduler (data/incoming/)"] --> SSIS
-    SSIS --> RAW["stg.hotel_bookings_raw"]
-    RAW --> CLEAN["stg.hotel_bookings_clean"]
-    RAW --> ERR["stg.hotel_bookings_error (Quarantine)"]
-    CLEAN --> DW["dw: DDS Galaxy Schema (9 Dimension và 2 Fact)"]
-    META["meta: Batch Log, Watermark, DQ Log"] -.-> SSIS
-    DW --> PBI["Power BI Tabular OLAP: 4 trang (Q1–Q6)"]
-    DW --> SQLOLAP["SQL Extension for OLAP (8 truy vấn)"]
-    DW --> MINING["Python Data Mining (schema mining)"]
-    MINING --> PBI
-    DW --> APP["Streamlit: truy vấn KPI cố định ([dw])"]
-    APP --> GEMINI["Gemini API: diễn giải KPI tổng hợp"]
-```
+![Kiến trúc tổng thể hệ thống BI](figures/fig_1_1_architecture.png)
 
 Các sơ đồ phản ánh trực tiếp cấu trúc mã nguồn hiện hành; Power BI đọc trực tiếp hai schema `dw` và `mining` (tách hoàn toàn các bảng log kỹ thuật `meta` khỏi giao diện nghiệp vụ).
 
@@ -398,6 +419,14 @@ Hai bảng Fact hợp thành mô hình **Galaxy Schema (Fact Constellation)** d�
 
 ![Lược đồ sao bảng dữ kiện Fact_Daily_Stay_Snapshot](figures/schema_fact_daily_stay.png)
 
+Để minh họa rõ cấu trúc cột vật lý, kiểu dữ liệu (`PK`, `UK`, `FK`) và 5 chiều dùng chung (Conformed Dimensions) nối giữa hai bảng Fact trong cùng lược đồ Galaxy Schema, Hình 3.3 trình bày sơ đồ quan hệ thực thể vật lý (Physical ERD) của toàn bộ schema `[dw]`.
+
+<a id="hinh-3-3"></a>
+
+**Hình 3.3. Sơ đồ quan hệ thực thể vật lý (Physical ERD) của DDS Galaxy Schema**
+
+![Sơ đồ quan hệ thực thể vật lý DDS Galaxy Schema](figures/fig_3_3_physical_erd.png)
+
 **Minh họa các thao tác OLAP (Slice / Dice / Roll-up) trên Lược đồ sao:**
 - **Doanh thu thực tế theo ngày/tháng/quý/năm nhận phòng** → `SUM(DoanhThuThucTe)`, tổng hợp (Roll-up) theo phân cấp `DimDate (ArrivalDateSK)`.
 - **Doanh thu thực tế & Doanh thu mất do hủy theo khách sạn / thành phố** → `SUM(DoanhThuThucTe)`, `SUM(DoanhThuMatDoHuy)`, tổng hợp theo `DimKhachSan`.
@@ -501,18 +530,9 @@ Quy trình ETL gồm **5 package** trong [project HotelBooking_ETL](../../ssis/H
 
 <a id="hinh-4-1"></a>
 
-**Hình 4.1. Luồng Staging, DDS và metadata**
+**Hình 4.1. Luồng tổng thể Source → Staging → DDS và trụ Metadata**
 
-```mermaid
-flowchart LR
-    CSV["CSV Full / Incremental"] -->|Gói 01: Flat File Source| RAW["stg.hotel_bookings_raw"]
-    RAW -->|Gói 02: Conditional Split hợp lệ| CLEAN["stg.hotel_bookings_clean"]
-    RAW -->|Gói 02: Nhánh lỗi| ERR["stg.hotel_bookings_error"]
-    CLEAN -->|Gói 03 & 04: Lookup & Destination| DDS["dw: 9 Dimension và 2 Fact"]
-    META["meta: Batch Log, Watermark, DQ Log"] -.-> RAW
-    META -.-> CLEAN
-    META -.-> DDS
-```
+![Luồng tổng thể Source Staging DDS và trụ Metadata](figures/fig_4_1_etl_overview.png)
 
 ### 4.1. Thiết kế Staging Schema (`stg`)
 
@@ -526,13 +546,26 @@ flowchart LR
 - **`meta.etl_watermark`:** Lưu ngày nhận phòng lớn nhất đã xử lý thành công cho `hotel_bookings` và batch tương ứng. Watermark được cập nhật sau khi nạp Fact và đối soát, đồng thời kiểm tra điều kiện đơn điệu không lùi mốc khi gặp batch có ngày nhỏ hơn mốc hiện tại.
 - **`meta.data_quality_log`:** Ghi số dòng theo từng quy tắc kiểm định lỗi (`ERR_*`) và cảnh báo (`WARN_ADR_OUTLIER`, `WARN_ZERO_GUESTS`, `INFO_EXACT_DUPLICATE`).
 
+Về cơ chế vận hành mốc thời gian (**Watermark**), bảng `meta.etl_watermark` đóng vai trò tương đương cặp mốc `LSET` (mốc lần trích xuất thành công trước đó) và `CET` (mốc trích xuất của lượt chạy hiện tại): mốc mới chỉ được ghi nhận sau khi toàn bộ các bước nạp Staging, Dimension, Fact và cổng đối soát tự động hoàn tất không lỗi. Nếu xảy ra sự cố giữa chừng, hệ thống giữ nguyên mốc cũ để lần chạy tiếp theo khôi phục theo đúng `SourceBatchId` mà không mất dữ liệu và không nạp trùng.
+
+<a id="bang-4-1"></a>
+
+**Bảng 4.1. Vận hành mốc Watermark (`meta.etl_watermark`) và so sánh chiến lược quản lý mốc nạp**
+
+| Khía cạnh / Chiến lược | Nội dung áp dụng hoặc điều kiện phù hợp | Điểm cần lưu ý khi triển khai thực tế |
+| :--- | :--- | :--- |
+| **Mốc thực tế `batch_01` (FULL)** | `entity_name = hotel_bookings`, `watermark_column = arrival_date`: trước lượt chạy `1900-01-01` → sau lượt chạy `2016-12-31` (`78.703` đơn). | Đặt lại mốc trong transaction Full Load; chỉ chốt mốc mới sau khi đối soát `Clean = Fact` thành công. |
+| **Mốc thực tế `batch_02` (INCR)** | Trước lượt chạy `2016-12-31` → sau lượt chạy `2017-08-31` (`40.686` đơn sạch, cách ly `1` đơn `ADR < 0`). | Kiểm tra tính đơn điệu (`MAX(arrival_date) > last_watermark_value`) để không bị lùi mốc nếu nhận lô bổ sung cũ hơn. |
+| **Quản lý mốc theo từng bảng/luồng** | Phù hợp hệ đa bảng OLTP có chu kỳ cập nhật khác nhau (ví dụ hóa đơn nạp mỗi giờ, danh mục sản phẩm nạp mỗi ngày). | Dễ chạy lại riêng từng luồng gặp lỗi nhưng số bản ghi metadata và lịch giám sát tăng theo số bảng. |
+| **Dùng chung mốc theo lô thực thể (đã chọn)** | Phù hợp bài toán Hotel Booking có 1 nguồn CSV đồng nhất, mọi bảng Dim/Fact cùng xuất phát từ một lô đặt phòng. | Control Flow `00_Master_Orchestrator` điều phối tuần tự `01 → 04` và chỉ xác nhận mốc mới khi toàn bộ lô nạp DDS thành công. |
+
 ### 4.3. Tổ chức project SSIS và điều phối
 
 Master (`00_Master_Orchestrator.dtsx`) gọi tuần tự bốn package con (`01`–`04`) bằng `Execute Package Task` (`UseProjectReference = True`). Project `HotelBooking_ETL.dtproj` và toàn bộ 5 file `.dtsx` được đồng bộ ở mức `ProtectionLevel = DontSaveSensitive` (`0`) cùng `TargetServerVersion = SQLServer2022` (tương thích `DTExec 16.0`) và đã biên dịch kiểm chứng sạch bằng Visual Studio (`0 failed`).
 
-<a id="bang-4-1"></a>
+<a id="bang-4-2"></a>
 
-**Bảng 4.1. Năm package SSIS và trách nhiệm**
+**Bảng 4.2. Năm package SSIS và trách nhiệm**
 
 | Package | Nhiệm vụ triển khai |
 | --- | --- |
@@ -544,31 +577,17 @@ Master (`00_Master_Orchestrator.dtsx`) gọi tuần tự bốn package con (`01`
 
 <a id="hinh-4-2"></a>
 
-**Hình 4.2. Trình tự thực thi 5 package SSIS**
+**Hình 4.2. Kiến trúc điều phối Control Flow 5 package Pure SSIS**
 
-```mermaid
-flowchart LR
-    START["Start Pipeline"] --> PREP["Prepare Full Load nếu FULL"]
-    PREP --> INGEST["01 Ingest CSV"]
-    INGEST --> BATCH["Get Source Batch (50063)"]
-    BATCH --> CLEAN["02 Validate & Clean"]
-    CLEAN --> DIM["03 Load DDS Dimensions"]
-    DIM --> FACT["04 Load DDS Fact"]
-    FACT --> END["End Pipeline"]
-    START -. "OnError" .-> FAIL["Ghi log FAILED"]
-    INGEST -. "OnError" .-> FAIL
-    CLEAN -. "OnError" .-> FAIL
-    DIM -. "OnError" .-> FAIL
-    FACT -. "OnError" .-> FAIL
-```
+![Kiến trúc điều phối Control Flow 5 package Pure SSIS](figures/fig_4_2_ssis_control_flow.png)
 
 Master và Ingest dùng package parameters `SourceFile` (đường dẫn đầy đủ mặc định trên môi trường triển khai và nhận truyền động qua `/SET` từ script PowerShell theo `$PSScriptRoot` để tránh lệch thư mục làm việc của `DTExec`), `LoadType`, `SqlConnectionString`; các package `02`–`04` nhận `SourceBatchId` và `SqlConnectionString` từ Master qua parameter binding.
 
 ### 4.4. Full Load và Incremental Load
 
-<a id="bang-4-2"></a>
+<a id="bang-4-3"></a>
 
-**Bảng 4.2. Hai batch mô phỏng nạp dữ liệu**
+**Bảng 4.3. Hai batch mô phỏng nạp dữ liệu**
 
 | Lượt nạp | Tệp dữ liệu | Số dòng nguồn | Cấu hình |
 | --- | --- | ---: | --- |
@@ -589,11 +608,51 @@ Watermark ghi nhận mốc `arrival_date` lớn nhất đã nạp thành công (
 
 Ở package `04`, mỗi dòng sạch sinh đúng một dòng trong `dw.Fact_Hotel_Booking` (sau khi tra cứu đủ 9 Surrogate Keys), và mỗi đơn `Check-Out` có `total_nights > 0` được bung thành `total_nights` dòng trong `dw.Fact_Daily_Stay_Snapshot` (`night_count = 1`, `daily_revenue = adr`) thông qua phép join dải ngày trên `dw.Dim_Date`.
 
+Hai sơ đồ chi tiết dưới đây minh họa trực quan kiến trúc bên trong các Data Flow Task (kèm ký hiệu chuẩn SSIS, nhánh đỏ xử lý lỗi/No Match và ghi chú vận hành):
+
+<a id="hinh-4-3"></a>
+
+**Hình 4.3. Sơ đồ Control Flow và Data Flow chi tiết giai đoạn Staging & Kiểm định chất lượng (`01` → `02`)**
+
+![Sơ đồ Control Flow và Data Flow Staging và Kiểm định chất lượng](figures/fig_4_3_ssis_staging_dq_flow.png)
+
+<a id="hinh-4-4"></a>
+
+**Hình 4.4. Sơ đồ Data Flow chi tiết nạp 9 Dimension (`03`) và 2 bảng Fact (`04`)**
+
+![Sơ đồ Data Flow nạp Dimension và hai bảng Fact](figures/fig_4_4_ssis_dds_load_flow.png)
+
 ### 4.6. Đối soát và xử lý lỗi
 
 Pipeline tích hợp chuỗi cổng kiểm toán tự động ở mọi chặng: đối soát `RowsRead = rows_inserted` (`50004`–`50005`), `Raw = Clean + Error` và không giao nhau (`50022`–`50023`), đầy đủ 100% khóa Dimension bao gồm ngày lưu trú cuối cùng (`50043`, `50050`), đối soát số dòng, không trùng `booking_source_id`, tổng `actual_revenue` / `lost_revenue` và đối soát khớp tuyệt đối số đêm lẫn doanh thu của `Fact_Daily_Stay_Snapshot` (`50051`–`50055`).
 
-Mỗi package gắn Event Handler `OnError` ghi trạng thái `FAILED` và bảo toàn thông điệp lỗi đầu tiên; riêng package `01` tự động xóa dòng Raw dở dang của `@BatchId` khi xảy ra lỗi. Đợt chạy kiểm chứng 5 package trên hai batch Full và Incremental ghi nhận **10 bản ghi `SUCCESS`** trong `meta.etl_batch_log`, `119.389` booking, `255.030` đêm lưu trú và watermark `2017-08-31`.
+Mỗi package gắn Event Handler `OnError` ghi trạng thái `FAILED` và bảo toàn thông điệp lỗi đầu tiên; riêng package `01` tự động xóa dòng Raw dở dang của `@BatchId` khi xảy ra lỗi. Các đợt chạy kiểm chứng thực tế trên SQL Server (gồm kịch bản tách 2 batch `FULL` 2015–2016 + `INCREMENTAL` 2017, kịch bản chạy lại kiểm định tính idempotent của `04_Load_DDS_Fact`, và kịch bản `FULL` toàn tệp `hotel_bookings.csv`) ghi nhận **16/16 bản ghi `SUCCESS`** trong `meta.etl_batch_log` với đúng `119.389` booking, `255.030` đêm lưu trú, `1` bản ghi cách ly (`ERR_NEGATIVE_ADR`) và mốc watermark chốt tại `2017-08-31`.
+
+<a id="bang-4-4"></a>
+
+**Bảng 4.4. Trích xuất Nhật ký thực thi ETL thực tế (`meta.etl_batch_log`) trên SQL Server**
+
+| Batch ID | Package SSIS | Chế độ | Tệp nguồn | Trạng thái | Dòng trích | Dòng nạp | Dòng cách ly | Ghi chú đối soát |
+| ---: | :--- | :--- | :--- | :---: | ---: | ---: | ---: | :--- |
+| 1 | `00_Master_Orchestrator` | FULL | `batch_01_initial_2015_2016.csv` | SUCCESS | 78.703 | 246.804 | 0 | Tổng 2 Fact (`78.703` booking + `168.101` đêm) |
+| 2–3 | `01_Ingest` & `02_Validate` | FULL | `batch_01_initial_2015_2016.csv` | SUCCESS | 78.703 | 78.703 | 0 | `Raw = Clean + Error` (`78.703 = 78.703 + 0`) |
+| 4 | `03_Load_DDS_Dimensions` | FULL | `batch_01_initial_2015_2016.csv` | SUCCESS | 78.703 | 3.023 | 0 | Khởi tạo 9 Dim & seed `Dim_Date` / `Dim_Country` |
+| 6 | `00_Master_Orchestrator` | INCR | `batch_02_incremental_2017.csv` | SUCCESS | 40.687 | 127.615 | 1 | Cộng dồn (`40.686` booking + `86.929` đêm) |
+| 8 | `02_Validate_And_Clean` | INCR | `batch_02_incremental_2017.csv` | SUCCESS | 40.687 | 40.686 | 1 | Cách ly `ERR_NEGATIVE_ADR` (`adr = -6,38`) |
+| 9 | `03_Load_DDS_Dimensions` | INCR | `batch_02_incremental_2017.csv` | SUCCESS | 40.686 | 138 | 0 | Chỉ thêm 138 thành viên Dim mới phát sinh năm 2017 |
+| 11 | `04_Load_DDS_Fact` (Re-run) | INCR | `batch_02_incremental_2017.csv` | SUCCESS | 40.686 | 0 | 0 | Kiểm chứng idempotent: chạy lại 0 bản ghi trùng |
+| 12 | `00_Master_Orchestrator` | FULL | `hotel_bookings.csv` | SUCCESS | 119.390 | 374.419 | 1 | Toàn tập (`119.389` booking + `255.030` đêm) |
+
+<a id="bang-4-5"></a>
+
+**Bảng 4.5. Bằng chứng kiểm soát chất lượng (`meta.data_quality_log` và `stg.hotel_bookings_error`, Batch #13)**
+
+| Mã quy tắc | Mức độ | Số dòng | Bằng chứng đối soát thực tế từ SQL Server | Hành động xử lý trong ETL |
+| :--- | :---: | ---: | :--- | :--- |
+| `ERR_NEGATIVE_ADR` | ERROR | 1 | `staging_row_id = 134365`, Resort Hotel, `2017-03-05`, `adr = -6,38`, `adults = 2` | Cách ly sang `stg.hotel_bookings_error`, không nạp vào DDS |
+| `WARN_ADR_OUTLIER` | WARNING | 1 | 1 đơn City Hotel có `adr = 5.400 EUR/đêm` (vượt ngưỡng `1.000`) | Giữ lại bảo toàn sản lượng, gắn cờ `is_adr_outlier = 1` để loại khỏi `Weighted ADR` |
+| `WARN_ZERO_GUESTS` | WARNING | 180 | 180 đơn có tổng `adults + children + babies = 0` | Giữ lại trong DDS, gắn cờ `is_zero_guest = 1` phục vụ lọc phân tích |
+| `INFO_EXACT_DUPLICATE` | WARNING | 31.994 | Bản ghi trùng cả 32 cột nguồn (ví dụ đặt phòng theo đoàn `Groups`) | Bảo toàn 100%, gắn cờ `is_exact_duplicate = 1` qua SHA-256 `row_hash` |
 
 *Quy ước ghi log và khôi phục sự cố (Recovery):* Cột `rows_inserted` của `00_Master_Orchestrator` và `04_Load_DDS_Fact` lưu **tổng số bản ghi vật lý nạp vào tầng Fact** (`RowsFactBooking + RowsDailyStay`, tổng `374.419` dòng trên toàn tập) để phục vụ giám sát lưu lượng ETL, còn đối soát nghiệp vụ luôn tách riêng hai grain qua Phụ lục C. Trong trường hợp `01`–`03` chạy thành công nhưng `04_Load_DDS_Fact` gặp lỗi giữa chừng ở chế độ `INCREMENTAL`, Guard `50062` trên Master sẽ ngăn nạp lại cùng tệp CSV từ đầu; quy trình khôi phục là khắc phục lỗi và chạy lại trực tiếp package `04_Load_DDS_Fact.dtsx` với đúng `SourceBatchId` của lô lỗi — hai bước `Lookup (NoMatch Redirect)` trên `booking_source_id` và `(booking_source_id, night_index)` đảm bảo nạp tiếp phần còn thiếu mà không gây trùng lặp dữ liệu.
 
@@ -618,7 +677,7 @@ Ngày nhận phòng là quan hệ active của booking Fact với `Dim_Date`; ng
 
 ### 5.2. Measures và phân cấp
 
-Mô hình có **42 DAX measures**, tổ chức thống nhất thành đúng **7 Display Folders**: `01. Sản lượng đặt phòng` (6), `02. Doanh thu & Giá phòng` (9), `03. Vận hành & Khách hàng` (7), `04. Công suất lưu trú theo ngày` (6), `05. Chẩn đoán & Role-Playing` (3), `06. Khai phá & Nguy cơ hủy` (9) và `07. Tóm tắt AI điều hành` (2). Toàn bộ các chỉ số tỷ lệ và giá bình quân (kể cả `Weighted ADR` và `Cluster Cancel Rate`) đều được tính bằng công thức gia quyền từ tử số/mẫu số trong filter context hiện tại, không cộng hoặc lấy trung bình cộng đơn thuần các tỷ lệ con. Sáu hierarchy nghiệp vụ được khai báo trên các bảng Dimension (tắt Auto Date/Time).
+Mô hình có **45 DAX measures**, tổ chức thống nhất thành đúng **7 Display Folders**: `01. Sản lượng đặt phòng` (6), `02. Doanh thu & Giá phòng` (9), `03. Vận hành & Khách hàng` (7), `04. Công suất lưu trú theo ngày` (6), `05. Chẩn đoán & Role-Playing` (3), `06. Khai phá & Nguy cơ hủy` (9) và `07. Tóm tắt AI điều hành` (2). Toàn bộ các chỉ số tỷ lệ và giá bình quân (kể cả `Weighted ADR` và `Cluster Cancel Rate`) đều được tính bằng công thức gia quyền từ tử số/mẫu số trong filter context hiện tại, không cộng hoặc lấy trung bình cộng đơn thuần các tỷ lệ con. Sáu hierarchy nghiệp vụ được khai báo trên các bảng Dimension (tắt Auto Date/Time).
 
 Ví dụ measure từ [bảng `_Measures`](../../bi/dashboards/HotelBooking_BI.SemanticModel/definition/tables/_Measures.tmdl):
 
@@ -658,7 +717,7 @@ Bookings by Booking Date =
     )
 ```
 
-Các đoạn DAX minh họa definitions đã có trong model, không phải lệnh tạo measure hàng loạt. Danh sách đầy đủ **42 measures** được tổng hợp tại Phụ lục B và [bi/dax_measures.md](../../bi/dax_measures.md).
+Các đoạn DAX minh họa definitions đã có trong model, không phải lệnh tạo measure hàng loạt. Danh sách đầy đủ **45 measures** được tổng hợp tại Phụ lục B và [bi/dax_measures.md](../../bi/dax_measures.md).
 
 <a id="bang-5-1"></a>
 
@@ -675,7 +734,7 @@ Các đoạn DAX minh họa definitions đã có trong model, không phải lệ
 
 ### 5.3. Trang 1 — Tổng quan & Chi nhánh (`Q1`, `Q2`)
 
-Trang **1. Tổng quan & Chi nhánh** (`OverviewPage`, khung `1280×800` chống cắt mép slicer và mở rộng vùng hiển thị văn bản) gồm **15 visual definitions** (4 bộ lọc cao `60px`, 5 thẻ KPI điều hành cao `80px`, 1 khung **Tóm tắt Điều hành AI** cao `112px` đọc `AI Executive Summary` qua `LOOKUPVALUE` + fallback DAX, 3 biểu đồ và 1 bảng ma trận chi tiết kèm tiêu đề). Nội dung tập trung trả lời **Q1** (xu hướng đặt phòng, doanh thu thực tế, doanh thu thất thoát và tỷ lệ hủy theo thời gian/mùa du lịch) và **Q2** (so sánh trực tiếp Resort Hotel với City Hotel về sản lượng, ADR, doanh thu, tỷ lệ hủy và số đêm lưu trú trung bình).
+Trang **1. Tổng quan & Chi nhánh** (`OverviewPage`, khung `1280×800` chống cắt mép slicer và mở rộng vùng hiển thị văn bản) gồm **16 visual definitions** (4 bộ lọc cao `60px`, 5 thẻ KPI điều hành cao `80px`, 1 khung **Tóm tắt Điều hành AI** cao `112px` đọc `AI Executive Summary` qua `LOOKUPVALUE` + fallback DAX, 1 nút **`Hỏi đáp sâu với Gemini AI ↗`** gắn `WebUrl` sang `http://localhost:8501`, 3 biểu đồ đã chuẩn hóa tiêu đề trục tiếng Việt và 1 bảng ma trận chi tiết kèm tiêu đề). Nội dung tập trung trả lời **Q1** (xu hướng đặt phòng, doanh thu thực tế, doanh thu thất thoát và tỷ lệ hủy theo thời gian/mùa du lịch) và **Q2** (so sánh trực tiếp Resort Hotel với City Hotel về sản lượng, ADR, doanh thu, tỷ lệ hủy và số đêm lưu trú trung bình).
 
 <a id="hinh-5-1"></a>
 
@@ -683,7 +742,7 @@ Trang **1. Tổng quan & Chi nhánh** (`OverviewPage`, khung `1280×800` chống
 
 ![Power BI Trang 1 Tổng quan và So sánh chi nhánh](figures/powerbi_01_overview_branch.jpg)
 
-Ảnh chụp thực tế sau khi làm mới (Hình 5.1) thể hiện 4 bộ lọc đa chiều (`Năm nhận phòng`, `Mùa du lịch`, `Khách sạn`, `Trạng thái đặt phòng`), khung **Tóm tắt Điều hành AI** hiển thị trực tiếp ngay dưới dải KPI (trích đầy đủ `119.389` đơn, doanh thu thực tế `€25.996.324`, tỷ lệ hủy `37,0%`, thất thoát `€16.727.237`, đỉnh doanh thu `2017-08` đạt `€1.970.182` và phân khúc dẫn đầu `Online TA` đạt `€13.714.401`) cùng **5 thẻ KPI điều hành**: `119K` tổng đơn đặt phòng, `€26M` doanh thu thực tế, `€17M` thất thoát do hủy, `37,0%` tỷ lệ hủy phòng và `€101,93` giá phòng bình quân đêm (Weighted ADR). K và M là đơn vị rút gọn trên thẻ KPI; bảng đối chiếu chi tiết phía dưới bên phải hiển thị số chính xác đến đơn vị EUR và hỗ trợ Drill-down từ Khách sạn xuống từng Năm:
+Ảnh chụp thực tế sau khi làm mới (Hình 5.1) thể hiện 4 bộ lọc đa chiều (`Năm nhận phòng`, `Mùa du lịch`, `Khách sạn`, `Trạng thái đặt phòng`), khung **Tóm tắt Điều hành AI** hiển thị trực tiếp ngay dưới dải KPI kèm nút **`Hỏi đáp sâu với Gemini AI ↗`** ở góc trên phải — nạp trực tiếp nhận định sinh từ Gemini API thật (`[Gemini AI (gemini-3.5-flash-lite)]`) chẩn đoán chênh lệch tỷ lệ hủy giữa City Hotel và Resort Hotel (`14,0 điểm %`), rủi ro thất thoát `€16,73 triệu` tập trung ở `Online TA` kèm khuyến nghị siết điều kiện đặt cọc/hoàn hủy cùng **5 thẻ KPI điều hành**: `119K` tổng đơn đặt phòng, `€26M` doanh thu thực tế, `€17M` thất thoát do hủy, `37,0%` tỷ lệ hủy phòng và `€101,93` giá phòng bình quân đêm (Weighted ADR). K và M là đơn vị rút gọn trên thẻ KPI; bảng đối chiếu chi tiết phía dưới bên phải hiển thị số chính xác đến đơn vị EUR và hỗ trợ Drill-down từ Khách sạn xuống từng Năm:
 
 - **City Hotel:** `79.330` đơn | ADR TB `€106,50` | Doanh thu thực tế `€14.394.410` (thất thoát `€11M` trên biểu đồ cột) | Tỷ lệ hủy `41,7%` | Đêm lưu trú TB `2,92` đêm.
 - **Resort Hotel:** `40.059` đơn | ADR TB `€96,78` | Doanh thu thực tế `€11.601.914` (thất thoát `€6M`) | Tỷ lệ hủy `27,8%` | Đêm lưu trú TB `4,14` đêm.
@@ -748,7 +807,7 @@ Trang **4. Nhóm hành vi & Nguy cơ hủy** (`BehaviorAndRiskPage`) gồm **9 v
 
 ### 5.7. Trình tự khai thác và kiểm tra
 
-Tổng cộng **4 trang Power BI** gồm **44 visual definitions** (`15 + 9 + 11 + 9`), ánh xạ 1–1 vào 6 câu hỏi nghiệp vụ (`Q1`–`Q6`). Người dùng bắt đầu từ Trang 1 (`Tổng quan & Chi nhánh`) để theo dõi KPI, khung Tóm tắt Điều hành AI và mùa vụ, sang Trang 2 (`Thị trường & Kênh bán`) để khoanh vùng kênh/quốc gia trọng điểm, chuột phải **Drill-Through** sang Trang 3 (`Chẩn đoán Hủy & Lưu trú ngày`) để phân tích hành vi hủy và công suất theo ngày, sau đó xem Trang 4 (`Nhóm hành vi & Nguy cơ hủy`) để ưu tiên nhóm đơn rủi ro cao.
+Tổng cộng **4 trang Power BI** gồm **51 thành phần trực quan (visuals)** (`16 + 11 + 13 + 11`), ánh xạ 1–1 vào 6 câu hỏi nghiệp vụ (`Q1`–`Q6`). Người dùng bắt đầu từ Trang 1 (`Tổng quan & Chi nhánh`) để theo dõi KPI, khung Tóm tắt Điều hành AI và mùa vụ, sang Trang 2 (`Thị trường & Kênh bán`) để khoanh vùng kênh/quốc gia trọng điểm, chuột phải **Drill-Through** sang Trang 3 (`Chẩn đoán Hủy & Lưu trú ngày`) để phân tích hành vi hủy và công suất theo ngày, sau đó xem Trang 4 (`Nhóm hành vi & Nguy cơ hủy`) để ưu tiên nhóm đơn rủi ro cao.
 
 Các số liệu tổng hợp (`119.389` booking, `€25.996.324` doanh thu thực tế, `€16.727.237` thất thoát, `37,0%` hủy, `255.030` đêm phòng) đối chiếu khớp tuyệt đối với kết quả SQL OLAP (Chương 6). Toàn bộ 4 ảnh chụp Hình 5.1–5.4 đều đã được làm mới trực tiếp từ Power BI Desktop sau khi chạy xong `mining/run_data_mining.py` (chế độ `booking-time`) và `ai/generate_executive_summaries.py`, hiển thị đồng bộ khung Tóm tắt Điều hành AI (Trang 1), 6 nhóm Khu vực đã làm giàu (Trang 2) và các chỉ số khai phá không rò rỉ (Trang 4).
 
@@ -758,7 +817,7 @@ Các số liệu tổng hợp (`119.389` booking, `€25.996.324` doanh thu th�
 
 ### 6.1. Mô hình OLAP Tabular trên Power BI (VertiPaq)
 
-Thay vì duy trì một máy chủ đa chiều tách rời, tầng OLAP của hệ thống được triển khai thống nhất trên **Power BI Tabular Semantic Model (VertiPaq in-memory engine)** kết hợp trực tiếp với bộ truy vấn **SQL Extension for OLAP** trên SQL Server `HotelBooking_DW`. Mô hình Tabular gồm **18 bảng** (`9` Dimension, `2` Fact và `1` bảng `AI_Executive_Summary` từ `dw`, `5` bảng `mining.*`, `1` bảng `_Measures`), **17 quan hệ** (bao gồm 3 quan hệ inactive role-playing cho `booking_date_key`, `status_date_key` và `assigned_room_type_key`), **6 hierarchies** và **42 DAX measures**.
+Thay vì duy trì một máy chủ đa chiều tách rời, tầng OLAP của hệ thống được triển khai thống nhất trên **Power BI Tabular Semantic Model (VertiPaq in-memory engine)** kết hợp trực tiếp với bộ truy vấn **SQL Extension for OLAP** trên SQL Server `HotelBooking_DW`. Mô hình Tabular gồm **18 bảng** (`9` Dimension, `2` Fact và `1` bảng `AI_Executive_Summary` từ `dw`, `5` bảng `mining.*`, `1` bảng `_Measures`), **17 quan hệ** (bao gồm 3 quan hệ inactive role-playing cho `booking_date_key`, `status_date_key` và `assigned_room_type_key`), **6 hierarchies** và **45 DAX measures**.
 
 Kiến trúc này tận dụng nén cột trong bộ nhớ (in-memory columnar storage), hỗ trợ tức thời toàn bộ các thao tác OLAP chuẩn (Roll-up, Drill-down, Slice, Dice, Pivot, Drill-through) trên giao diện Power BI Desktop mà không phát sinh thêm chi phí đồng bộ đa máy chủ sau mỗi lượt nạp SSIS.
 
@@ -969,12 +1028,12 @@ Hạn chế gồm phạm vi dữ liệu lịch sử 2015–2017, thiếu định
 
 ### 8.1. Mục tiêu và chức năng đã triển khai
 
-Tầng Generative AI của hệ thống được triển khai theo **kiến trúc hai lớp bổ trợ**, cùng kết nối trực tiếp tới SQL Server `HotelBooking_DW` (`dw.*`) và gọi Gemini API (`gemini-2.5-flash`):
+Tầng Generative AI của hệ thống được triển khai theo **kiến trúc hai lớp bổ trợ**, cùng kết nối trực tiếp tới SQL Server `HotelBooking_DW` (`dw.*`) và gọi Gemini API (`gemini-3.5-flash-lite`):
 
 1. **Tóm tắt AI tích hợp ngay trên Power BI Trang 1 ([generate_executive_summaries.py](../../ai/generate_executive_summaries.py)):** Truy vấn trước 12 lát cắt `(ALL / 2015 / 2016 / 2017) × (ALL / City Hotel / Resort Hotel)`, gửi KPI tổng hợp sang Gemini để sinh nhận định tiếng Việt ngắn gọn lưu vào bảng `[dw].[AI_Executive_Summary]`. Power BI đọc bảng này qua DAX `LOOKUPVALUE` (không tạo quan hệ Many-to-Many với `Dim_Date[year]`) và **tự động chuyển về tóm tắt động bằng DAX** ngay khi người dùng lọc thêm Mùa, Trạng thái hoặc nhiều năm để số liệu trên Dashboard không bao giờ lệch nhau.
 2. **Ứng dụng hỏi đáp tự do ([ai/app.py](../../ai/app.py)):** Sử dụng Streamlit kết nối trực tiếp tới `HotelBooking_DW` (`dw.*`) để người dùng chọn **tất cả các năm (`All years`) hoặc một năm nhận phòng cụ thể**, chọn tất cả hoặc từng khách sạn, quan sát 5 thẻ KPI cùng biểu đồ tháng sắp xếp đúng trình tự thời gian (`YYYY-MM` / `MM - Month`), sau đó đặt câu hỏi nghiệp vụ tự do và bấm **Generate AI insight**.
 
-Giao diện hiển thị 5 thẻ KPI chính khớp 1–1 với Trang 1 Power BI (`Total Bookings`, `Canceled & No-Show`, `Actual Revenue`, `Total Lost Revenue`, `Weighted ADR`), biểu đồ `Canceled` vs `No-show` theo tháng, cùng khối chỉ số vận hành & phân rã chi tiết (`Completed bookings`, `Canceled` vs `No-Show`, `Room nights sold`, `Revenue at risk*` loại ngoại lai `adr`, `Bookings with room changes`). Mã nguồn đã hoàn thiện cấu hình và sẵn sàng chạy kiểm chứng thực tế trên máy Windows có `GEMINI_API_KEY`.
+Giao diện hiển thị 5 thẻ KPI chính khớp 1–1 với Trang 1 Power BI (`Total Bookings`, `Canceled & No-Show`, `Actual Revenue`, `Total Lost Revenue`, `Weighted ADR`), biểu đồ `Canceled` vs `No-show` theo tháng, cùng khối chỉ số vận hành & phân rã chi tiết (`Completed bookings`, `Canceled` vs `No-Show`, `Room nights sold`, `Revenue at risk*` loại ngoại lai `adr`, `Bookings with room changes`). Lớp tóm tắt nhúng Dashboard (`generate_executive_summaries.py`) đã chạy trực tiếp với `GEMINI_API_KEY` thật trên model `gemini-3.5-flash-lite`, ghi thành công `12/12` lát cắt (`source_mode = 'GEMINI'`) vào `[dw].[AI_Executive_Summary]` và hiển thị live ở cuối cả 4 trang Power BI cùng nút **`Hỏi đáp sâu với Gemini AI ↗`** trỏ thẳng sang `http://localhost:8501`.
 
 ### 8.2. Truy vấn dữ liệu và tạo ngữ cảnh cho mô hình
 
@@ -984,21 +1043,11 @@ LLM chỉ nhận gói `KPI_CONTEXT_JSON` tổng hợp (bộ lọc, KPI và xu h�
 
 <a id="hinh-8-1"></a>
 
-**Hình 8.1. Luồng truy vấn KPI và sinh diễn giải bằng Gemini**
+**Hình 8.1. Luồng kiến trúc Generative AI hai lớp an toàn với Gemini (`gemini-3.5-flash-lite`)**
 
-```mermaid
-flowchart LR
-    FILTER["Chọn Năm (All/năm lẻ) & Khách sạn"] --> QUERY["SQL cố định có tham số"]
-    DATA["SQL Server Schema dw"] --> QUERY
-    QUERY --> UI["5 thẻ KPI & Biểu đồ tháng Streamlit"]
-    QUERY --> CONTEXT["JSON: bộ lọc, KPI & xu hướng tháng"]
-    QUESTION["Câu hỏi nghiệp vụ"] --> PROMPT["Prompt phân tích tiếng Việt"]
-    CONTEXT --> PROMPT
-    PROMPT --> LLM["Gemini API (gemini-2.5-flash)"]
-    LLM --> RESULT["Hiển thị diễn giải có dẫn chứng số liệu"]
-```
+![Luồng kiến trúc Generative AI hai lớp với Gemini](figures/fig_8_1_gemini_ai_flow.png)
 
-Gemini được gọi qua thư viện `google-genai`, sử dụng `GEMINI_API_KEY` (hoặc `GOOGLE_API_KEY`) và model mặc định **`gemini-2.5-flash`** (cấu hình linh hoạt qua `GEMINI_MODEL` trong `.env`). Tham số sinh văn bản đặt `temperature = 0.2`, `max_output_tokens = 900`, kèm system instruction buộc mô hình chỉ bám số liệu trong `KPI_CONTEXT_JSON`, phân biệt tương quan với nhân quả và từ chối suy diễn khi thiếu dữ liệu.
+Gemini được gọi qua thư viện `google-genai`, sử dụng `GEMINI_API_KEY` (hoặc `GOOGLE_API_KEY`) và model mặc định **`gemini-3.5-flash-lite`** (cấu hình linh hoạt qua `GEMINI_MODEL` trong `.env`). Tham số sinh văn bản đặt `temperature = 0.2`, `max_output_tokens = 900`, kèm system instruction buộc mô hình chỉ bám số liệu trong `KPI_CONTEXT_JSON`, phân biệt tương quan với nhân quả và từ chối suy diễn khi thiếu dữ liệu.
 
 ### 8.3. Thống nhất định nghĩa KPI giữa AI và Power BI
 
@@ -1006,7 +1055,9 @@ Năm thẻ KPI điều hành ở đầu trang Streamlit khớp tuyệt đối (S
 
 Bên cạnh đó, khối phân rã vận hành hiển thị bổ sung tách riêng **Canceled** (`43.017` đơn, `36,0%`) với **No-Show** (`1.207` đơn, `1,0%`) và chỉ số tham khảo **Revenue at risk\*** lọc cờ ngoại lai `is_adr_outlier = 0` (`€16.721.837`, chênh đúng `€5.400` từ 1 đơn ngoại lai `adr = 5400`). Cả hai nhóm chỉ số đều được gửi vào `KPI_CONTEXT_JSON` để Gemini diễn giải nhất quán tuyệt đối với Dashboard.
 
-Bộ lọc hỗ trợ cả tổng toàn giai đoạn (`All years`) lẫn từng năm/khách sạn; tuy nhiên ngữ cảnh JSON hiện chưa bao gồm chiều kênh bán/phân khúc hoặc bảng `[mining].*`, là hướng mở rộng hợp lý ở giai đoạn tiếp theo.
+Ví dụ đầu ra thực tế đã sinh live vào bảng `[dw].[AI_Executive_Summary]` cho lát cắt tổng `ALL|ALL` (`source_mode = 'GEMINI'`, `model_name = 'gemini-3.5-flash-lite'`) và hiển thị trực tiếp ở cuối cả 4 trang Power BI: *"City Hotel có tỷ lệ hủy cao hơn Resort Hotel tới 14,0 điểm %, kéo theo rủi ro lớn từ phân khúc Online TA với tổn thất doanh thu lên tới €16,73 triệu. Quản lý doanh thu cần siết chặt chính sách đặt phòng và thắt chặt điều kiện hoàn hủy của nhóm Online TA để tối ưu dòng tiền."* Đối chiếu trực tiếp với bảng SQL OLAP và Power BI cho thấy chênh lệch hủy đúng bằng `41,73% - 27,76% = 13,97 điểm %` (làm tròn `14,0 điểm %`) và tổng thất thoát đúng bằng `€16.727.237,12` (`€16,73 triệu`), xác nhận mô hình bám sát 100% ngữ cảnh JSON và không ảo giác số liệu.
+
+Bộ lọc hỗ trợ cả tổng toàn giai đoạn (`All years`) lẫn từng năm/khách sạn; ngữ cảnh của `ai/app.py` hiện tập trung vào KPI tổng hợp và xu hướng tháng, có thể mở rộng thêm chiều bảng `[mining].*` ở giai đoạn tiếp theo.
 
 ### 8.4. Kiểm tra chất lượng và phạm vi hoàn thiện
 
@@ -1020,7 +1071,7 @@ Bộ lọc hỗ trợ cả tổng toàn giai đoạn (`All years`) lẫn từng 
 | Phạm vi ngữ cảnh | JSON tổng hợp và xu hướng tháng sắp xếp đúng trình tự thời gian | Kiểm tra tính đầy đủ của JSON truyền vào Gemini |
 | Diễn giải | Prompt tiếng Việt `temperature=0.2` yêu cầu trích số liệu cụ thể | So sánh câu trả lời Gemini với `KPI_CONTEXT_JSON` để xác nhận không ảo giác |
 | Định nghĩa KPI | 5 thẻ chính khớp 100% Power BI; khối chi tiết tách Canceled/No-Show & Revenue at risk* (loại outlier `€5.400`) | Đối chiếu đặt song song màn hình Power BI và Streamlit trong video demo |
-| Kết nối LLM | Mặc định `gemini-2.5-flash`, đọc khóa từ `.env`, bắt lỗi rõ ràng | Chạy thực tế với `GEMINI_API_KEY` hợp lệ và lưu ảnh giao diện vào báo cáo |
+| Kết nối LLM | Mặc định `gemini-3.5-flash-lite`, đọc khóa từ `.env`, bắt lỗi rõ ràng | Đã chạy thực tế live `12/12` lát cắt với `GEMINI_API_KEY` (`source_mode = 'GEMINI'`) hiển thị trên Hình 5.1; có thể chụp bổ sung giao diện hỏi đáp `streamlit run ai/app.py` khi quay demo |
 
 <a id="chuong-9"></a>
 
@@ -1030,7 +1081,7 @@ Bộ lọc hỗ trợ cả tổng toàn giai đoạn (`All years`) lẫn từng 
 
 Đề tài đã triển khai hoàn chỉnh hệ thống BI theo 5 giai đoạn chuẩn: từ CSV nguồn (`119.390` dòng) qua Staging (`Raw / Clean / Quarantine`) vào thẳng DDS Galaxy Schema (`9` Dimension + `2` Fact) bằng **5 package Pure SSIS Data Flow (`00`–`04`)** cùng cơ chế kiểm toán `[meta]` và lập lịch tự động **Windows Task Scheduler**.
 
-Ở tầng phân tích và AI, **Power BI** (VertiPaq Tabular OLAP) cung cấp **18 bảng thuần nghiệp vụ**, **17 quan hệ `1:*`**, **6 hierarchies**, **42 DAX measures** (tổ chức đúng 7 Display Folders, tính gia quyền đầy đủ và tích hợp khung **Tóm tắt Điều hành AI** qua `LOOKUPVALUE` + fallback DAX) trên **4 trang (`Q1`–`Q6`, 44 visuals)**, đối chiếu song song với **8/8 truy vấn SQL Extension for OLAP**. Pipeline **Python Data Mining** (`CRISP-DM`) sinh 5 bảng `[mining].*` tích hợp thẳng lên Trang 4 Power BI, và tầng Generative AI (`ai/generate_executive_summaries.py` + `Streamlit/Gemini` `gemini-2.5-flash`) cung cấp cả tóm tắt ngay trên Dashboard lẫn hỏi đáp tự do an toàn đọc trực tiếp từ `[dw]`.
+Ở tầng phân tích và AI, **Power BI** (VertiPaq Tabular OLAP) cung cấp **18 bảng thuần nghiệp vụ**, **17 quan hệ `1:*`**, **6 hierarchies**, **45 DAX measures** (tổ chức đúng 7 Display Folders, tính gia quyền đầy đủ và tích hợp khung **Tóm tắt Điều hành AI** qua `LOOKUPVALUE` + fallback DAX) trên **4 trang (`Q1`–`Q6`, 51 visuals)**, đối chiếu song song với **8/8 truy vấn SQL Extension for OLAP**. Pipeline **Python Data Mining** (`CRISP-DM`) sinh 5 bảng `[mining].*` tích hợp thẳng lên Trang 4 Power BI, và tầng Generative AI (`ai/generate_executive_summaries.py` + `Streamlit/Gemini` `gemini-3.5-flash-lite`) cung cấp cả tóm tắt ngay trên Dashboard lẫn hỏi đáp tự do an toàn đọc trực tiếp từ `[dw]`.
 
 ### 9.2. Kiểm chứng số liệu và phạm vi kết quả
 
@@ -1045,10 +1096,10 @@ Kiểm chứng trực tiếp trên dữ liệu nguồn `119.390` dòng xác nh�
 | Nguồn và Profiling | CSV local (`119.390` dòng), script profiling/tách batch và Chương 2 | Đã hoàn tất 100% |
 | Staging, DDS & 5-Package SSIS | DDL (`01`–`04`), 5 `.dtsx` + `.dtproj` (`DontSaveSensitive`, `SQLServer2022`), duplicate guard theo đường dẫn & basename, `10` log `SUCCESS` đã ghi nhận | Đã đồng bộ `ProtectionLevel = 0` cả 5 `.dtsx`, build sạch `.ispac` (`0 failed`) & xác nhận `16/16` log `SUCCESS`; chỉ cần chụp bổ sung ảnh Visual Studio nếu muốn đưa thêm vào phụ lục |
 | Lập lịch tự động | `run_scheduled_ssis.ps1` & `manage_ssis_schedule.ps1` dùng `$PSScriptRoot` và truyền đủ `-ProjectRoot` | Cài thử task và chụp ảnh trạng thái `Status` / thư mục `archive` |
-| Power BI Tabular OLAP & 4 Trang | `.pbip`/`.pbix` (18 bảng, 42 DAX, 7 folders, 44 visuals, có khung Tóm tắt Điều hành AI), 4 ảnh thực tế (Hình 5.1–5.4); đã gỡ số cứng trên banner Trang 4 và sửa `Cluster Cancel Rate` gia quyền | Đã hoàn tất: chỉnh Trang 1 `1280×800` (slicer `60px`, khung AI `112px`), Refresh thành công với `dw.AI_Executive_Summary` & `booking-time` mining, đã cập nhật đủ 4 ảnh mới (Hình 5.1–5.4) |
+| Power BI Tabular OLAP & 4 Trang | `.pbip`/`.pbix` (18 bảng, 45 DAX, 7 folders, 51 visuals, có khung Tóm tắt Điều hành AI), 4 ảnh thực tế (Hình 5.1–5.4); đã gỡ số cứng trên banner Trang 4 và sửa `Cluster Cancel Rate` gia quyền | Đã hoàn tất: chỉnh Trang 1 `1280×800` (slicer `60px`, khung AI `112px`), Refresh thành công với `dw.AI_Executive_Summary` & `booking-time` mining, đã cập nhật đủ 4 ảnh mới (Hình 5.1–5.4) |
 | SQL Extension for OLAP | `01_sql_olap_queries.sql` và `sql_olap_output.txt` (`8/8` truy vấn đạt, khớp từng cent) | Đã hoàn tất 100% |
 | Data Mining (CRISP-DM) | `run_data_mining.py` (portable, `ORDER BY` tất định, mặc định `booking-time` + bảng kiểm định rò rỉ, `FP-Growth` `5%`), `requirements.txt` đủ 10/10 thư viện | Đã hoàn tất trên Windows: Random Forest `booking-time` đạt `84,76%` / `AUC 0,9227` (khớp `23.878/23.878` khóa `booking_sk`), đã cập nhật biểu đồ & Chương 7 |
-| Generative AI (`Streamlit + Gemini`) | `ai/app.py` (`BI_SCHEMA=dw`, `gemini-2.5-flash`, `All years`, biểu đồ tháng theo thứ tự thời gian) | Chạy với `GEMINI_API_KEY`, kiểm tra bám số liệu JSON và chụp ảnh giao diện |
+| Generative AI (`Streamlit + Gemini`) | `ai/app.py` (`BI_SCHEMA=dw`, `gemini-3.5-flash-lite`, `All years`, biểu đồ tháng theo thứ tự thời gian) | Đã hoàn tất sinh live `12/12` tóm tắt `GEMINI` vào `dw.AI_Executive_Summary` hiển thị ở cuối cả 4 trang Power BI kèm nút mở `http://localhost:8501`; chạy `streamlit run ai/app.py` khi trình diễn hỏi đáp trong video demo |
 
 ### 9.3. Hạn chế
 
@@ -1058,7 +1109,7 @@ Kiểm chứng trực tiếp trên dữ liệu nguồn `119.390` dòng xác nh�
 
 ### 9.4. Hướng hoàn thiện
 
-Các hạng mục kỹ thuật cốt lõi trên Windows đã hoàn tất 100% (biên dịch `.ispac` 0 lỗi, chạy lại Data Mining `booking-time`, nạp đủ 12 lát cắt `dw.AI_Executive_Summary`, Refresh Power BI và cập nhật đủ 4 ảnh chụp Hình 5.1–5.4). Các bước đóng gói cuối trước khi nộp gồm: (1) nạp `GEMINI_API_KEY` vào `.env` để sinh văn bản Gemini live cho bảng `AI_Executive_Summary` và chụp giao diện `streamlit run ai/app.py`; (2) điền thông tin trang bìa, xuất bản Word/PDF hoàn chỉnh; và (3) quay Video Demo toàn luồng.
+Các hạng mục kỹ thuật cốt lõi trên Windows đã hoàn tất 100% (biên dịch `.ispac` 0 lỗi, chạy lại Data Mining `booking-time`, nạp đủ 12 lát cắt `dw.AI_Executive_Summary`, Refresh Power BI và cập nhật đủ 4 ảnh chụp Hình 5.1–5.4). Bảng `dw.AI_Executive_Summary` cũng đã được sinh live đầy đủ `12/12` lát cắt bằng `gemini-3.5-flash-lite` và hiển thị trực tiếp trên Hình 5.1 cùng nút liên kết tới Streamlit Q&A. Các bước đóng gói cuối trước khi nộp chỉ còn: (1) điền thông tin trang bìa, xuất bản Word/PDF hoàn chỉnh; và (2) quay Video Demo toàn luồng (kèm màn hình hỏi đáp `streamlit run ai/app.py`).
 
 ### 9.5. Kết luận
 
@@ -1132,7 +1183,7 @@ Môi trường triển khai gồm Windows, SQL Server 2022 (`.\SQLEXPRESS`), Vis
    powershell -ExecutionPolicy Bypass -File ssis\scripts\manage_ssis_schedule.ps1 -Action Disable
    ```
 
-5. Chạy pipeline Data Mining CRISP-DM và sinh 12 bản tóm tắt Gemini vào `[dw].[AI_Executive_Summary]` trước khi Refresh Power BI:
+5. Chạy pipeline Data Mining CRISP-DM và sinh 28 bản tóm tắt Gemini cho cả 4 trang Power BI vào `[dw].[AI_Executive_Summary]` trước khi Refresh Power BI:
 
    ```powershell
    python mining/run_data_mining.py
@@ -1141,7 +1192,7 @@ Môi trường triển khai gồm Windows, SQL Server 2022 (`.\SQLEXPRESS`), Vis
 
 6. Mở `bi/dashboards/HotelBooking_BI.pbip` trong Power BI Desktop (chỉnh `SqlServerName` nếu khác `.\SQLEXPRESS`), bấm **Refresh**, kiểm tra đủ 4 trang (`Q1`–`Q6`), Drill-down và Drill-Through, sau đó **File → Save As** thành `bi/dashboards/HotelBooking_BI.pbix`.
 
-7. Cấu hình `GEMINI_API_KEY` trong `.env` (`BI_SCHEMA=dw`, `GEMINI_MODEL=gemini-2.5-flash`) và khởi chạy ứng dụng Generative AI từ thư mục gốc:
+7. Cấu hình `GEMINI_API_KEY` trong `.env` (`BI_SCHEMA=dw`, `GEMINI_MODEL=gemini-3.5-flash-lite`) và khởi chạy ứng dụng Generative AI từ thư mục gốc:
 
    ```powershell
    streamlit run ai/app.py
@@ -1151,7 +1202,7 @@ Môi trường triển khai gồm Windows, SQL Server 2022 (`.\SQLEXPRESS`), Vis
 
 <a id="bang-b-1"></a>
 
-**Bảng B.1. Danh mục 42 DAX measures**
+**Bảng B.1. Danh mục 45 DAX measures**
 
 | STT | Measure | Nhóm hiển thị |
 | --- | --- | --- |
@@ -1253,10 +1304,10 @@ Trên mỗi batch nguồn, hệ thống yêu cầu `Raw = Clean + Error` và `Cl
 | Control Flow và Data Flow SSIS (5 packages) | Đầy đủ 5 `.dtsx` + `.dtproj` chuẩn `SQLServer2022` và sơ đồ `figures/ssis_control_data_flow.png`; bổ sung ảnh chụp Visual Studio sau rebuild | Chương 4 |
 | Log Full, Incremental, Duplicate Guard & DQ | Đã xác nhận `10` log `SUCCESS`, watermark `2017-08-31`; bổ sung ảnh trích xuất bảng `meta.etl_batch_log` mới nhất | Chương 4 và Phụ lục C |
 | Lịch nạp tự động Windows Task Scheduler | Đầy đủ 2 script PowerShell di động (`$PSScriptRoot`); bổ sung ảnh trạng thái `Status` và thư mục `archive` | Mục 4.7 và Phụ lục A |
-| Power BI 4 trang thuần nghiệp vụ (`Q1`–`Q6`) | Đã hoàn tất: `.pbip`/`.pbix` (18 bảng, 42 DAX, 7 folders, 44 visuals, khung Tóm tắt AI `112px`) và đủ 4 ảnh chụp mới nhất sau Refresh (Hình 5.1–5.4) | Chương 5 (Hình 5.1–5.4) |
+| Power BI 4 trang thuần nghiệp vụ (`Q1`–`Q6`) | Đã hoàn tất: `.pbip`/`.pbix` (18 bảng, 45 DAX, 7 folders, 51 visuals, khung Tóm tắt AI `112px`) và đủ 4 ảnh chụp mới nhất sau Refresh (Hình 5.1–5.4) | Chương 5 (Hình 5.1–5.4) |
 | SQL Extension for OLAP (`8/8` truy vấn) | Đầy đủ mã nguồn và file kết quả thực thi khớp từng cent (`sql_olap_output.txt`) | Chương 6 |
 | Data Mining (CRISP-DM & kiểm định rò rỉ) | Đã chạy chốt trên Windows: `booking-time` đạt `84,76% / AUC 0,9227`, bảng đối chiếu `operational` (`85,84% / 0,9354`), 5 bảng SQL & 4 biểu đồ mới nhất | Chương 7 |
-| Ứng dụng Generative AI (`Streamlit + Gemini`) | Đầy đủ mã nguồn (`BI_SCHEMA=dw`, `gemini-2.5-flash`, `All years`); bổ sung ảnh chạy thực tế kèm mẫu đối chiếu JSON | Chương 8 |
+| Ứng dụng Generative AI (`Streamlit + Gemini`) | Đã chạy live `12/12` lát cắt `gemini-3.5-flash-lite` vào `dw.AI_Executive_Summary` hiển thị trên Hình 5.1 và gắn nút mở `http://localhost:8501`; đầy đủ mã nguồn `ai/app.py` (`BI_SCHEMA=dw`, `All years`) phục vụ demo hỏi đáp trực tiếp | Chương 8 |
 | Video demo toàn luồng | Quay hoàn thiện sau khi thực thi các bước trên Windows | Bộ sản phẩm nộp kèm |
 
-Báo cáo đã tích hợp đủ 4 ảnh chụp Power BI mới nhất (Hình 5.1–5.4) và biểu đồ Data Mining `booking-time` mới nhất (Hình 7.1–7.2). Khi hoàn thiện bản nộp cuối, chỉ cần điền thông tin trang bìa, bổ sung ảnh chạy live `Streamlit + Gemini` (nếu có `GEMINI_API_KEY`), rồi xuất Word/PDF kiểm tra đánh số trang.
+Báo cáo đã tích hợp đủ 4 ảnh chụp Power BI mới nhất (Hình 5.1–5.4) và biểu đồ Data Mining `booking-time` mới nhất (Hình 7.1–7.2). Khi hoàn thiện bản nộp cuối, chỉ cần điền thông tin trang bìa và xuất Word/PDF kiểm tra đánh số trang (bộ 4 ảnh Power BI kèm tóm tắt Gemini live `gemini-3.5-flash-lite` và biểu đồ Data Mining `booking-time` đã tích hợp đầy đủ).

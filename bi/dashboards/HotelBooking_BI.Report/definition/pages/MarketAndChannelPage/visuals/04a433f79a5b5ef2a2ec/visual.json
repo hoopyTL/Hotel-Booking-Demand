@@ -125,6 +125,26 @@
             }
           }
         }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "titleText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Số đơn đặt phòng'"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {

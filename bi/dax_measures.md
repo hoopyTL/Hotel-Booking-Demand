@@ -1,6 +1,6 @@
-# Danh mục 42 DAX Measures cho Power BI (`bi/dax_measures.md`)
+# Danh mục 45 DAX Measures cho Power BI (`bi/dax_measures.md`)
 
-Tất cả 42 công thức DAX dưới đây đã được nhúng sẵn trong bảng `_Measures` của dự án [HotelBooking_BI.pbip](dashboards/HotelBooking_BI.pbip) (`HotelBooking_BI.SemanticModel/definition/tables/_Measures.tmdl`), phân nhóm thành 7 Display Folders phục vụ trọn vẹn 6 câu hỏi nghiệp vụ (`Q1`–`Q6`) và khung Tóm tắt Điều hành AI trên Trang 1:
+Tất cả 45 công thức DAX dưới đây đã được nhúng sẵn trong bảng `_Measures` của dự án [HotelBooking_BI.pbip](dashboards/HotelBooking_BI.pbip) (`HotelBooking_BI.SemanticModel/definition/tables/_Measures.tmdl`), phân nhóm thành 7 Display Folders phục vụ trọn vẹn 6 câu hỏi nghiệp vụ (`Q1`–`Q6`) và khung Tóm tắt Điều hành AI trên Trang 1:
 
 ```dax
 // =========================================================

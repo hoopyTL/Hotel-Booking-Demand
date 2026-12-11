@@ -3,9 +3,9 @@
   "name": "126f8d4bf3b95c35b349",
   "position": {
     "x": 16,
-    "y": 330,
+    "y": 212,
     "z": 300,
-    "height": 228,
+    "height": 224,
     "width": 796,
     "tabOrder": 300
   },
@@ -152,6 +152,26 @@
               "expr": {
                 "Literal": {
                   "Value": "'Top'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "titleText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Doanh thu (€)'"
                 }
               }
             }
